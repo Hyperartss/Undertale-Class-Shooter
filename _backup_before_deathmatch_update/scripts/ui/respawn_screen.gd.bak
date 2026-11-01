@@ -1,0 +1,30 @@
+extends Control
+
+@onready var killer_text: Label = get_node("CenterContainer/VBoxContainer/KillerText")
+@onready var respawn_text: Label = get_node("CenterContainer/VBoxContainer/RespawnText")
+@onready var respawn_progress: ProgressBar = get_node("CenterContainer/VBoxContainer/RespawnProgress")
+
+var total_time: float = 3.0
+var timer: float = 0.0
+
+func _ready() -> void:
+	InputManager.set_mouse_capture(false)
+
+func start_countdown(time: float) -> void:
+	total_time = time
+	timer = time
+	respawn_progress.max_value = time
+	respawn_progress.value = time
+
+func _process(delta: float) -> void:
+	timer -= delta
+	respawn_progress.value = timer
+	respawn_text.text = "Respawning in %d..." % ceil(timer)
+	
+	if timer <= 0.0:
+		_on_respawn()
+
+func _on_respawn() -> void:
+	if GameManager.local_player and GameManager.local_player.is_dead:
+		GameManager.local_player.request_respawn()
+	queue_free()

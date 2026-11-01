@@ -1,0 +1,3314 @@
+[gd_scene load_steps=331 format=3 uid="uid://map_ruins"]
+
+[ext_resource type="PackedScene" path="res://scenes/entities/spawn_point.tscn" id="spawn"]
+
+[ext_resource type="Script" path="res://scripts/arena/arena.gd" id="arena"]
+
+[ext_resource type="Script" path="res://scripts/maps/jump_pad.gd" id="pad"]
+
+[ext_resource type="Script" path="res://scripts/maps/pickup.gd" id="pickup"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/ruins/floor.png" id="tex_Mat_Floor"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/ruins/wall.png" id="tex_Mat_Wall"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/ruins/trim.png" id="tex_Mat_Trim"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/ruins/pillar.png" id="tex_Mat_Pillar"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/ruins/leaves.png" id="tex_Mat_Leaves"]
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 1
+background_color = Color(0.03, 0.012, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.38, 0.68, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.08
+fog_enabled = true
+fog_light_color = Color(0.13, 0.07, 0.2, 1)
+fog_density = 0.008
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("tex_Mat_Floor")
+texture_filter = 4
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+uv1_world_triplanar = true
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("tex_Mat_Wall")
+texture_filter = 4
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_world_triplanar = true
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Trim"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("tex_Mat_Trim")
+texture_filter = 4
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_world_triplanar = true
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Pillar"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("tex_Mat_Pillar")
+texture_filter = 4
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Leaves"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("tex_Mat_Leaves")
+texture_filter = 4
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
+uv1_world_triplanar = true
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Bark"]
+albedo_color = Color(0.22, 0.12, 0.1, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Canopy"]
+albedo_color = Color(0.75, 0.12, 0.12, 1)
+roughness = 1.0
+emission_enabled = true
+emission = Color(0.35, 0.02, 0.02, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ivy"]
+albedo_color = Color(0.16, 0.42, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Flower"]
+albedo_color = Color(1, 0.85, 0.15, 1)
+roughness = 1.0
+emission_enabled = true
+emission = Color(1, 0.75, 0.1, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_Doorway"]
+shading_mode = 0
+albedo_color = Color(0.01, 0.005, 0.02, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Window"]
+albedo_color = Color(1, 0.8, 0.45, 1)
+roughness = 1.0
+emission_enabled = true
+emission = Color(1, 0.7, 0.3, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Spikes"]
+albedo_color = Color(0.55, 0.5, 0.62, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Switch"]
+albedo_color = Color(1, 0.9, 0.2, 1)
+roughness = 1.0
+emission_enabled = true
+emission = Color(1, 0.8, 0.1, 1)
+emission_energy_multiplier = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_Floor"]
+size = Vector3(112, 1, 112)
+
+[sub_resource type="BoxShape3D" id="Shape_Floor"]
+size = Vector3(112, 1, 112)
+
+[sub_resource type="BoxMesh" id="Mesh_OuterWall_N"]
+size = Vector3(116, 14, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_OuterWall_N"]
+size = Vector3(116, 14, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_OuterWall_S"]
+size = Vector3(116, 14, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_OuterWall_S"]
+size = Vector3(116, 14, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_OuterWall_E"]
+size = Vector3(2, 14, 112)
+
+[sub_resource type="BoxShape3D" id="Shape_OuterWall_E"]
+size = Vector3(2, 14, 112)
+
+[sub_resource type="BoxMesh" id="Mesh_OuterWall_W"]
+size = Vector3(2, 14, 112)
+
+[sub_resource type="BoxShape3D" id="Shape_OuterWall_W"]
+size = Vector3(2, 14, 112)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_N_0"]
+size = Vector3(20.5, 6.0, 3.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_N_0"]
+size = Vector3(20.5, 6.0, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_N_1"]
+size = Vector3(20.5, 6.0, 3.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_N_1"]
+size = Vector3(20.5, 6.0, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_N_Lintel0"]
+size = Vector3(8.0, 1.4, 3.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_N_Lintel0"]
+size = Vector3(8.0, 1.4, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_S_0"]
+size = Vector3(20.5, 6.0, 3.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_S_0"]
+size = Vector3(20.5, 6.0, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_S_1"]
+size = Vector3(20.5, 6.0, 3.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_S_1"]
+size = Vector3(20.5, 6.0, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_S_Lintel0"]
+size = Vector3(8.0, 1.4, 3.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_S_Lintel0"]
+size = Vector3(8.0, 1.4, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_E_0"]
+size = Vector3(3.0, 6.0, 17.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_E_0"]
+size = Vector3(3.0, 6.0, 17.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_E_1"]
+size = Vector3(3.0, 6.0, 17.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_E_1"]
+size = Vector3(3.0, 6.0, 17.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_E_Lintel0"]
+size = Vector3(3.0, 1.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_E_Lintel0"]
+size = Vector3(3.0, 1.4, 8.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_W_0"]
+size = Vector3(3.0, 6.0, 17.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_W_0"]
+size = Vector3(3.0, 6.0, 17.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_W_1"]
+size = Vector3(3.0, 6.0, 17.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_W_1"]
+size = Vector3(3.0, 6.0, 17.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Ring_W_Lintel0"]
+size = Vector3(3.0, 1.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Ring_W_Lintel0"]
+size = Vector3(3.0, 1.4, 8.0)
+
+[sub_resource type="PrismMesh" id="Mesh_RingRamp_N"]
+left_to_right = 0.0
+size = Vector3(11.0, 6.0, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_RingRamp_N"]
+points = PackedVector3Array(-5.5, -3.0, -2.0, 5.5, -3.0, -2.0, -5.5, 3.0, -2.0, -5.5, -3.0, 2.0, 5.5, -3.0, 2.0, -5.5, 3.0, 2.0)
+
+[sub_resource type="PrismMesh" id="Mesh_RingRamp_S"]
+left_to_right = 0.0
+size = Vector3(11.0, 6.0, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_RingRamp_S"]
+points = PackedVector3Array(-5.5, -3.0, -2.0, 5.5, -3.0, -2.0, -5.5, 3.0, -2.0, -5.5, -3.0, 2.0, 5.5, -3.0, 2.0, -5.5, 3.0, 2.0)
+
+[sub_resource type="PrismMesh" id="Mesh_RingRamp_E"]
+left_to_right = 0.0
+size = Vector3(11.0, 6.0, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_RingRamp_E"]
+points = PackedVector3Array(-5.5, -3.0, -2.0, 5.5, -3.0, -2.0, -5.5, 3.0, -2.0, -5.5, -3.0, 2.0, 5.5, -3.0, 2.0, -5.5, 3.0, 2.0)
+
+[sub_resource type="PrismMesh" id="Mesh_RingRamp_W"]
+left_to_right = 0.0
+size = Vector3(11.0, 6.0, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_RingRamp_W"]
+points = PackedVector3Array(-5.5, -3.0, -2.0, 5.5, -3.0, -2.0, -5.5, 3.0, -2.0, -5.5, -3.0, 2.0, 5.5, -3.0, 2.0, -5.5, 3.0, 2.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Dais"]
+size = Vector3(18, 1.6, 18)
+
+[sub_resource type="BoxShape3D" id="Shape_Dais"]
+size = Vector3(18, 1.6, 18)
+
+[sub_resource type="PrismMesh" id="Mesh_DaisRamp0"]
+left_to_right = 0.0
+size = Vector3(4.5, 1.6, 6)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_DaisRamp0"]
+points = PackedVector3Array(-2.25, -0.8, -3.0, 2.25, -0.8, -3.0, -2.25, 0.8, -3.0, -2.25, -0.8, 3.0, 2.25, -0.8, 3.0, -2.25, 0.8, 3.0)
+
+[sub_resource type="PrismMesh" id="Mesh_DaisRamp1"]
+left_to_right = 0.0
+size = Vector3(4.5, 1.6, 6)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_DaisRamp1"]
+points = PackedVector3Array(-2.25, -0.8, -3.0, 2.25, -0.8, -3.0, -2.25, 0.8, -3.0, -2.25, -0.8, 3.0, 2.25, -0.8, 3.0, -2.25, 0.8, 3.0)
+
+[sub_resource type="PrismMesh" id="Mesh_DaisRamp2"]
+left_to_right = 0.0
+size = Vector3(4.5, 1.6, 6)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_DaisRamp2"]
+points = PackedVector3Array(-2.25, -0.8, -3.0, 2.25, -0.8, -3.0, -2.25, 0.8, -3.0, -2.25, -0.8, 3.0, 2.25, -0.8, 3.0, -2.25, 0.8, 3.0)
+
+[sub_resource type="PrismMesh" id="Mesh_DaisRamp3"]
+left_to_right = 0.0
+size = Vector3(4.5, 1.6, 6)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_DaisRamp3"]
+points = PackedVector3Array(-2.25, -0.8, -3.0, 2.25, -0.8, -3.0, -2.25, 0.8, -3.0, -2.25, -0.8, 3.0, 2.25, -0.8, 3.0, -2.25, 0.8, 3.0)
+
+[sub_resource type="CylinderMesh" id="Mesh_TreeTrunk"]
+top_radius = 1.3
+bottom_radius = 1.3
+height = 9.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_TreeTrunk"]
+height = 9.0
+radius = 1.3
+
+[sub_resource type="BoxMesh" id="Mesh_Tower"]
+size = Vector3(10, 6.0, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_Tower"]
+size = Vector3(10, 6.0, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_Bridge"]
+size = Vector3(3.4, 0.8, 19.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Bridge"]
+size = Vector3(3.4, 0.8, 19.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet"]
+size = Vector3(10.4, 0.9, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Parapet"]
+size = Vector3(10.4, 0.9, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_2"]
+size = Vector3(0.5, 0.9, 10.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Parapet_2"]
+size = Vector3(0.5, 0.9, 10.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Tower_2"]
+size = Vector3(10, 6.0, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_Tower_2"]
+size = Vector3(10, 6.0, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_Bridge_2"]
+size = Vector3(3.4, 0.8, 19.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Bridge_2"]
+size = Vector3(3.4, 0.8, 19.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_3"]
+size = Vector3(10.4, 0.9, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Parapet_3"]
+size = Vector3(10.4, 0.9, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_4"]
+size = Vector3(0.5, 0.9, 10.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Parapet_4"]
+size = Vector3(0.5, 0.9, 10.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Tower_3"]
+size = Vector3(10, 6.0, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_Tower_3"]
+size = Vector3(10, 6.0, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_Bridge_3"]
+size = Vector3(3.4, 0.8, 19.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Bridge_3"]
+size = Vector3(3.4, 0.8, 19.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_5"]
+size = Vector3(10.4, 0.9, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Parapet_5"]
+size = Vector3(10.4, 0.9, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_6"]
+size = Vector3(0.5, 0.9, 10.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Parapet_6"]
+size = Vector3(0.5, 0.9, 10.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Tower_4"]
+size = Vector3(10, 6.0, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_Tower_4"]
+size = Vector3(10, 6.0, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_Bridge_4"]
+size = Vector3(3.4, 0.8, 19.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Bridge_4"]
+size = Vector3(3.4, 0.8, 19.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_7"]
+size = Vector3(10.4, 0.9, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Parapet_7"]
+size = Vector3(10.4, 0.9, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_8"]
+size = Vector3(0.5, 0.9, 10.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Parapet_8"]
+size = Vector3(0.5, 0.9, 10.4)
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_2"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_2"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_3"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_3"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_4"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_4"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_5"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_5"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_6"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_6"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_7"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_7"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_8"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_8"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_9"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_9"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_10"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_10"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_11"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_11"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar_12"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar_12"]
+height = 8.0
+radius = 1.4
+
+[sub_resource type="BoxMesh" id="Mesh_Cover"]
+size = Vector3(4, 1.6, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover"]
+size = Vector3(4, 1.6, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_2"]
+size = Vector3(4, 1.6, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_2"]
+size = Vector3(4, 1.6, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_3"]
+size = Vector3(1.2, 1.6, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_3"]
+size = Vector3(1.2, 1.6, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_4"]
+size = Vector3(1.2, 1.6, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_4"]
+size = Vector3(1.2, 1.6, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_5"]
+size = Vector3(1.2, 2.2, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_5"]
+size = Vector3(1.2, 2.2, 6)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_6"]
+size = Vector3(1.2, 2.2, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_6"]
+size = Vector3(1.2, 2.2, 6)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_7"]
+size = Vector3(6, 2.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_7"]
+size = Vector3(6, 2.2, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_8"]
+size = Vector3(6, 2.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_8"]
+size = Vector3(6, 2.2, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_9"]
+size = Vector3(5, 1.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_9"]
+size = Vector3(5, 1.2, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_10"]
+size = Vector3(5, 1.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_10"]
+size = Vector3(5, 1.2, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_11"]
+size = Vector3(1.2, 1.2, 5)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_11"]
+size = Vector3(1.2, 1.2, 5)
+
+[sub_resource type="BoxMesh" id="Mesh_Cover_12"]
+size = Vector3(1.2, 1.2, 5)
+
+[sub_resource type="BoxShape3D" id="Shape_Cover_12"]
+size = Vector3(1.2, 1.2, 5)
+
+[sub_resource type="BoxMesh" id="Mesh_CourtCover"]
+size = Vector3(1.2, 1.4, 5)
+
+[sub_resource type="BoxShape3D" id="Shape_CourtCover"]
+size = Vector3(1.2, 1.4, 5)
+
+[sub_resource type="BoxMesh" id="Mesh_CourtCover_2"]
+size = Vector3(1.2, 1.4, 5)
+
+[sub_resource type="BoxShape3D" id="Shape_CourtCover_2"]
+size = Vector3(1.2, 1.4, 5)
+
+[sub_resource type="BoxMesh" id="Mesh_CourtCover_3"]
+size = Vector3(5, 1.4, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_CourtCover_3"]
+size = Vector3(5, 1.4, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_CourtCover_4"]
+size = Vector3(5, 1.4, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_CourtCover_4"]
+size = Vector3(5, 1.4, 1.2)
+
+[sub_resource type="SphereMesh" id="Mesh_D_Canopy"]
+radius = 2.838
+height = 3.9732
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_Canopy_2"]
+radius = 2.97
+height = 4.1579
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_Canopy_3"]
+radius = 3.2257
+height = 4.516
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_Canopy_4"]
+radius = 2.6132
+height = 3.6584
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_Canopy_5"]
+radius = 2.8594
+height = 4.0031
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_Canopy_6"]
+radius = 3.5956
+height = 5.0339
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_Canopy_7"]
+radius = 3.4365
+height = 4.811
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_Canopy_8"]
+radius = 3.2391
+height = 4.5347
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_Canopy_9"]
+radius = 3.2349
+height = 4.5288
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_CanopyTop"]
+radius = 3.8
+height = 5.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="BoxMesh" id="Mesh_D_Branch"]
+size = Vector3(0.5, 0.5, 4.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Branch_2"]
+size = Vector3(0.5, 0.5, 4.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Branch_3"]
+size = Vector3(0.5, 0.5, 4.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Branch_4"]
+size = Vector3(0.5, 0.5, 4.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Branch_5"]
+size = Vector3(0.5, 0.5, 4.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_2"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_3"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_4"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_5"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_6"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_7"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_8"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_9"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_10"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_11"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_12"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_13"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_14"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_15"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_FallenLeaf_16"]
+size = Vector3(0.35, 0.03, 0.25)
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafCarpet"]
+top_radius = 6.5
+bottom_radius = 6.5
+height = 0.06
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_2"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_2"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_3"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_3"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_4"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_4"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_5"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_5"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_6"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_6"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_7"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_7"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_8"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_8"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_9"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_9"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_10"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_10"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_11"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_11"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarBase_12"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_PillarCap_12"]
+size = Vector3(3.4, 0.6, 3.4)
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile"]
+top_radius = 2.4
+bottom_radius = 2.4
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound"]
+top_radius = 0.72
+bottom_radius = 1.32
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_2"]
+top_radius = 2.4
+bottom_radius = 2.4
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_2"]
+top_radius = 0.72
+bottom_radius = 1.32
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_3"]
+top_radius = 2.0
+bottom_radius = 2.0
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_3"]
+top_radius = 0.6
+bottom_radius = 1.1
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_4"]
+top_radius = 2.0
+bottom_radius = 2.0
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_4"]
+top_radius = 0.6
+bottom_radius = 1.1
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_5"]
+top_radius = 3
+bottom_radius = 3
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_5"]
+top_radius = 0.9
+bottom_radius = 1.65
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_6"]
+top_radius = 3
+bottom_radius = 3
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_6"]
+top_radius = 0.9
+bottom_radius = 1.65
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_7"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_7"]
+top_radius = 0.42
+bottom_radius = 0.77
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_8"]
+top_radius = 1.4
+bottom_radius = 1.4
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_8"]
+top_radius = 0.42
+bottom_radius = 0.77
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_9"]
+top_radius = 1.3
+bottom_radius = 1.3
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_9"]
+top_radius = 0.39
+bottom_radius = 0.715
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_10"]
+top_radius = 1.3
+bottom_radius = 1.3
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_10"]
+top_radius = 0.39
+bottom_radius = 0.715
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_11"]
+top_radius = 2.6
+bottom_radius = 2.6
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_11"]
+top_radius = 0.78
+bottom_radius = 1.43
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafPile_12"]
+top_radius = 2.6
+bottom_radius = 2.6
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LeafMound_12"]
+top_radius = 0.78
+bottom_radius = 1.43
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_D_Spikes"]
+size = Vector3(1.6, 0.08, 1.6)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_2"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Spikes_2"]
+size = Vector3(1.6, 0.08, 1.6)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_3"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_4"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Spikes_3"]
+size = Vector3(1.6, 0.08, 1.6)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_5"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_6"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Spikes_4"]
+size = Vector3(1.6, 0.08, 1.6)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_7"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_8"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Spikes_5"]
+size = Vector3(1.6, 0.08, 1.6)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_9"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_10"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Spikes_6"]
+size = Vector3(1.6, 0.08, 1.6)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_11"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_12"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Spikes_7"]
+size = Vector3(1.6, 0.08, 1.6)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_13"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="PrismMesh" id="Mesh_D_Spike_14"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Switch"]
+size = Vector3(0.8, 1.0, 0.15)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Switch_2"]
+size = Vector3(0.8, 1.0, 0.15)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Switch_3"]
+size = Vector3(0.8, 1.0, 0.15)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Switch_4"]
+size = Vector3(0.8, 1.0, 0.15)
+
+[sub_resource type="BoxMesh" id="Mesh_D_HouseFront"]
+size = Vector3(18, 9, 0.5)
+
+[sub_resource type="PrismMesh" id="Mesh_D_HouseRoof"]
+size = Vector3(20, 4, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_D_HouseDoor"]
+size = Vector3(3, 5, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_D_HouseWindow"]
+size = Vector3(3, 2.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_D_HouseWindow_2"]
+size = Vector3(3, 2.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy"]
+size = Vector3(0.3, 9.9388, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_2"]
+size = Vector3(0.3, 4.3997, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_3"]
+size = Vector3(0.1, 6.5629, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_4"]
+size = Vector3(0.1, 4.2651, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_5"]
+size = Vector3(0.5, 7.5183, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_6"]
+size = Vector3(0.5, 9.9911, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_7"]
+size = Vector3(0.1, 4.6487, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_8"]
+size = Vector3(0.1, 9.8286, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_9"]
+size = Vector3(0.3, 4.9372, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_10"]
+size = Vector3(0.5, 6.0389, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_11"]
+size = Vector3(0.1, 9.38, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_12"]
+size = Vector3(0.1, 9.2193, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_13"]
+size = Vector3(0.3, 7.5739, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_14"]
+size = Vector3(0.5, 9.6437, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_15"]
+size = Vector3(0.1, 8.3219, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_16"]
+size = Vector3(0.1, 6.6247, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_17"]
+size = Vector3(0.3, 7.2906, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_18"]
+size = Vector3(0.5, 9.9247, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_19"]
+size = Vector3(0.1, 7.6948, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_20"]
+size = Vector3(0.1, 7.764, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_21"]
+size = Vector3(0.5, 9.504, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_22"]
+size = Vector3(0.3, 4.1331, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_23"]
+size = Vector3(0.1, 4.1275, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_24"]
+size = Vector3(0.1, 6.7379, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_25"]
+size = Vector3(0.5, 5.1115, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_26"]
+size = Vector3(0.5, 5.5848, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_27"]
+size = Vector3(0.1, 8.8783, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_28"]
+size = Vector3(0.1, 5.3352, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_29"]
+size = Vector3(0.5, 5.1244, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_30"]
+size = Vector3(0.5, 4.5821, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_31"]
+size = Vector3(0.1, 8.0496, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_32"]
+size = Vector3(0.1, 9.1332, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_33"]
+size = Vector3(0.3, 8.4524, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_34"]
+size = Vector3(0.3, 6.7066, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_35"]
+size = Vector3(0.1, 4.2035, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_36"]
+size = Vector3(0.1, 9.0172, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_37"]
+size = Vector3(0.3, 6.0407, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_38"]
+size = Vector3(0.3, 6.0717, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_39"]
+size = Vector3(0.1, 7.1104, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Ivy_40"]
+size = Vector3(0.1, 7.8051, 0.5)
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_2"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_3"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_4"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_5"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_6"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_7"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_8"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_9"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_10"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_11"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_12"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_13"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Flower_14"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.08
+radial_segments = 12
+rings = 1
+
+[sub_resource type="NavigationMesh" id="NavMesh_1"]
+cell_size = 0.3
+cell_height = 0.25
+agent_height = 2.0
+agent_radius = 0.6
+agent_max_climb = 0.5
+agent_max_slope = 40.0
+region_min_size = 4.0
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+geometry_source_geometry_mode = 0
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("arena")
+map_id = &"ruins"
+map_name = "The Ruins"
+bounds_min = Vector3(-56, -12, -56)
+bounds_max = Vector3(56, 16, 56)
+weather = "motes"
+weather_color = Color(1, 0.7, 0.75, 1)
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh_1")
+
+[node name="WorldGeometry" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Floor" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0.0, -0.5, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Floor"]
+mesh = SubResource("Mesh_Floor")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Floor"]
+shape = SubResource("Shape_Floor")
+
+[node name="OuterWall_N" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0.0, 7.0, -57.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/OuterWall_N"]
+mesh = SubResource("Mesh_OuterWall_N")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/OuterWall_N"]
+shape = SubResource("Shape_OuterWall_N")
+
+[node name="OuterWall_S" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0.0, 7.0, 57.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/OuterWall_S"]
+mesh = SubResource("Mesh_OuterWall_S")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/OuterWall_S"]
+shape = SubResource("Shape_OuterWall_S")
+
+[node name="OuterWall_E" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(57.0, 7.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/OuterWall_E"]
+mesh = SubResource("Mesh_OuterWall_E")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/OuterWall_E"]
+shape = SubResource("Shape_OuterWall_E")
+
+[node name="OuterWall_W" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-57.0, 7.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/OuterWall_W"]
+mesh = SubResource("Mesh_OuterWall_W")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/OuterWall_W"]
+shape = SubResource("Shape_OuterWall_W")
+
+[node name="Ring_N_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-14.25, 3.0, -23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_N_0"]
+mesh = SubResource("Mesh_Ring_N_0")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_N_0"]
+shape = SubResource("Shape_Ring_N_0")
+
+[node name="Ring_N_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(14.25, 3.0, -23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_N_1"]
+mesh = SubResource("Mesh_Ring_N_1")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_N_1"]
+shape = SubResource("Shape_Ring_N_1")
+
+[node name="Ring_N_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0.0, 5.3, -23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_N_Lintel0"]
+mesh = SubResource("Mesh_Ring_N_Lintel0")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_N_Lintel0"]
+shape = SubResource("Shape_Ring_N_Lintel0")
+
+[node name="Ring_S_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-14.25, 3.0, 23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_S_0"]
+mesh = SubResource("Mesh_Ring_S_0")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_S_0"]
+shape = SubResource("Shape_Ring_S_0")
+
+[node name="Ring_S_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(14.25, 3.0, 23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_S_1"]
+mesh = SubResource("Mesh_Ring_S_1")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_S_1"]
+shape = SubResource("Shape_Ring_S_1")
+
+[node name="Ring_S_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0.0, 5.3, 23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_S_Lintel0"]
+mesh = SubResource("Mesh_Ring_S_Lintel0")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_S_Lintel0"]
+shape = SubResource("Shape_Ring_S_Lintel0")
+
+[node name="Ring_E_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(23.0, 3.0, -12.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_E_0"]
+mesh = SubResource("Mesh_Ring_E_0")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_E_0"]
+shape = SubResource("Shape_Ring_E_0")
+
+[node name="Ring_E_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(23.0, 3.0, 12.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_E_1"]
+mesh = SubResource("Mesh_Ring_E_1")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_E_1"]
+shape = SubResource("Shape_Ring_E_1")
+
+[node name="Ring_E_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(23.0, 5.3, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_E_Lintel0"]
+mesh = SubResource("Mesh_Ring_E_Lintel0")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_E_Lintel0"]
+shape = SubResource("Shape_Ring_E_Lintel0")
+
+[node name="Ring_W_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-23.0, 3.0, -12.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_W_0"]
+mesh = SubResource("Mesh_Ring_W_0")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_W_0"]
+shape = SubResource("Shape_Ring_W_0")
+
+[node name="Ring_W_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-23.0, 3.0, 12.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_W_1"]
+mesh = SubResource("Mesh_Ring_W_1")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_W_1"]
+shape = SubResource("Shape_Ring_W_1")
+
+[node name="Ring_W_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-23.0, 5.3, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ring_W_Lintel0"]
+mesh = SubResource("Mesh_Ring_W_Lintel0")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ring_W_Lintel0"]
+shape = SubResource("Shape_Ring_W_Lintel0")
+
+[node name="RingRamp_N" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, -14.5, 3.0, -26.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/RingRamp_N"]
+mesh = SubResource("Mesh_RingRamp_N")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/RingRamp_N"]
+shape = SubResource("Shape_RingRamp_N")
+
+[node name="RingRamp_S" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(14.5, 3.0, 26.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/RingRamp_S"]
+mesh = SubResource("Mesh_RingRamp_S")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/RingRamp_S"]
+shape = SubResource("Shape_RingRamp_S")
+
+[node name="RingRamp_E" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 26.5, 3.0, -14.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/RingRamp_E"]
+mesh = SubResource("Mesh_RingRamp_E")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/RingRamp_E"]
+shape = SubResource("Shape_RingRamp_E")
+
+[node name="RingRamp_W" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -26.5, 3.0, 14.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/RingRamp_W"]
+mesh = SubResource("Mesh_RingRamp_W")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/RingRamp_W"]
+shape = SubResource("Shape_RingRamp_W")
+
+[node name="Dais" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0.0, 0.8, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Dais"]
+mesh = SubResource("Mesh_Dais")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Dais"]
+shape = SubResource("Shape_Dais")
+
+[node name="DaisRamp0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.8, 11.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/DaisRamp0"]
+mesh = SubResource("Mesh_DaisRamp0")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/DaisRamp0"]
+shape = SubResource("Shape_DaisRamp0")
+
+[node name="DaisRamp1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(11.25, 0.8, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/DaisRamp1"]
+mesh = SubResource("Mesh_DaisRamp1")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/DaisRamp1"]
+shape = SubResource("Shape_DaisRamp1")
+
+[node name="DaisRamp2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.8, -11.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/DaisRamp2"]
+mesh = SubResource("Mesh_DaisRamp2")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/DaisRamp2"]
+shape = SubResource("Shape_DaisRamp2")
+
+[node name="DaisRamp3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, -11.25, 0.8, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/DaisRamp3"]
+mesh = SubResource("Mesh_DaisRamp3")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/DaisRamp3"]
+shape = SubResource("Shape_DaisRamp3")
+
+[node name="TreeTrunk" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 6.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/TreeTrunk"]
+mesh = SubResource("Mesh_TreeTrunk")
+material_override = SubResource("Mat_Bark")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/TreeTrunk"]
+shape = SubResource("Shape_TreeTrunk")
+
+[node name="Tower" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-40.0, 3.0, -40.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Tower"]
+mesh = SubResource("Mesh_Tower")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Tower"]
+shape = SubResource("Shape_Tower")
+
+[node name="Bridge" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.7071, 0.0, 0.7071, 0.0, 1.0, 0.0, -0.7071, 0.0, 0.7071, -29.75, 5.6, -29.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Bridge"]
+mesh = SubResource("Mesh_Bridge")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Bridge"]
+shape = SubResource("Shape_Bridge")
+
+[node name="Parapet" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-40, 6.45, -44.95)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Parapet"]
+mesh = SubResource("Mesh_Parapet")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Parapet"]
+shape = SubResource("Shape_Parapet")
+
+[node name="Parapet_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-44.95, 6.45, -40)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Parapet_2"]
+mesh = SubResource("Mesh_Parapet_2")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Parapet_2"]
+shape = SubResource("Shape_Parapet_2")
+
+[node name="Tower_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-40.0, 3.0, 40.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Tower_2"]
+mesh = SubResource("Mesh_Tower_2")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Tower_2"]
+shape = SubResource("Shape_Tower_2")
+
+[node name="Bridge_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.7071, 0.0, -0.7071, 0.0, 1.0, 0.0, 0.7071, 0.0, 0.7071, -29.75, 5.6, 29.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Bridge_2"]
+mesh = SubResource("Mesh_Bridge_2")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Bridge_2"]
+shape = SubResource("Shape_Bridge_2")
+
+[node name="Parapet_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-40, 6.45, 44.95)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Parapet_3"]
+mesh = SubResource("Mesh_Parapet_3")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Parapet_3"]
+shape = SubResource("Shape_Parapet_3")
+
+[node name="Parapet_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-44.95, 6.45, 40)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Parapet_4"]
+mesh = SubResource("Mesh_Parapet_4")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Parapet_4"]
+shape = SubResource("Shape_Parapet_4")
+
+[node name="Tower_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(40.0, 3.0, -40.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Tower_3"]
+mesh = SubResource("Mesh_Tower_3")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Tower_3"]
+shape = SubResource("Shape_Tower_3")
+
+[node name="Bridge_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.7071, 0.0, -0.7071, 0.0, 1.0, 0.0, 0.7071, 0.0, 0.7071, 29.75, 5.6, -29.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Bridge_3"]
+mesh = SubResource("Mesh_Bridge_3")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Bridge_3"]
+shape = SubResource("Shape_Bridge_3")
+
+[node name="Parapet_5" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(40, 6.45, -44.95)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Parapet_5"]
+mesh = SubResource("Mesh_Parapet_5")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Parapet_5"]
+shape = SubResource("Shape_Parapet_5")
+
+[node name="Parapet_6" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(44.95, 6.45, -40)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Parapet_6"]
+mesh = SubResource("Mesh_Parapet_6")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Parapet_6"]
+shape = SubResource("Shape_Parapet_6")
+
+[node name="Tower_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(40.0, 3.0, 40.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Tower_4"]
+mesh = SubResource("Mesh_Tower_4")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Tower_4"]
+shape = SubResource("Shape_Tower_4")
+
+[node name="Bridge_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.7071, 0.0, 0.7071, 0.0, 1.0, 0.0, -0.7071, 0.0, 0.7071, 29.75, 5.6, 29.75)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Bridge_4"]
+mesh = SubResource("Mesh_Bridge_4")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Bridge_4"]
+shape = SubResource("Shape_Bridge_4")
+
+[node name="Parapet_7" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(40, 6.45, 44.95)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Parapet_7"]
+mesh = SubResource("Mesh_Parapet_7")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Parapet_7"]
+shape = SubResource("Shape_Parapet_7")
+
+[node name="Parapet_8" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(44.95, 6.45, 40)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Parapet_8"]
+mesh = SubResource("Mesh_Parapet_8")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Parapet_8"]
+shape = SubResource("Shape_Parapet_8")
+
+[node name="Pillar" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-34, 4.0, -12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar"]
+mesh = SubResource("Mesh_Pillar")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar"]
+shape = SubResource("Shape_Pillar")
+
+[node name="Pillar_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-34, 4.0, 12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_2"]
+mesh = SubResource("Mesh_Pillar_2")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_2"]
+shape = SubResource("Shape_Pillar_2")
+
+[node name="Pillar_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(34, 4.0, -12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_3"]
+mesh = SubResource("Mesh_Pillar_3")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_3"]
+shape = SubResource("Shape_Pillar_3")
+
+[node name="Pillar_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(34, 4.0, 12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_4"]
+mesh = SubResource("Mesh_Pillar_4")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_4"]
+shape = SubResource("Shape_Pillar_4")
+
+[node name="Pillar_5" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-12, 4.0, -34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_5"]
+mesh = SubResource("Mesh_Pillar_5")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_5"]
+shape = SubResource("Shape_Pillar_5")
+
+[node name="Pillar_6" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(12, 4.0, -34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_6"]
+mesh = SubResource("Mesh_Pillar_6")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_6"]
+shape = SubResource("Shape_Pillar_6")
+
+[node name="Pillar_7" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-12, 4.0, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_7"]
+mesh = SubResource("Mesh_Pillar_7")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_7"]
+shape = SubResource("Shape_Pillar_7")
+
+[node name="Pillar_8" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(12, 4.0, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_8"]
+mesh = SubResource("Mesh_Pillar_8")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_8"]
+shape = SubResource("Shape_Pillar_8")
+
+[node name="Pillar_9" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-48, 4.0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_9"]
+mesh = SubResource("Mesh_Pillar_9")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_9"]
+shape = SubResource("Shape_Pillar_9")
+
+[node name="Pillar_10" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(48, 4.0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_10"]
+mesh = SubResource("Mesh_Pillar_10")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_10"]
+shape = SubResource("Shape_Pillar_10")
+
+[node name="Pillar_11" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 4.0, -48)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_11"]
+mesh = SubResource("Mesh_Pillar_11")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_11"]
+shape = SubResource("Shape_Pillar_11")
+
+[node name="Pillar_12" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 4.0, 48)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar_12"]
+mesh = SubResource("Mesh_Pillar_12")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar_12"]
+shape = SubResource("Shape_Pillar_12")
+
+[node name="Cover" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-30, 0.8, -30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover"]
+mesh = SubResource("Mesh_Cover")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover"]
+shape = SubResource("Shape_Cover")
+
+[node name="Cover_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(30, 0.8, 30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_2"]
+mesh = SubResource("Mesh_Cover_2")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_2"]
+shape = SubResource("Shape_Cover_2")
+
+[node name="Cover_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-30, 0.8, 30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_3"]
+mesh = SubResource("Mesh_Cover_3")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_3"]
+shape = SubResource("Shape_Cover_3")
+
+[node name="Cover_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(30, 0.8, -30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_4"]
+mesh = SubResource("Mesh_Cover_4")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_4"]
+shape = SubResource("Shape_Cover_4")
+
+[node name="Cover_5" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-44, 1.1, -20)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_5"]
+mesh = SubResource("Mesh_Cover_5")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_5"]
+shape = SubResource("Shape_Cover_5")
+
+[node name="Cover_6" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(44, 1.1, 20)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_6"]
+mesh = SubResource("Mesh_Cover_6")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_6"]
+shape = SubResource("Shape_Cover_6")
+
+[node name="Cover_7" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-20, 1.1, 44)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_7"]
+mesh = SubResource("Mesh_Cover_7")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_7"]
+shape = SubResource("Shape_Cover_7")
+
+[node name="Cover_8" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(20, 1.1, -44)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_8"]
+mesh = SubResource("Mesh_Cover_8")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_8"]
+shape = SubResource("Shape_Cover_8")
+
+[node name="Cover_9" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-6, 0.6, -30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_9"]
+mesh = SubResource("Mesh_Cover_9")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_9"]
+shape = SubResource("Shape_Cover_9")
+
+[node name="Cover_10" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(6, 0.6, 30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_10"]
+mesh = SubResource("Mesh_Cover_10")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_10"]
+shape = SubResource("Shape_Cover_10")
+
+[node name="Cover_11" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(30, 0.6, -6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_11"]
+mesh = SubResource("Mesh_Cover_11")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_11"]
+shape = SubResource("Shape_Cover_11")
+
+[node name="Cover_12" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-30, 0.6, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Cover_12"]
+mesh = SubResource("Mesh_Cover_12")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Cover_12"]
+shape = SubResource("Shape_Cover_12")
+
+[node name="CourtCover" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-15, 0.7, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CourtCover"]
+mesh = SubResource("Mesh_CourtCover")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CourtCover"]
+shape = SubResource("Shape_CourtCover")
+
+[node name="CourtCover_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(15, 0.7, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CourtCover_2"]
+mesh = SubResource("Mesh_CourtCover_2")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CourtCover_2"]
+shape = SubResource("Shape_CourtCover_2")
+
+[node name="CourtCover_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 0.7, -16)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CourtCover_3"]
+mesh = SubResource("Mesh_CourtCover_3")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CourtCover_3"]
+shape = SubResource("Shape_CourtCover_3")
+
+[node name="CourtCover_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 0.7, 16)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CourtCover_4"]
+mesh = SubResource("Mesh_CourtCover_4")
+material_override = SubResource("Mat_Trim")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CourtCover_4"]
+shape = SubResource("Shape_CourtCover_4")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="D_Canopy" type="MeshInstance3D" parent="Decor"]
+position = Vector3(3.2, 11.2885, 0.0)
+mesh = SubResource("Mesh_D_Canopy")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_Canopy_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(2.4513, 11.4078, 2.0569)
+mesh = SubResource("Mesh_D_Canopy_2")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_Canopy_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0.5557, 10.3311, 3.1514)
+mesh = SubResource("Mesh_D_Canopy_3")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_Canopy_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-1.6, 11.8749, 2.7713)
+mesh = SubResource("Mesh_D_Canopy_4")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_Canopy_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-3.007, 10.6687, 1.0945)
+mesh = SubResource("Mesh_D_Canopy_5")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_Canopy_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-3.007, 11.1405, -1.0945)
+mesh = SubResource("Mesh_D_Canopy_6")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_Canopy_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-1.6, 11.1527, -2.7713)
+mesh = SubResource("Mesh_D_Canopy_7")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_Canopy_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0.5557, 10.5012, -3.1514)
+mesh = SubResource("Mesh_D_Canopy_8")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_Canopy_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(2.4513, 11.9361, -2.0569)
+mesh = SubResource("Mesh_D_Canopy_9")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_CanopyTop" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 12.8, 0)
+mesh = SubResource("Mesh_D_CanopyTop")
+material_override = SubResource("Mat_Canopy")
+cast_shadow = 0
+
+[node name="D_Branch" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.2955, 0.4777, 0.8273, 0.0, 0.866, -0.5, -0.9553, 0.1478, 0.2559, 1.9107, 9.0, 0.591)
+mesh = SubResource("Mesh_D_Branch")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_Branch_2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.9999, 0.0071, 0.0123, 0.0, 0.866, -0.5, -0.0142, 0.4999, 0.8659, 0.0283, 9.0, 1.9998)
+mesh = SubResource("Mesh_D_Branch_2")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_Branch_3" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.3225, -0.4733, -0.8198, 0.0, 0.866, -0.5, 0.9466, 0.1612, 0.2793, -1.8932, 9.0, 0.6449)
+mesh = SubResource("Mesh_D_Branch_3")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_Branch_4" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.8006, -0.2996, -0.5189, 0.0, 0.866, -0.5, 0.5992, -0.4003, -0.6934, -1.1984, 9.0, -1.6012)
+mesh = SubResource("Mesh_D_Branch_4")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_Branch_5" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.8173, 0.2881, 0.4991, 0.0, 0.866, -0.5, -0.5763, -0.4086, -0.7078, 1.1525, 9.0, -1.6345)
+mesh = SubResource("Mesh_D_Branch_5")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_FallenLeaf" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.5129, 0.0, 0.8585, 0.0, 1.0, 0.0, -0.8585, 0.0, -0.5129, -6.4304, 1.62, -0.9433)
+mesh = SubResource("Mesh_D_FallenLeaf")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.2823, 0.0, 0.9593, 0.0, 1.0, 0.0, -0.9593, 0.0, -0.2823, 6.0709, 1.62, 2.5834)
+mesh = SubResource("Mesh_D_FallenLeaf_2")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_3" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.9121, 0.0, 0.41, 0.0, 1.0, 0.0, -0.41, 0.0, -0.9121, -0.7534, 1.62, 2.2575)
+mesh = SubResource("Mesh_D_FallenLeaf_3")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_4" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.9284, 0.0, 0.3716, 0.0, 1.0, 0.0, -0.3716, 0.0, -0.9284, -6.276, 1.62, 1.0852)
+mesh = SubResource("Mesh_D_FallenLeaf_4")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_5" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.324, 0.0, 0.946, 0.0, 1.0, 0.0, -0.946, 0.0, 0.324, -1.6856, 1.62, -7.3516)
+mesh = SubResource("Mesh_D_FallenLeaf_5")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_6" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.9796, 0.0, 0.201, 0.0, 1.0, 0.0, -0.201, 0.0, -0.9796, 1.5027, 1.62, -4.5364)
+mesh = SubResource("Mesh_D_FallenLeaf_6")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_7" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.9101, 0.0, 0.4143, 0.0, 1.0, 0.0, -0.4143, 0.0, 0.9101, 2.0022, 1.62, -1.9072)
+mesh = SubResource("Mesh_D_FallenLeaf_7")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_8" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.1992, 0.0, 0.98, 0.0, 1.0, 0.0, -0.98, 0.0, 0.1992, 1.6063, 1.62, 7.6326)
+mesh = SubResource("Mesh_D_FallenLeaf_8")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_9" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.0228, 0.0, 0.9997, 0.0, 1.0, 0.0, -0.9997, 0.0, -0.0228, -2.7612, 1.62, -2.819)
+mesh = SubResource("Mesh_D_FallenLeaf_9")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_10" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.2641, 0.0, 0.9645, 0.0, 1.0, 0.0, -0.9645, 0.0, -0.2641, -3.1921, 1.62, 2.7835)
+mesh = SubResource("Mesh_D_FallenLeaf_10")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_11" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.5411, 0.0, 0.841, 0.0, 1.0, 0.0, -0.841, 0.0, -0.5411, -6.4254, 1.62, -3.7593)
+mesh = SubResource("Mesh_D_FallenLeaf_11")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_12" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.9996, 0.0, 0.0283, 0.0, 1.0, 0.0, -0.0283, 0.0, -0.9996, 6.4646, 1.62, -3.0945)
+mesh = SubResource("Mesh_D_FallenLeaf_12")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_13" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.9057, 0.0, 0.424, 0.0, 1.0, 0.0, -0.424, 0.0, -0.9057, -1.4935, 1.62, -2.7689)
+mesh = SubResource("Mesh_D_FallenLeaf_13")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_14" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.2154, 0.0, 0.9765, 0.0, 1.0, 0.0, -0.9765, 0.0, -0.2154, 7.2641, 1.62, -1.6413)
+mesh = SubResource("Mesh_D_FallenLeaf_14")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_15" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.8633, 0.0, 0.5047, 0.0, 1.0, 0.0, -0.5047, 0.0, -0.8633, -0.7719, 1.62, -3.3364)
+mesh = SubResource("Mesh_D_FallenLeaf_15")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_FallenLeaf_16" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.9802, 0.0, 0.198, 0.0, 1.0, 0.0, -0.198, 0.0, 0.9802, -3.4488, 1.62, -1.7174)
+mesh = SubResource("Mesh_D_FallenLeaf_16")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafCarpet" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 1.63, 0)
+mesh = SubResource("Mesh_D_LeafCarpet")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_PillarBase" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-34, 0.3, -12)
+mesh = SubResource("Mesh_D_PillarBase")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-34, 7.7, -12)
+mesh = SubResource("Mesh_D_PillarCap")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-34, 0.3, 12)
+mesh = SubResource("Mesh_D_PillarBase_2")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-34, 7.7, 12)
+mesh = SubResource("Mesh_D_PillarCap_2")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(34, 0.3, -12)
+mesh = SubResource("Mesh_D_PillarBase_3")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(34, 7.7, -12)
+mesh = SubResource("Mesh_D_PillarCap_3")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(34, 0.3, 12)
+mesh = SubResource("Mesh_D_PillarBase_4")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(34, 7.7, 12)
+mesh = SubResource("Mesh_D_PillarCap_4")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-12, 0.3, -34)
+mesh = SubResource("Mesh_D_PillarBase_5")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-12, 7.7, -34)
+mesh = SubResource("Mesh_D_PillarCap_5")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(12, 0.3, -34)
+mesh = SubResource("Mesh_D_PillarBase_6")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(12, 7.7, -34)
+mesh = SubResource("Mesh_D_PillarCap_6")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-12, 0.3, 34)
+mesh = SubResource("Mesh_D_PillarBase_7")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-12, 7.7, 34)
+mesh = SubResource("Mesh_D_PillarCap_7")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(12, 0.3, 34)
+mesh = SubResource("Mesh_D_PillarBase_8")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(12, 7.7, 34)
+mesh = SubResource("Mesh_D_PillarCap_8")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-48, 0.3, 0)
+mesh = SubResource("Mesh_D_PillarBase_9")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-48, 7.7, 0)
+mesh = SubResource("Mesh_D_PillarCap_9")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_10" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 0.3, 0)
+mesh = SubResource("Mesh_D_PillarBase_10")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_10" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 7.7, 0)
+mesh = SubResource("Mesh_D_PillarCap_10")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_11" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 0.3, -48)
+mesh = SubResource("Mesh_D_PillarBase_11")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_11" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 7.7, -48)
+mesh = SubResource("Mesh_D_PillarCap_11")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarBase_12" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 0.3, 48)
+mesh = SubResource("Mesh_D_PillarBase_12")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_PillarCap_12" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 7.7, 48)
+mesh = SubResource("Mesh_D_PillarCap_12")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_LeafPile" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-40, 0.15, -24)
+mesh = SubResource("Mesh_D_LeafPile")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-40, 0.25, -24)
+mesh = SubResource("Mesh_D_LeafMound")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(40, 0.15, 24)
+mesh = SubResource("Mesh_D_LeafPile_2")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(40, 0.25, 24)
+mesh = SubResource("Mesh_D_LeafMound_2")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-24, 0.15, 40)
+mesh = SubResource("Mesh_D_LeafPile_3")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-24, 0.25, 40)
+mesh = SubResource("Mesh_D_LeafMound_3")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(24, 0.15, -40)
+mesh = SubResource("Mesh_D_LeafPile_4")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(24, 0.25, -40)
+mesh = SubResource("Mesh_D_LeafMound_4")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-48, 0.15, 46)
+mesh = SubResource("Mesh_D_LeafPile_5")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-48, 0.25, 46)
+mesh = SubResource("Mesh_D_LeafMound_5")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 0.15, -46)
+mesh = SubResource("Mesh_D_LeafPile_6")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 0.25, -46)
+mesh = SubResource("Mesh_D_LeafMound_6")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-16, 0.15, 9)
+mesh = SubResource("Mesh_D_LeafPile_7")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-16, 0.25, 9)
+mesh = SubResource("Mesh_D_LeafMound_7")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(16, 0.15, -9)
+mesh = SubResource("Mesh_D_LeafPile_8")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(16, 0.25, -9)
+mesh = SubResource("Mesh_D_LeafMound_8")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-9, 0.15, -18)
+mesh = SubResource("Mesh_D_LeafPile_9")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-9, 0.25, -18)
+mesh = SubResource("Mesh_D_LeafMound_9")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_10" type="MeshInstance3D" parent="Decor"]
+position = Vector3(9, 0.15, 18)
+mesh = SubResource("Mesh_D_LeafPile_10")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_10" type="MeshInstance3D" parent="Decor"]
+position = Vector3(9, 0.25, 18)
+mesh = SubResource("Mesh_D_LeafMound_10")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_11" type="MeshInstance3D" parent="Decor"]
+position = Vector3(46, 0.15, 46)
+mesh = SubResource("Mesh_D_LeafPile_11")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_11" type="MeshInstance3D" parent="Decor"]
+position = Vector3(46, 0.25, 46)
+mesh = SubResource("Mesh_D_LeafMound_11")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafPile_12" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 0.15, -46)
+mesh = SubResource("Mesh_D_LeafPile_12")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_LeafMound_12" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 0.25, -46)
+mesh = SubResource("Mesh_D_LeafMound_12")
+material_override = SubResource("Mat_Leaves")
+cast_shadow = 0
+
+[node name="D_Spikes" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-6, 0.04, -40)
+mesh = SubResource("Mesh_D_Spikes")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-6.4, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-5.6, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_2")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spikes_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-4, 0.04, -40)
+mesh = SubResource("Mesh_D_Spikes_2")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-4.4, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_3")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-3.6, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_4")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spikes_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-2, 0.04, -40)
+mesh = SubResource("Mesh_D_Spikes_3")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-2.4, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_5")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-1.6, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_6")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spikes_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 0.04, -40)
+mesh = SubResource("Mesh_D_Spikes_4")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-0.4, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_7")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0.4, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_8")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spikes_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(2, 0.04, -40)
+mesh = SubResource("Mesh_D_Spikes_5")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(1.6, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_9")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_10" type="MeshInstance3D" parent="Decor"]
+position = Vector3(2.4, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_10")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spikes_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(4, 0.04, -40)
+mesh = SubResource("Mesh_D_Spikes_6")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_11" type="MeshInstance3D" parent="Decor"]
+position = Vector3(3.6, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_11")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_12" type="MeshInstance3D" parent="Decor"]
+position = Vector3(4.4, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_12")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spikes_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(6, 0.04, -40)
+mesh = SubResource("Mesh_D_Spikes_7")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_13" type="MeshInstance3D" parent="Decor"]
+position = Vector3(5.6, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_13")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Spike_14" type="MeshInstance3D" parent="Decor"]
+position = Vector3(6.4, 0.25, -40)
+mesh = SubResource("Mesh_D_Spike_14")
+material_override = SubResource("Mat_Spikes")
+cast_shadow = 0
+
+[node name="D_Switch" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -55.9, 1.6, -30)
+mesh = SubResource("Mesh_D_Switch")
+material_override = SubResource("Mat_Switch")
+cast_shadow = 0
+
+[node name="D_Switch_2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 55.9, 1.6, 30)
+mesh = SubResource("Mesh_D_Switch_2")
+material_override = SubResource("Mat_Switch")
+cast_shadow = 0
+
+[node name="D_Switch_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-30, 1.6, -55.9)
+mesh = SubResource("Mesh_D_Switch_3")
+material_override = SubResource("Mat_Switch")
+cast_shadow = 0
+
+[node name="D_Switch_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(30, 1.6, 55.9)
+mesh = SubResource("Mesh_D_Switch_4")
+material_override = SubResource("Mat_Switch")
+cast_shadow = 0
+
+[node name="D_HouseFront" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 4.5, -55.7)
+mesh = SubResource("Mesh_D_HouseFront")
+material_override = SubResource("Mat_Trim")
+cast_shadow = 0
+
+[node name="D_HouseRoof" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 11, -55.4)
+mesh = SubResource("Mesh_D_HouseRoof")
+material_override = SubResource("Mat_Wall")
+cast_shadow = 0
+
+[node name="D_HouseDoor" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0, 2.5, -55.4)
+mesh = SubResource("Mesh_D_HouseDoor")
+material_override = SubResource("Mat_Doorway")
+cast_shadow = 0
+
+[node name="D_HouseWindow" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-6, 5, -55.4)
+mesh = SubResource("Mesh_D_HouseWindow")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_HouseWindow_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(6, 5, -55.4)
+mesh = SubResource("Mesh_D_HouseWindow_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_Ivy" type="MeshInstance3D" parent="Decor"]
+position = Vector3(35.3942, 9.0306, -55.9)
+mesh = SubResource("Mesh_D_Ivy")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-15.592, 11.8002, 55.9)
+mesh = SubResource("Mesh_D_Ivy_2")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 10.7186, -47.9875)
+mesh = SubResource("Mesh_D_Ivy_3")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 11.8674, 37.2767)
+mesh = SubResource("Mesh_D_Ivy_4")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-12.2195, 10.2409, -55.9)
+mesh = SubResource("Mesh_D_Ivy_5")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0.542, 9.0045, 55.9)
+mesh = SubResource("Mesh_D_Ivy_6")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 11.6756, -49.2767)
+mesh = SubResource("Mesh_D_Ivy_7")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 9.0857, 44.8895)
+mesh = SubResource("Mesh_D_Ivy_8")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(11.0467, 11.5314, -55.9)
+mesh = SubResource("Mesh_D_Ivy_9")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_10" type="MeshInstance3D" parent="Decor"]
+position = Vector3(47.9886, 10.9806, 55.9)
+mesh = SubResource("Mesh_D_Ivy_10")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_11" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 9.31, 45.8659)
+mesh = SubResource("Mesh_D_Ivy_11")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_12" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 9.3903, -12.3249)
+mesh = SubResource("Mesh_D_Ivy_12")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_13" type="MeshInstance3D" parent="Decor"]
+position = Vector3(14.3889, 10.213, -55.9)
+mesh = SubResource("Mesh_D_Ivy_13")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_14" type="MeshInstance3D" parent="Decor"]
+position = Vector3(12.0126, 9.1781, 55.9)
+mesh = SubResource("Mesh_D_Ivy_14")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_15" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 9.8391, -6.8808)
+mesh = SubResource("Mesh_D_Ivy_15")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_16" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 10.6877, 43.6436)
+mesh = SubResource("Mesh_D_Ivy_16")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_17" type="MeshInstance3D" parent="Decor"]
+position = Vector3(2.1127, 10.3547, -55.9)
+mesh = SubResource("Mesh_D_Ivy_17")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_18" type="MeshInstance3D" parent="Decor"]
+position = Vector3(28.8396, 9.0376, 55.9)
+mesh = SubResource("Mesh_D_Ivy_18")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_19" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 10.1526, -47.9947)
+mesh = SubResource("Mesh_D_Ivy_19")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_20" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 10.118, -43.9919)
+mesh = SubResource("Mesh_D_Ivy_20")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_21" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-14.7084, 9.248, -55.9)
+mesh = SubResource("Mesh_D_Ivy_21")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_22" type="MeshInstance3D" parent="Decor"]
+position = Vector3(23.8034, 11.9335, 55.9)
+mesh = SubResource("Mesh_D_Ivy_22")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_23" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 11.9362, 45.4841)
+mesh = SubResource("Mesh_D_Ivy_23")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_24" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 10.6311, -24.8878)
+mesh = SubResource("Mesh_D_Ivy_24")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_25" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-32.2579, 11.4443, -55.9)
+mesh = SubResource("Mesh_D_Ivy_25")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_26" type="MeshInstance3D" parent="Decor"]
+position = Vector3(34.3841, 11.2076, 55.9)
+mesh = SubResource("Mesh_D_Ivy_26")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_27" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 9.5608, -39.5128)
+mesh = SubResource("Mesh_D_Ivy_27")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_28" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 11.3324, -18.9983)
+mesh = SubResource("Mesh_D_Ivy_28")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_29" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-26.1305, 11.4378, -55.9)
+mesh = SubResource("Mesh_D_Ivy_29")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_30" type="MeshInstance3D" parent="Decor"]
+position = Vector3(14.9539, 11.7089, 55.9)
+mesh = SubResource("Mesh_D_Ivy_30")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_31" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 9.9752, 44.9149)
+mesh = SubResource("Mesh_D_Ivy_31")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_32" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 9.4334, -6.1569)
+mesh = SubResource("Mesh_D_Ivy_32")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_33" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-42.0052, 9.7738, -55.9)
+mesh = SubResource("Mesh_D_Ivy_33")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_34" type="MeshInstance3D" parent="Decor"]
+position = Vector3(38.4898, 10.6467, 55.9)
+mesh = SubResource("Mesh_D_Ivy_34")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_35" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 11.8983, 28.7007)
+mesh = SubResource("Mesh_D_Ivy_35")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_36" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 9.4914, -18.4859)
+mesh = SubResource("Mesh_D_Ivy_36")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_37" type="MeshInstance3D" parent="Decor"]
+position = Vector3(36.3728, 10.9797, -55.9)
+mesh = SubResource("Mesh_D_Ivy_37")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_38" type="MeshInstance3D" parent="Decor"]
+position = Vector3(30.6258, 10.9642, 55.9)
+mesh = SubResource("Mesh_D_Ivy_38")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_39" type="MeshInstance3D" parent="Decor"]
+position = Vector3(55.9, 10.4448, -7.8728)
+mesh = SubResource("Mesh_D_Ivy_39")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Ivy_40" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-55.9, 10.0975, -3.5279)
+mesh = SubResource("Mesh_D_Ivy_40")
+material_override = SubResource("Mat_Ivy")
+cast_shadow = 0
+
+[node name="D_Flower" type="MeshInstance3D" parent="Decor"]
+position = Vector3(7.5, 1.66, 0.0)
+mesh = SubResource("Mesh_D_Flower")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(6.7573, 1.66, 3.2541)
+mesh = SubResource("Mesh_D_Flower_2")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(4.6762, 1.66, 5.8637)
+mesh = SubResource("Mesh_D_Flower_3")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(1.6689, 1.66, 7.312)
+mesh = SubResource("Mesh_D_Flower_4")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-1.6689, 1.66, 7.312)
+mesh = SubResource("Mesh_D_Flower_5")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-4.6762, 1.66, 5.8637)
+mesh = SubResource("Mesh_D_Flower_6")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-6.7573, 1.66, 3.2541)
+mesh = SubResource("Mesh_D_Flower_7")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-7.5, 1.66, 0.0)
+mesh = SubResource("Mesh_D_Flower_8")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-6.7573, 1.66, -3.2541)
+mesh = SubResource("Mesh_D_Flower_9")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_10" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-4.6762, 1.66, -5.8637)
+mesh = SubResource("Mesh_D_Flower_10")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_11" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-1.6689, 1.66, -7.312)
+mesh = SubResource("Mesh_D_Flower_11")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_12" type="MeshInstance3D" parent="Decor"]
+position = Vector3(1.6689, 1.66, -7.312)
+mesh = SubResource("Mesh_D_Flower_12")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_13" type="MeshInstance3D" parent="Decor"]
+position = Vector3(4.6762, 1.66, -5.8637)
+mesh = SubResource("Mesh_D_Flower_13")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="D_Flower_14" type="MeshInstance3D" parent="Decor"]
+position = Vector3(6.7573, 1.66, -3.2541)
+mesh = SubResource("Mesh_D_Flower_14")
+material_override = SubResource("Mat_Flower")
+cast_shadow = 0
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]
+environment = SubResource("Env_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="Lighting"]
+transform = Transform3D(0.866, -0.4415, 0.2347, 0.0, 0.4695, 0.8829, -0.5, -0.7647, 0.4066, 0, 30, 0)
+light_color = Color(0.75, 0.65, 1, 1)
+light_energy = 0.6
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="TowerGlow" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-40, 9.0, -40)
+light_color = Color(0.8, 0.55, 1, 1)
+light_energy = 1.2
+omni_range = 14
+
+[node name="TowerGlow_2" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-40, 9.0, 40)
+light_color = Color(0.8, 0.55, 1, 1)
+light_energy = 1.2
+omni_range = 14
+
+[node name="TowerGlow_3" type="OmniLight3D" parent="Lighting"]
+position = Vector3(40, 9.0, -40)
+light_color = Color(0.8, 0.55, 1, 1)
+light_energy = 1.2
+omni_range = 14
+
+[node name="TowerGlow_4" type="OmniLight3D" parent="Lighting"]
+position = Vector3(40, 9.0, 40)
+light_color = Color(0.8, 0.55, 1, 1)
+light_energy = 1.2
+omni_range = 14
+
+[node name="HouseLight" type="OmniLight3D" parent="Lighting"]
+position = Vector3(0, 4, -52)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 2.0
+omni_range = 16
+
+[node name="SunShaft" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0, 30, 0)
+light_color = Color(1, 0.88, 0.55, 1)
+light_energy = 16.0
+spot_range = 40.0
+spot_angle = 20.0
+spot_angle_attenuation = 0.7
+shadow_enabled = true
+
+[node name="Torch" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-35, 5, -35)
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 1.5
+omni_range = 18
+
+[node name="Torch_2" type="OmniLight3D" parent="Lighting"]
+position = Vector3(35, 5, 35)
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 1.5
+omni_range = 18
+
+[node name="Torch_3" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-35, 5, 35)
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 1.5
+omni_range = 18
+
+[node name="Torch_4" type="OmniLight3D" parent="Lighting"]
+position = Vector3(35, 5, -35)
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 1.5
+omni_range = 18
+
+[node name="Torch_5" type="OmniLight3D" parent="Lighting"]
+position = Vector3(0, 5, -35)
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 1.5
+omni_range = 18
+
+[node name="Torch_6" type="OmniLight3D" parent="Lighting"]
+position = Vector3(0, 5, 35)
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 1.5
+omni_range = 18
+
+[node name="Torch_7" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-35, 5, 0)
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 1.5
+omni_range = 18
+
+[node name="Torch_8" type="OmniLight3D" parent="Lighting"]
+position = Vector3(35, 5, 0)
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 1.5
+omni_range = 18
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Spawn1" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.7426, 0.0, 0.6698, 0.0, 1.0, 0.0, -0.6698, 0.0, 0.7426, -46, 0.05, -51)
+
+[node name="Spawn2" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.7426, 0.0, -0.6698, 0.0, 1.0, 0.0, 0.6698, 0.0, -0.7426, 46, 0.05, 51)
+
+[node name="Spawn3" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.6698, 0.0, 0.7426, 0.0, 1.0, 0.0, -0.7426, 0.0, -0.6698, -51, 0.05, 46)
+
+[node name="Spawn4" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.6698, 0.0, -0.7426, 0.0, 1.0, 0.0, 0.7426, 0.0, 0.6698, 51, 0.05, -46)
+
+[node name="Spawn5" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.1961, 0.0, 0.9806, 0.0, 1.0, 0.0, -0.9806, 0.0, 0.1961, -50, 0.05, -10)
+
+[node name="Spawn6" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.1961, 0.0, -0.9806, 0.0, 1.0, 0.0, 0.9806, 0.0, -0.1961, 50, 0.05, 10)
+
+[node name="Spawn7" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.9806, 0.0, -0.1961, 0.0, 1.0, 0.0, 0.1961, 0.0, 0.9806, 10, 0.05, -50)
+
+[node name="Spawn8" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.9806, 0.0, 0.1961, 0.0, 1.0, 0.0, -0.1961, 0.0, -0.9806, -10, 0.05, 50)
+
+[node name="Spawn9" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.5145, 0.0, 0.8575, 0.0, 1.0, 0.0, -0.8575, 0.0, 0.5145, -30, 0.05, -18)
+
+[node name="Spawn10" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.5145, 0.0, -0.8575, 0.0, 1.0, 0.0, 0.8575, 0.0, -0.5145, 30, 0.05, 18)
+
+[node name="Spawn11" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.8575, 0.0, 0.5145, 0.0, 1.0, 0.0, -0.5145, 0.0, -0.8575, -18, 0.05, 30)
+
+[node name="Spawn12" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.8575, 0.0, -0.5145, 0.0, 1.0, 0.0, 0.5145, 0.0, 0.8575, 18, 0.05, -30)
+
+[node name="Spawn13" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.229, 0.0, 0.9734, 0.0, 1.0, 0.0, -0.9734, 0.0, 0.229, -17, 0.05, -4)
+
+[node name="Spawn14" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.229, 0.0, -0.9734, 0.0, 1.0, 0.0, 0.9734, 0.0, -0.229, 17, 0.05, 4)
+
+[node name="Spawn15" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.9734, 0.0, -0.229, 0.0, 1.0, 0.0, 0.229, 0.0, 0.9734, 4, 0.05, -17)
+
+[node name="Spawn16" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.9734, 0.0, 0.229, 0.0, 1.0, 0.0, -0.229, 0.0, -0.9734, -4, 0.05, 17)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="Item1" type="Area3D" parent="Items"]
+position = Vector3(-40, 6.0, -40)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item2" type="Area3D" parent="Items"]
+position = Vector3(-40, 6.0, 40)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item3" type="Area3D" parent="Items"]
+position = Vector3(40, 6.0, -40)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item4" type="Area3D" parent="Items"]
+position = Vector3(40, 6.0, 40)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item5" type="Area3D" parent="Items"]
+position = Vector3(3.5, 1.6, 3.5)
+script = ExtResource("pickup")
+kind = "pie"
+
+[node name="Item6" type="Area3D" parent="Items"]
+position = Vector3(-48, 0.0, -48)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item7" type="Area3D" parent="Items"]
+position = Vector3(48, 0.0, 48)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item8" type="Area3D" parent="Items"]
+position = Vector3(-48, 0.0, 48)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item9" type="Area3D" parent="Items"]
+position = Vector3(48, 0.0, -48)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item10" type="Area3D" parent="Items"]
+position = Vector3(-15, 0.0, -6)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item11" type="Area3D" parent="Items"]
+position = Vector3(15, 0.0, 6)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item12" type="Area3D" parent="Items"]
+position = Vector3(6, 0.0, -15)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item13" type="Area3D" parent="Items"]
+position = Vector3(-6, 0.0, 15)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item14" type="Area3D" parent="Items"]
+position = Vector3(0, 6.0, -23.0)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item15" type="Area3D" parent="Items"]
+position = Vector3(0, 6.0, 23.0)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item16" type="Area3D" parent="Items"]
+position = Vector3(-34, 0.0, 0)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item17" type="Area3D" parent="Items"]
+position = Vector3(34, 0.0, 0)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="JumpPad1" type="Area3D" parent="Items"]
+position = Vector3(-31, 0, -40)
+script = ExtResource("pad")
+target = Vector3(-40, 6.0, -39)
+apex_height = 2.5
+color = Color(1, 0.85, 0.2, 1)
+
+[node name="JumpPad2" type="Area3D" parent="Items"]
+position = Vector3(-31, 0, 40)
+script = ExtResource("pad")
+target = Vector3(-40, 6.0, 39)
+apex_height = 2.5
+color = Color(1, 0.85, 0.2, 1)
+
+[node name="JumpPad3" type="Area3D" parent="Items"]
+position = Vector3(31, 0, -40)
+script = ExtResource("pad")
+target = Vector3(40, 6.0, -39)
+apex_height = 2.5
+color = Color(1, 0.85, 0.2, 1)
+
+[node name="JumpPad4" type="Area3D" parent="Items"]
+position = Vector3(31, 0, 40)
+script = ExtResource("pad")
+target = Vector3(40, 6.0, 39)
+apex_height = 2.5
+color = Color(1, 0.85, 0.2, 1)
+
+[node name="JumpPad5" type="Area3D" parent="Items"]
+position = Vector3(-15, 0, -15)
+script = ExtResource("pad")
+target = Vector3(-23.0, 6.0, -12)
+apex_height = 2.0
+color = Color(1, 0.85, 0.2, 1)
+
+[node name="JumpPad6" type="Area3D" parent="Items"]
+position = Vector3(15, 0, 15)
+script = ExtResource("pad")
+target = Vector3(23.0, 6.0, 12)
+apex_height = 2.0
+color = Color(1, 0.85, 0.2, 1)
+
+[node name="JumpPad7" type="Area3D" parent="Items"]
+position = Vector3(15, 0, -15)
+script = ExtResource("pad")
+target = Vector3(12, 6.0, -23.0)
+apex_height = 2.0
+color = Color(1, 0.85, 0.2, 1)
+
+[node name="JumpPad8" type="Area3D" parent="Items"]
+position = Vector3(-15, 0, 15)
+script = ExtResource("pad")
+target = Vector3(-12, 6.0, 23.0)
+apex_height = 2.0
+color = Color(1, 0.85, 0.2, 1)

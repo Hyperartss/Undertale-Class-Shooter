@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+temp_model_id = &"asriel"
+max_hp = 130.0
+move_speed = 9.0
+jump_velocity = 13.0
+gravity_scale = 1.0
+primary_attack_name = "Star Blazing"
+primary_damage = 17.0
+primary_cooldown = 0.33
+primary_range = 40.0
+primary_is_projectile = true
+primary_projectile_speed = 50.0
+primary_spread_degrees = 1.5
+projectile_color = Color(1, 0.95, 0.5, 1)
+projectile_scale = 1.4
+secondary_name = "Shocker Breaker"
+secondary_cooldown = 10.0
+secondary_duration = 2.5
+secondary_effect_type = "bone_zone"
+secondary_range = 5.0
+secondary_effect_value = 28.0
+zone_color = Color(0.6, 0.85, 1, 1)
+special_name = "Chaos Saber"
+special_cooldown = 32.0
+special_duration = 1.6
+special_effect_type = "charged_beam"
+special_effect_value = 90.0
+special_range = 30.0
+special_charge_time = 0.5
+class_color = Color(0.2, 0.2, 0.25, 1)
+soul_color = Color(1, 1, 1, 1)
+universe = &"Undertale"
+class_display_name = "Asriel"
+class_description = "God of Hyperdeath. Blazing stars, a lightning field, and the Chaos Saber - a beam that cuts across the room."

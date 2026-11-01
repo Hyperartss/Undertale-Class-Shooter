@@ -1,0 +1,112 @@
+extends Node
+class_name AudioManagerClass
+
+@export var master_volume: float = 1.0:
+	set(value):
+		master_volume = clamp(value, 0.0, 1.0)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), linear_to_db(master_volume))
+
+@export var sfx_volume: float = 1.0:
+	set(value):
+		sfx_volume = clamp(value, 0.0, 1.0)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(sfx_volume))
+
+@export var music_volume: float = 0.5:
+	set(value):
+		music_volume = clamp(value, 0.0, 1.0)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(music_volume))
+
+## Sound pool for overlapping sounds
+var sound_players: Array[AudioStreamPlayer3D] = []
+const MAX_SOUND_PLAYERS = 32
+
+func _ready() -> void:
+	# Create sound player pool
+	for i in range(MAX_SOUND_PLAYERS):
+		var player = AudioStreamPlayer3D.new()
+		player.bus = "SFX"
+		add_child(player)
+		sound_players.append(player)
+	
+	# Ensure buses exist
+	if AudioServer.get_bus_index("SFX") == -1:
+		AudioServer.add_bus(AudioServer.get_bus_count())
+		AudioServer.set_bus_name(AudioServer.get_bus_count() - 1, "SFX")
+	if AudioServer.get_bus_index("Music") == -1:
+		AudioServer.add_bus(AudioServer.get_bus_count())
+		AudioServer.set_bus_name(AudioServer.get_bus_count() - 1, "Music")
+
+## Resolves a sound path, returning null when the placeholder file has not been
+## supplied yet. This keeps the project error-free while assets/sounds/ is empty.
+## See assets/PLACEHOLDERS.md for the expected filenames.
+func try_load_sound(path: String) -> AudioStream:
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as AudioStream
+
+## Convenience: play a sound if it exists, otherwise no-op.
+func play_if_present(path: String, volume_db: float = 0.0) -> void:
+	var stream := try_load_sound(path)
+	if stream != null:
+		play_sound_2d(stream, volume_db)
+
+func play_sound_at_position(sound: AudioStream, position: Vector3, volume_db: float = 0.0, pitch_scale: float = 1.0, max_distance: float = 50.0) -> void:
+	if not sound:
+		return
+	
+	var player = _get_available_player()
+	if not player:
+		return
+	
+	player.stream = sound
+	player.global_position = position
+	player.volume_db = volume_db
+	player.pitch_scale = pitch_scale
+	player.max_distance = max_distance
+	player.play()
+
+func play_sound_2d(sound: AudioStream, volume_db: float = 0.0, pitch_scale: float = 1.0) -> void:
+	if not sound:
+		return
+	
+	var player = AudioStreamPlayer.new()
+	player.stream = sound
+	player.volume_db = volume_db
+	player.pitch_scale = pitch_scale
+	player.bus = "SFX"
+	add_child(player)
+	player.play()
+	player.finished.connect(func(): player.queue_free())
+
+func play_sound_on_entity(sound: AudioStream, entity: Node3D, volume_db: float = 0.0, pitch_scale: float = 1.0) -> AudioStreamPlayer3D:
+	if not sound:
+		return null
+	
+	var player = AudioStreamPlayer3D.new()
+	player.stream = sound
+	player.volume_db = volume_db
+	player.pitch_scale = pitch_scale
+	player.bus = "SFX"
+	entity.add_child(player)
+	player.play()
+	player.finished.connect(func(): player.queue_free())
+	return player
+
+func _get_available_player() -> AudioStreamPlayer3D:
+	for player in sound_players:
+		if not player.playing:
+			return player
+	# All busy, return first one (will interrupt)
+	return sound_players[0]
+
+func linear_to_db(linear: float) -> float:
+	if linear <= 0.0:
+		return -80.0
+	return 20.0 * log(linear) / log(10.0)
+
+func db_to_linear(db: float) -> float:
+	return pow(10.0, db / 20.0)
+
+func play_random_pitch(sound: AudioStream, position: Vector3, base_pitch: float = 1.0, variance: float = 0.1, volume_db: float = 0.0) -> void:
+	var pitch = base_pitch + randf_range(-variance, variance)
+	play_sound_at_position(sound, position, volume_db, pitch)

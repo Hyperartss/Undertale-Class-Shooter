@@ -1,0 +1,416 @@
+extends CharacterBody3D
+class_name CombatEntity
+
+## Physics layers. These must stay in sync with the [layer_names] block in
+## project.godot:
+##   layer 1 "world"          - static arena geometry + character bodies
+##   layer 2 "entity_hitbox"  - the damageable hitbox Area3D on each combatant
+##   layer 3 "projectile"     - in-flight projectiles
+const LAYER_WORLD: int = 1 << 0
+const LAYER_ENTITY_HITBOX: int = 1 << 1
+const LAYER_PROJECTILE: int = 1 << 2
+
+## Arena playfield is 60x60 centred on the origin (see tools/build_arena.py).
+const ARENA_HALF_EXTENT: float = 29.0
+
+## Class data
+@export var class_data: Resource
+
+## Health
+var current_hp: float = 100.0
+var max_hp: float = 100.0
+var is_dead: bool = false
+var last_damage_source = null
+var last_damage_time: float = 0.0
+
+## Cooldowns
+var primary_cooldown_timer: float = 0.0
+var secondary_cooldown_timer: float = 0.0
+var special_cooldown_timer: float = 0.0
+var primary_ready: bool = true
+var secondary_ready: bool = true
+var special_ready: bool = true
+
+## Status effects
+var damage_boost_multiplier: float = 1.0
+var damage_boost_timer: float = 0.0
+var shield_amount: float = 0.0
+var shield_max: float = 0.0
+var is_shielded: bool = false
+
+## Instance ids already hit by the current melee swing; cleared by _disable_hitbox().
+var _melee_hits: Array = []
+
+## Components
+@onready var collision_shape: CollisionShape3D = get_node("CollisionShape")
+@onready var hitbox_area: Area3D = get_node("HitboxArea")
+@onready var animation_player: AnimationPlayer = get_node("AnimationPlayer")
+## PS1-style character animator. Present on both player and bot scenes; it
+## picks the right back-end (rigid parts or a rigged model) from the class's
+## data, and is null-safe so an entity without a model still works.
+@onready var animator: CharacterAnimator = get_node_or_null("ThirdPersonMesh")
+
+## References
+var is_local_player: bool = false
+var camera_controller: Node3D = null
+
+## Signals
+signal health_changed(current_hp: float, max_hp: float)
+signal died(killer)
+signal cooldown_changed(ability: StringName, current: float, max: float)
+signal status_effect_applied(effect_type: StringName, value: float, duration: float)
+
+func initialize(class_data, is_local: bool) -> void:
+	self.class_data = class_data
+	self.is_local_player = is_local
+	
+	max_hp = class_data.max_hp
+	current_hp = max_hp
+	
+	_setup_collision()
+	_setup_hitbox()
+	_setup_animator()
+	
+	# Melee attacks turn hitbox_area.monitoring on for a frame; this listener is
+	# what actually applies the damage.
+	if not hitbox_area.area_entered.is_connected(_on_hitbox_area_entered):
+		hitbox_area.area_entered.connect(_on_hitbox_area_entered)
+	
+	if is_local:
+		_setup_local_player()
+	
+	if not GameManager.entity_spawned.is_connected(_on_entity_spawned):
+		GameManager.entity_spawned.connect(_on_entity_spawned)
+
+func _setup_collision() -> void:
+	var capsule = CapsuleShape3D.new()
+	capsule.radius = 0.5
+	capsule.height = 1.8
+	collision_shape.shape = capsule
+	# The entity origin is at the character's feet: the model, camera pivot
+	# and every aim offset in the code are built around that. A capsule is
+	# centred on its origin, so lift it to keep its bottom on the feet instead
+	# of leaving the model hovering half a capsule above the floor.
+	collision_shape.position = Vector3(0.0, capsule.height * 0.5, 0.0)
+
+func _setup_hitbox() -> void:
+	hitbox_area.monitorable = true
+	hitbox_area.monitoring = false  # We monitor others, not ourselves
+	# The hitbox MUST sit on the entity_hitbox layer, otherwise projectiles and
+	# other melee hitboxes (which mask that layer) can never detect it.
+	hitbox_area.collision_layer = LAYER_ENTITY_HITBOX
+	hitbox_area.collision_mask = LAYER_ENTITY_HITBOX
+	# Torso height, now that the origin is at the feet.
+	hitbox_area.position = Vector3(0.0, 0.9, 0.0)
+
+func _setup_local_player() -> void:
+	# Camera setup is handled by the Player subclass.
+	pass
+
+## Attaches the class's character model, rigid or rigged.
+## Classes without a model (Papyrus, for now) simply render no body.
+func _setup_animator() -> void:
+	if animator == null:
+		return
+	animator.configure(class_data)
+
+
+## Feeds locomotion state to the animator. Called every physics frame.
+func _update_animator(_delta: float) -> void:
+	if animator == null or not animator.enabled:
+		return
+
+	var planar := Vector3(velocity.x, 0.0, velocity.z)
+	var speed := planar.length()
+	animator.set_speed(speed)
+
+	# Sideways motion relative to the body's facing, so strafing leans.
+	var lateral := 0.0
+	if speed > 0.05:
+		var right := global_basis.x
+		right.y = 0.0
+		if right.length() > 0.001:
+			lateral = (planar / speed).dot(right.normalized())
+	animator.set_strafe(lateral)
+
+	animator.set_airborne(not is_on_floor())
+
+
+## Maps an ability effect type to an animation clip.
+func _clip_for_effect(effect_type: StringName, is_primary: bool) -> StringName:
+	if is_primary:
+		return &"attack_ranged" if class_data.primary_is_projectile else &"attack_melee"
+	match effect_type:
+		&"dash", &"teleport", &"dash_slash":
+			return &"dash"
+		&"bone_zone", &"high_damage_shot":
+			return &"attack_heavy"
+		&"heal_pulse", &"charged_beam", &"damage_boost", &"protective_shield":
+			return &"cast"
+		_:
+			return &"attack_ranged" if class_data.primary_is_projectile else &"attack_melee"
+
+## Melee damage. The hitbox only monitors while an attack is active; whoever's
+## hitbox Area3D we enter owns the entity one level up.
+func _on_hitbox_area_entered(area: Area3D) -> void:
+	if area == hitbox_area or is_dead:
+		return
+
+	var entity = area.get_parent()
+	if entity == null or entity == self or entity.get("is_dead") == null or entity.is_dead:
+		return
+
+	# Guard against the same target being counted twice in one swing.
+	if not _melee_hits.has(entity.get_instance_id()):
+		_melee_hits.append(entity.get_instance_id())
+		var amount: float = class_data.primary_damage * damage_boost_multiplier
+		entity.take_damage(amount, self)
+
+		if is_local_player:
+			_on_melee_hit_confirm()
+
+## Overridden by the player subclass to trigger hitmarker feedback.
+func _on_melee_hit_confirm() -> void:
+	pass
+
+func _physics_process(delta: float) -> void:
+	_update_cooldowns(delta)
+	_update_status_effects(delta)
+	
+	if is_dead:
+		return
+
+func _update_cooldowns(delta: float) -> void:
+	if not primary_ready:
+		primary_cooldown_timer -= delta
+		if primary_cooldown_timer <= 0.0:
+			primary_ready = true
+			primary_cooldown_timer = 0.0
+			emit_signal("cooldown_changed", "primary", 0.0, class_data.primary_cooldown)
+		else:
+			emit_signal("cooldown_changed", "primary", primary_cooldown_timer, class_data.primary_cooldown)
+	
+	if not secondary_ready:
+		secondary_cooldown_timer -= delta
+		if secondary_cooldown_timer <= 0.0:
+			secondary_ready = true
+			secondary_cooldown_timer = 0.0
+			emit_signal("cooldown_changed", "secondary", 0.0, class_data.secondary_cooldown)
+		else:
+			emit_signal("cooldown_changed", "secondary", secondary_cooldown_timer, class_data.secondary_cooldown)
+	
+	if not special_ready:
+		special_cooldown_timer -= delta
+		if special_cooldown_timer <= 0.0:
+			special_ready = true
+			special_cooldown_timer = 0.0
+			emit_signal("cooldown_changed", "special", 0.0, class_data.special_cooldown)
+		else:
+			emit_signal("cooldown_changed", "special", special_cooldown_timer, class_data.special_cooldown)
+
+func _update_status_effects(delta: float) -> void:
+	if damage_boost_timer > 0.0:
+		damage_boost_timer -= delta
+		if damage_boost_timer <= 0.0:
+			damage_boost_multiplier = 1.0
+			damage_boost_timer = 0.0
+	
+	if shield_amount > 0.0:
+		# Shield passively regenerates? No, only via abilities
+		pass
+
+func take_damage(amount: float, source, is_critical: bool = false) -> void:
+	if is_dead:
+		return
+	
+	# A projectile, beam or zone can outlive the entity that spawned it. A
+	# freed source is treated as unknown rather than leaking into typed calls
+	# such as GameManager.on_entity_death(victim, killer).
+	var src = source if is_instance_valid(source) else null
+	var final_damage = amount * (src.damage_boost_multiplier if src else 1.0)
+	
+	# Apply shield first
+	if shield_amount > 0.0:
+		var shield_damage = min(final_damage, shield_amount)
+		shield_amount -= shield_damage
+		final_damage -= shield_damage
+		if shield_amount <= 0.0:
+			shield_amount = 0.0
+			is_shielded = false
+			_on_shield_broken()
+	
+	if final_damage > 0.0:
+		current_hp -= final_damage
+		current_hp = max(0.0, current_hp)
+		last_damage_source = src
+		last_damage_time = Time.get_ticks_msec() / 1000.0
+		
+		emit_signal("health_changed", current_hp, max_hp)
+		
+		if animator != null and not is_dead:
+			animator.play_once(&"hurt")
+		
+		if is_local_player:
+			UIManager.show_damage_indicator((global_position - src.global_position).normalized() if src else Vector3.DOWN)
+		
+		if current_hp <= 0.0:
+			die(src)
+
+func heal(amount: float, source = null) -> void:
+	if is_dead or current_hp >= max_hp:
+		return
+	
+	current_hp = min(max_hp, current_hp + amount)
+	emit_signal("health_changed", current_hp, max_hp)
+	
+	if is_local_player:
+		UIManager.show_heal_effect(amount)
+
+func apply_damage_boost(multiplier: float, duration: float) -> void:
+	damage_boost_multiplier = multiplier
+	damage_boost_timer = duration
+	emit_signal("status_effect_applied", "damage_boost", multiplier, duration)
+
+func apply_shield(amount: float, duration: float = 0.0) -> void:
+	shield_amount = amount
+	shield_max = amount
+	is_shielded = true
+	emit_signal("status_effect_applied", "shield", amount, duration)
+	
+	if duration > 0.0:
+		# Shield expires after duration
+		var timer = Timer.new()
+		timer.wait_time = duration
+		timer.one_shot = true
+		timer.timeout.connect(_on_shield_expired.bind())
+		add_child(timer)
+		timer.start()
+
+func _on_shield_broken() -> void:
+	# Visual/audio feedback
+	pass
+
+func _on_shield_expired() -> void:
+	shield_amount = 0.0
+	shield_max = 0.0
+	is_shielded = false
+
+func die(killer = null) -> void:
+	if is_dead:
+		return
+	if not is_instance_valid(killer):
+		killer = null
+	
+	is_dead = true
+	velocity = Vector3.ZERO
+	
+	# Play death animation/sound
+	if class_data.death_sound:
+		AudioManager.play_sound_on_entity(class_data.death_sound, self)
+	
+	# Disable collision
+	collision_shape.set_deferred(&"disabled", true)
+	hitbox_area.set_deferred(&"monitoring", false)
+	set_collision_layer_value(1, false)
+	set_collision_mask_value(1, false)
+	
+	if animator != null:
+		animator.set_dead(true)
+	
+	emit_signal("died", killer)
+	GameManager.on_entity_death(self, killer)
+
+## Safety net: if a combatant ends up outside the arena or perched somewhere
+## unreachable (bots used to vault onto the 10m walls), drop it back at a valid
+## spawn point. Returns true when it had to intervene.
+func recover_if_out_of_bounds() -> bool:
+	if global_position.y < -10.0 or absf(global_position.x) > ARENA_HALF_EXTENT \
+			or absf(global_position.z) > ARENA_HALF_EXTENT or global_position.y > 8.0:
+		if GameManager.spawn_points.size() > 0:
+			var idx := randi() % GameManager.spawn_points.size()
+			global_position = GameManager.spawn_points[idx].global_position
+			velocity = Vector3.ZERO
+			return true
+	return false
+
+func respawn() -> void:
+	is_dead = false
+	current_hp = max_hp
+	damage_boost_multiplier = 1.0
+	damage_boost_timer = 0.0
+	shield_amount = 0.0
+	is_shielded = false
+	
+	primary_cooldown_timer = 0.0
+	secondary_cooldown_timer = 0.0
+	special_cooldown_timer = 0.0
+	primary_ready = true
+	secondary_ready = true
+	special_ready = true
+	
+	collision_shape.disabled = false
+	_enable_hitbox()
+	set_collision_layer_value(1, true)
+	set_collision_mask_value(1, true)
+	
+	if animator != null:
+		animator.set_dead(false)
+	
+	emit_signal("health_changed", current_hp, max_hp)
+	emit_signal("cooldown_changed", "primary", 0.0, class_data.primary_cooldown)
+	emit_signal("cooldown_changed", "secondary", 0.0, class_data.secondary_cooldown)
+	emit_signal("cooldown_changed", "special", 0.0, class_data.special_cooldown)
+
+func start_primary_cooldown() -> void:
+	primary_ready = false
+	primary_cooldown_timer = class_data.primary_cooldown
+	emit_signal("cooldown_changed", "primary", primary_cooldown_timer, class_data.primary_cooldown)
+
+func start_secondary_cooldown() -> void:
+	secondary_ready = false
+	secondary_cooldown_timer = class_data.secondary_cooldown
+	emit_signal("cooldown_changed", "secondary", secondary_cooldown_timer, class_data.secondary_cooldown)
+
+func start_special_cooldown() -> void:
+	special_ready = false
+	special_cooldown_timer = class_data.special_cooldown
+	emit_signal("cooldown_changed", "special", special_cooldown_timer, class_data.special_cooldown)
+
+func can_use_primary() -> bool:
+	return primary_ready and not is_dead
+
+func can_use_secondary() -> bool:
+	return secondary_ready and not is_dead
+
+func can_use_special() -> bool:
+	return special_ready and not is_dead
+
+## Melee attacks re-enable the hitbox and schedule this to turn it back off
+## on the next frame. Lives here (not in the subclasses) so player and bot
+## share one implementation.
+## Starts a melee swing: turn the hitbox on and reset this swing's hit list.
+## Deferred because switching `monitoring` is rejected while the physics
+## server is flushing area queries.
+func _enable_hitbox() -> void:
+	hitbox_area.set_deferred(&"monitoring", true)
+	_melee_hits.clear()
+
+## Ends a melee swing.
+func _disable_hitbox() -> void:
+	hitbox_area.set_deferred(&"monitoring", false)
+	_melee_hits.clear()
+
+## Adds `node` to the current scene and places it at `position`.
+## The node MUST be inside the tree before setting global_position,
+## otherwise Godot logs "Condition !is_inside_tree() is true".
+func _spawn_node_at(node: Node, position: Vector3) -> void:
+	var tree := get_tree()
+	if tree == null or tree.current_scene == null:
+		return
+	tree.current_scene.add_child(node)
+	node.global_position = position
+
+func _on_entity_spawned(entity: CharacterBody3D) -> void:
+	if entity == self:
+		return
+	# Could track other entities for AI

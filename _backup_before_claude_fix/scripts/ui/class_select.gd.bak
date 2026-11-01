@@ -1,0 +1,26 @@
+extends Control
+
+@onready var chara_button: Button = get_node("ClassGrid/CharaCard/VBoxContainer/SelectButton")
+@onready var sans_button: Button = get_node("ClassGrid/SansCard/VBoxContainer2/SelectButton")
+@onready var papyrus_button: Button = get_node("ClassGrid/PapyrusCard/VBoxContainer3/SelectButton")
+@onready var frisk_button: Button = get_node("ClassGrid/FriskCard/VBoxContainer4/SelectButton")
+@onready var back_button: Button = get_node("BackButton")
+
+func _ready() -> void:
+	chara_button.pressed.connect(_on_class_selected.bind("Chara"))
+	sans_button.pressed.connect(_on_class_selected.bind("Sans"))
+	papyrus_button.pressed.connect(_on_class_selected.bind("Papyrus"))
+	frisk_button.pressed.connect(_on_class_selected.bind("Frisk"))
+	back_button.pressed.connect(_on_back_pressed.bind())
+	
+	InputManager.set_mouse_capture(false)
+
+func _on_class_selected(selected_class_name: StringName) -> void:
+	var class_data = GameManager.get_class_data(selected_class_name)
+	if class_data:
+		GameManager.start_match(class_data)
+		queue_free()
+
+func _on_back_pressed() -> void:
+	UIManager.show_main_menu()
+	queue_free()

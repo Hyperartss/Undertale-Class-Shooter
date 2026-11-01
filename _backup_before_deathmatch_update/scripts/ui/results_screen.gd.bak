@@ -1,0 +1,106 @@
+extends Control
+
+@onready var winner_text: Label = get_node("CenterContainer/Panel/VBoxContainer/WinnerText")
+@onready var scoreboard_list: VBoxContainer = get_node("CenterContainer/Panel/VBoxContainer/ScoreboardContainer/ScoreboardList")
+@onready var rematch_button: Button = get_node("CenterContainer/Panel/VBoxContainer/ButtonContainer/RematchButton")
+@onready var menu_button: Button = get_node("CenterContainer/Panel/VBoxContainer/ButtonContainer/MenuButton")
+
+func _ready() -> void:
+	rematch_button.pressed.connect(_on_rematch.bind())
+	menu_button.pressed.connect(_on_menu.bind())
+	InputManager.set_mouse_capture(false)
+
+func set_data(scoreboard: Dictionary, winner_id: int) -> void:
+	var winner_name = "Unknown"
+	var is_local_winner = false
+	
+	# Sort by kills
+	var sorted = []
+	for id in scoreboard:
+		sorted.append(scoreboard[id])
+	sorted.sort_custom(_sort_by_kills)
+	
+	# Find winner
+	for entry in sorted:
+		if entry.entity and entry.entity.get_instance_id() == winner_id:
+			winner_name = entry.entity.name
+			if entry.entity == GameManager.local_player:
+				is_local_winner = true
+			break
+	
+	if winner_id == -1:
+		winner_text.text = "TIME'S UP - NO WINNER"
+		winner_text.add_theme_color_override("font_color", Color.YELLOW)
+	elif is_local_winner:
+		winner_text.text = "VICTORY!"
+		winner_text.add_theme_color_override("font_color", Color(0.3, 1.0, 0.3, 1.0))
+		AudioManager.play_if_present("res://assets/sounds/victory.ogg")
+	else:
+		winner_text.text = "DEFEAT - %s WON" % winner_name
+		winner_text.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3, 1.0))
+		AudioManager.play_if_present("res://assets/sounds/defeat.ogg")
+	
+	# Populate scoreboard
+	for entry in sorted:
+		var entry_ui = _create_entry(entry, entry.entity.get_instance_id() == winner_id)
+		scoreboard_list.add_child(entry_ui)
+
+func _sort_by_kills(a: Dictionary, b: Dictionary) -> int:
+	return b.kills - a.kills
+
+func _create_entry(entry: Dictionary, is_winner: bool) -> HBoxContainer:
+	var container = HBoxContainer.new()
+	
+	var rank_label = Label.new()
+	rank_label.text = "#%d" % (scoreboard_list.get_child_count() + 1)
+	rank_label.custom_minimum_size = Vector2(40, 0)
+	rank_label.add_theme_font_size_override("font_size", 18)
+	container.add_child(rank_label)
+	
+	var name_label = Label.new()
+	name_label.text = "%s (%s)" % [entry.entity.name if entry.entity else "Unknown", entry.class_name]
+	name_label.add_theme_font_size_override("font_size", 18)
+	name_label.size_flags_horizontal = 3
+	if is_winner:
+		name_label.add_theme_color_override("font_color", Color.GOLD)
+	if entry.entity == GameManager.local_player:
+		name_label.add_theme_color_override("font_color", Color.CYAN)
+	container.add_child(name_label)
+	
+	var kills_label = Label.new()
+	kills_label.text = "K: %d" % entry.kills
+	kills_label.custom_minimum_size = Vector2(60, 0)
+	kills_label.add_theme_font_size_override("font_size", 18)
+	kills_label.horizontal_alignment = 1
+	container.add_child(kills_label)
+	
+	var deaths_label = Label.new()
+	deaths_label.text = "D: %d" % entry.deaths
+	deaths_label.custom_minimum_size = Vector2(60, 0)
+	deaths_label.add_theme_font_size_override("font_size", 18)
+	deaths_label.horizontal_alignment = 1
+	container.add_child(deaths_label)
+	
+	var kd_label = Label.new()
+	var kd = entry.kills / entry.deaths if entry.deaths > 0 else entry.kills
+	kd_label.text = "K/D: %.2f" % kd
+	kd_label.custom_minimum_size = Vector2(80, 0)
+	kd_label.add_theme_font_size_override("font_size", 18)
+	kd_label.horizontal_alignment = 1
+	container.add_child(kd_label)
+	
+	if is_winner:
+		var crown = Label.new()
+		crown.text = "👑"
+		crown.add_theme_font_size_override("font_size", 24)
+		container.add_child(crown)
+	
+	return container
+
+func _on_rematch() -> void:
+	GameManager.rematch()
+	queue_free()
+
+func _on_menu() -> void:
+	GameManager.return_to_main_menu()
+	queue_free()

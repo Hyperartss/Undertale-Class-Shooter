@@ -1,0 +1,426 @@
+[gd_scene load_steps=48 format=3 uid="uid://arena"]
+
+[ext_resource type="PackedScene" path="res://scenes/entities/spawn_point.tscn" id="1"]
+
+[ext_resource type="Script" path="res://scripts/arena/arena.gd" id="2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
+sun_color = Color(1, 0.9, 0.8, 1)
+sky_top_color = Color(0.15, 0.2, 0.3, 1)
+sky_horizon_color = Color(0.3, 0.4, 0.5, 1)
+ground_bottom_color = Color(0.1, 0.1, 0.15, 1)
+ground_horizon_color = Color(0.2, 0.2, 0.25, 1)
+sun_angle_max = 30.0
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("SkyMat_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_color = Color(0.5, 0.55, 0.7, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.3, 0.4, 0.5, 1)
+fog_density = 0.005
+fog_aerial_perspective = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_color = Color(0.2, 0.2, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Platform"]
+albedo_color = Color(0.25, 0.25, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Cover"]
+albedo_color = Color(0.3, 0.25, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ramp"]
+albedo_color = Color(0.25, 0.25, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_High"]
+albedo_color = Color(0.3, 0.3, 0.35, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Pillar"]
+albedo_color = Color(0.25, 0.2, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(0.15, 0.15, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Floor"]
+size = Vector3(60.0, 1.0, 60.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Floor"]
+size = Vector3(60.0, 1.0, 60.0)
+
+[sub_resource type="BoxMesh" id="Mesh_CenterPlatform"]
+size = Vector3(12.0, 3.0, 12.0)
+
+[sub_resource type="BoxShape3D" id="Shape_CenterPlatform"]
+size = Vector3(12.0, 3.0, 12.0)
+
+[sub_resource type="BoxMesh" id="Mesh_CoverBlock1"]
+size = Vector3(4.0, 4.0, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_CoverBlock1"]
+size = Vector3(4.0, 4.0, 4.0)
+
+[sub_resource type="BoxMesh" id="Mesh_CoverBlock2"]
+size = Vector3(4.0, 4.0, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_CoverBlock2"]
+size = Vector3(4.0, 4.0, 4.0)
+
+[sub_resource type="BoxMesh" id="Mesh_CoverBlock3"]
+size = Vector3(6.0, 4.0, 3.0)
+
+[sub_resource type="BoxShape3D" id="Shape_CoverBlock3"]
+size = Vector3(6.0, 4.0, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_CoverBlock4"]
+size = Vector3(3.0, 4.0, 6.0)
+
+[sub_resource type="BoxShape3D" id="Shape_CoverBlock4"]
+size = Vector3(3.0, 4.0, 6.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Ramp1"]
+size = Vector3(16.0, 0.5, 6.1)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp1"]
+size = Vector3(16.0, 0.5, 6.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Ramp2"]
+size = Vector3(6.1, 0.5, 6.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp2"]
+size = Vector3(6.1, 0.5, 6.0)
+
+[sub_resource type="BoxMesh" id="Mesh_HighPlatform1"]
+size = Vector3(8.0, 2.0, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_HighPlatform1"]
+size = Vector3(8.0, 2.0, 8.0)
+
+[sub_resource type="BoxMesh" id="Mesh_HighPlatform2"]
+size = Vector3(8.0, 2.0, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_HighPlatform2"]
+size = Vector3(8.0, 2.0, 8.0)
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar1"]
+top_radius = 1.5
+bottom_radius = 1.5
+height = 6.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar1"]
+height = 6.0
+radius = 1.5
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar2"]
+top_radius = 1.5
+bottom_radius = 1.5
+height = 6.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar2"]
+height = 6.0
+radius = 1.5
+
+[sub_resource type="CylinderMesh" id="Mesh_Pillar3"]
+top_radius = 2.0
+bottom_radius = 2.0
+height = 8.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_Pillar3"]
+height = 8.0
+radius = 2.0
+
+[sub_resource type="BoxMesh" id="Mesh_Wall_North"]
+size = Vector3(60.0, 10.0, 2.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Wall_North"]
+size = Vector3(60.0, 10.0, 2.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Wall_South"]
+size = Vector3(60.0, 10.0, 2.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Wall_South"]
+size = Vector3(60.0, 10.0, 2.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Wall_East"]
+size = Vector3(2.0, 10.0, 60.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Wall_East"]
+size = Vector3(2.0, 10.0, 60.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Wall_West"]
+size = Vector3(2.0, 10.0, 60.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Wall_West"]
+size = Vector3(2.0, 10.0, 60.0)
+
+[sub_resource type="NavigationMesh" id="NavMesh_1"]
+cell_size = 0.25
+cell_height = 0.25
+agent_height = 2.0
+agent_radius = 0.5
+agent_max_climb = 0.5
+agent_max_slope = 45.0
+geometry_parsed_geometry_type = 0
+geometry_source_geometry_mode = 0
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("2")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh_1")
+
+[node name="WorldGeometry" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Floor" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, -0.5, 0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Floor"]
+mesh = SubResource("Mesh_Floor")
+material_override = SubResource("Mat_Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Floor"]
+shape = SubResource("Shape_Floor")
+
+[node name="CenterPlatform" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 1.5, 0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CenterPlatform"]
+mesh = SubResource("Mesh_CenterPlatform")
+material_override = SubResource("Mat_Platform")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CenterPlatform"]
+shape = SubResource("Shape_CenterPlatform")
+
+[node name="CoverBlock1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-10, 2, 5)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CoverBlock1"]
+mesh = SubResource("Mesh_CoverBlock1")
+material_override = SubResource("Mat_Cover")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CoverBlock1"]
+shape = SubResource("Shape_CoverBlock1")
+
+[node name="CoverBlock2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(10, 2, -5)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CoverBlock2"]
+mesh = SubResource("Mesh_CoverBlock2")
+material_override = SubResource("Mat_Cover")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CoverBlock2"]
+shape = SubResource("Shape_CoverBlock2")
+
+[node name="CoverBlock3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-5, 2, -12)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CoverBlock3"]
+mesh = SubResource("Mesh_CoverBlock3")
+material_override = SubResource("Mat_Cover")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CoverBlock3"]
+shape = SubResource("Shape_CoverBlock3")
+
+[node name="CoverBlock4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(15, 2, 8)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CoverBlock4"]
+mesh = SubResource("Mesh_CoverBlock4")
+material_override = SubResource("Mat_Cover")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CoverBlock4"]
+shape = SubResource("Shape_CoverBlock4")
+
+[node name="Ramp1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 0.8191520442889918, 0.573576436351046, 0.0, -0.573576436351046, 0.8191520442889918, 0, 2.25, -12.5)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ramp1"]
+mesh = SubResource("Mesh_Ramp1")
+material_override = SubResource("Mat_Ramp")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ramp1"]
+shape = SubResource("Shape_Ramp1")
+
+[node name="Ramp2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.8191520442889918, -0.573576436351046, 0.0, 0.573576436351046, 0.8191520442889918, 0.0, 0.0, 0.0, 1.0, 15, 2.25, 14)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Ramp2"]
+mesh = SubResource("Mesh_Ramp2")
+material_override = SubResource("Mat_Ramp")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Ramp2"]
+shape = SubResource("Shape_Ramp2")
+
+[node name="HighPlatform1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-15, 6, -15)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/HighPlatform1"]
+mesh = SubResource("Mesh_HighPlatform1")
+material_override = SubResource("Mat_High")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/HighPlatform1"]
+shape = SubResource("Shape_HighPlatform1")
+
+[node name="HighPlatform2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(15, 6, 15)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/HighPlatform2"]
+mesh = SubResource("Mesh_HighPlatform2")
+material_override = SubResource("Mat_High")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/HighPlatform2"]
+shape = SubResource("Shape_HighPlatform2")
+
+[node name="Pillar1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-8, 3, 12)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar1"]
+mesh = SubResource("Mesh_Pillar1")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar1"]
+shape = SubResource("Shape_Pillar1")
+
+[node name="Pillar2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(8, 3, -12)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar2"]
+mesh = SubResource("Mesh_Pillar2")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar2"]
+shape = SubResource("Shape_Pillar2")
+
+[node name="Pillar3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 3, 0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Pillar3"]
+mesh = SubResource("Mesh_Pillar3")
+material_override = SubResource("Mat_Pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Pillar3"]
+shape = SubResource("Shape_Pillar3")
+
+[node name="Wall_North" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 5, -30)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Wall_North"]
+mesh = SubResource("Mesh_Wall_North")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Wall_North"]
+shape = SubResource("Shape_Wall_North")
+
+[node name="Wall_South" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 5, 30)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Wall_South"]
+mesh = SubResource("Mesh_Wall_South")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Wall_South"]
+shape = SubResource("Shape_Wall_South")
+
+[node name="Wall_East" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(30, 5, 0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Wall_East"]
+mesh = SubResource("Mesh_Wall_East")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Wall_East"]
+shape = SubResource("Shape_Wall_East")
+
+[node name="Wall_West" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-30, 5, 0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Wall_West"]
+mesh = SubResource("Mesh_Wall_West")
+material_override = SubResource("Mat_Wall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Wall_West"]
+shape = SubResource("Shape_Wall_West")
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]
+environment = SubResource("Env_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Lighting"]
+light_color = Color(1, 0.95, 0.9, 1)
+light_energy = 2.0
+shadow_enabled = true
+rotation_degrees = Vector3(-40, 30, 0)
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Spawn1" parent="SpawnPoints" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.05, -20)
+
+[node name="Spawn2" parent="SpawnPoints" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.05, 20)
+
+[node name="Spawn3" parent="SpawnPoints" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.05, 20)
+
+[node name="Spawn4" parent="SpawnPoints" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.05, -20)
+
+[node name="Spawn5" parent="SpawnPoints" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 20)
+
+[node name="Spawn6" parent="SpawnPoints" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -20)
+
+[node name="Spawn7" parent="SpawnPoints" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.05, 0)
+
+[node name="Spawn8" parent="SpawnPoints" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.05, 0)

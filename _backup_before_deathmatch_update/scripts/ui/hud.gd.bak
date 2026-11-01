@@ -1,0 +1,220 @@
+extends CanvasLayer
+
+const UTStyle := preload("res://scripts/ui/ut_style.gd")
+
+## Fighter name + SOUL heart shown above the HP bar; built in code.
+var name_label: Label = null
+
+@onready var health_bar: ProgressBar = get_node("HealthContainer/HealthRow/HealthBar")
+@onready var health_text: Label = get_node("HealthContainer/HealthRow/HealthText")
+@onready var shield_bar: ProgressBar = get_node("HealthContainer/HealthRow/ShieldBar")
+@onready var primary_overlay: ProgressBar = get_node("CooldownContainer/PrimaryCooldown/PrimaryCooldownOverlay")
+@onready var secondary_overlay: ProgressBar = get_node("CooldownContainer/SecondaryCooldown/SecondaryCooldownOverlay")
+@onready var special_overlay: ProgressBar = get_node("CooldownContainer/SpecialCooldown/SpecialCooldownOverlay")
+@onready var primary_key: Label = get_node("CooldownContainer/PrimaryCooldown/PrimaryKey")
+@onready var secondary_key: Label = get_node("CooldownContainer/SecondaryCooldown/SecondaryKey")
+@onready var special_key: Label = get_node("CooldownContainer/SpecialCooldown/SpecialKey")
+@onready var scoreboard_list: VBoxContainer = get_node("Scoreboard/ScoreboardList")
+@onready var kill_feed: VBoxContainer = get_node("KillFeed")
+@onready var damage_indicators: CanvasLayer = get_node("DamageIndicators")
+
+var current_class_data: ClassData = null
+var scoreboard_entries: Dictionary = {}
+
+## Undertale look: black boxes with white borders, yellow-on-red HP, and the
+## fighter's name in their SOUL colour above the bar.
+func _apply_style() -> void:
+	var health_panel: PanelContainer = get_node("HealthContainer")
+	health_panel.add_theme_stylebox_override("panel", UTStyle.box(UTStyle.WHITE, UTStyle.BLACK, 3, 6))
+	UTStyle.style_hp_bar(health_bar)
+	UTStyle.style_label(health_text, 16, UTStyle.WHITE)
+	health_text.add_theme_constant_override("outline_size", 0)
+
+	name_label = Label.new()
+	name_label.name = "FighterName"
+	UTStyle.style_label(name_label, 16, UTStyle.WHITE)
+	var row := health_bar.get_parent()
+	row.add_child(name_label)
+	row.move_child(name_label, 0)
+
+	for path in ["CooldownContainer/PrimaryCooldown", "CooldownContainer/SecondaryCooldown",
+			"CooldownContainer/SpecialCooldown", "Scoreboard"]:
+		var panel := get_node_or_null(path) as PanelContainer
+		if panel != null:
+			panel.add_theme_stylebox_override("panel", UTStyle.box(UTStyle.WHITE, UTStyle.BLACK, 2, 4))
+	for key in [primary_key, secondary_key, special_key]:
+		UTStyle.style_label(key, 14, UTStyle.WHITE)
+
+func _ready() -> void:
+	_apply_style()
+	# Listen for player signals
+	if GameManager.local_player:
+		_bind_player(GameManager.local_player)
+	GameManager.entity_spawned.connect(_on_entity_spawned)
+
+func _on_entity_spawned(entity: CharacterBody3D) -> void:
+	if entity != null and entity.get("is_local_player") != null and entity.is_local_player:
+		_bind_player(entity)
+
+func _bind_player(player) -> void:
+	current_class_data = player.class_data
+	if name_label != null and current_class_data != null:
+		name_label.text = "♥ %s" % current_class_data.get_full_name().to_upper()
+		name_label.add_theme_color_override("font_color", current_class_data.soul_color)
+	player.health_changed.connect(_on_health_changed.bind())
+	player.cooldown_changed.connect(_on_cooldown_changed.bind())
+	player.status_effect_applied.connect(_on_status_effect.bind())
+	
+	# Initial values
+	_on_health_changed(player.current_hp, player.max_hp)
+	_on_cooldown_changed("primary", 0.0, player.class_data.primary_cooldown)
+	_on_cooldown_changed("secondary", 0.0, player.class_data.secondary_cooldown)
+	_on_cooldown_changed("special", 0.0, player.class_data.special_cooldown)
+
+func _on_health_changed(current: float, max: float) -> void:
+	health_bar.max_value = max
+	health_bar.value = current
+	health_text.text = "HP  %d / %d" % [int(current), int(max)]
+
+	# The bar stays Undertale yellow-on-red; only the number warns when low.
+	var percent := current / max if max > 0.0 else 0.0
+	health_text.add_theme_color_override("font_color",
+			UTStyle.WHITE if percent > 0.3 else Color(1.0, 0.25, 0.25, 1.0))
+
+func _on_cooldown_changed(ability: StringName, current: float, max: float) -> void:
+	var progress = 1.0 - (current / max) if max > 0.0 else 1.0
+	
+	match ability:
+		"primary":
+			primary_overlay.value = progress
+			primary_overlay.visible = current > 0.0
+		"secondary":
+			secondary_overlay.value = progress
+			secondary_overlay.visible = current > 0.0
+		"special":
+			special_overlay.value = progress
+			special_overlay.visible = current > 0.0
+
+func _on_status_effect(effect_type: StringName, value: float, duration: float) -> void:
+	match effect_type:
+		"shield":
+			shield_bar.max_value = value
+			shield_bar.value = value
+			shield_bar.visible = true
+		"damage_boost":
+			# Could show a buff icon
+			pass
+
+func update_health(current: float, max: float) -> void:
+	_on_health_changed(current, max)
+
+func update_cooldowns(primary_cd: float, primary_max: float, secondary_cd: float, secondary_max: float, special_cd: float, special_max: float) -> void:
+	_on_cooldown_changed("primary", primary_cd, primary_max)
+	_on_cooldown_changed("secondary", secondary_cd, secondary_max)
+	_on_cooldown_changed("special", special_cd, special_max)
+
+func update_ammo(current: int, max: int) -> void:
+	# Could add ammo display
+	pass
+
+func update_scoreboard(scoreboard: Dictionary) -> void:
+	# Clear existing entries
+	for child in scoreboard_list.get_children():
+		child.queue_free()
+	
+	# Sort by kills descending
+	var sorted_entries = []
+	for id in scoreboard:
+		sorted_entries.append(scoreboard[id])
+	sorted_entries.sort_custom(_sort_by_kills.bind())
+	
+	for entry in sorted_entries:
+		var entry_ui = _create_scoreboard_entry(entry)
+		scoreboard_list.add_child(entry_ui)
+
+func _sort_by_kills(a: Dictionary, b: Dictionary) -> int:
+	return b.kills - a.kills
+
+func _create_scoreboard_entry(entry: Dictionary) -> HBoxContainer:
+	var container = HBoxContainer.new()
+	
+	var row_name := Label.new()
+	row_name.text = "%s (%s)" % [entry.entity.name if entry.entity else "Unknown", entry.class_name]
+	row_name.size_flags_horizontal = 3
+	UTStyle.style_label(row_name, 14, UTStyle.WHITE)
+	container.add_child(row_name)
+
+	var kills_label = Label.new()
+	kills_label.text = "K: %d" % entry.kills
+	kills_label.size_flags_horizontal = 1
+	UTStyle.style_label(kills_label, 14, UTStyle.WHITE)
+	container.add_child(kills_label)
+
+	var deaths_label = Label.new()
+	deaths_label.text = "D: %d" % entry.deaths
+	deaths_label.size_flags_horizontal = 1
+	UTStyle.style_label(deaths_label, 14, UTStyle.WHITE)
+	container.add_child(deaths_label)
+
+	# Highlight local player (selected-menu-item yellow)
+	if entry.entity == GameManager.local_player:
+		row_name.add_theme_color_override("font_color", UTStyle.HP_YELLOW)
+	
+	return container
+
+func add_kill_feed(killer_name: String, victim_name: String, weapon_name: String) -> void:
+	var entry = Label.new()
+	entry.text = "* %s %s %s" % [killer_name, _get_weapon_icon(weapon_name), victim_name]
+	entry.horizontal_alignment = 2
+	UTStyle.style_label(entry, 16, UTStyle.WHITE)
+	entry.add_theme_color_override("font_outline_color", Color.BLACK)
+	kill_feed.add_child(entry)
+	
+	# Fade out after 5 seconds
+	var tween = create_tween()
+	tween.tween_property(entry, "modulate:a", 0.0, 1.0).set_delay(4.0)
+	tween.tween_callback(entry.queue_free.bind())
+
+func _get_weapon_icon(weapon_name: String) -> String:
+	# Return weapon-specific icon or generic
+	return "eliminated"
+
+func show_damage_indicator(direction: Vector3) -> void:
+	# Triangle marker that orbits the screen edge, pointing at the damage source.
+	var indicator := Polygon2D.new()
+	indicator.polygon = PackedVector2Array([Vector2(0, -18), Vector2(-11, 11), Vector2(11, 11)])
+	indicator.color = Color(1.0, 0.2, 0.2, 0.85)
+
+	# Park it on an ellipse around the viewport centre and face outward.
+	var viewport_size := Vector2(640, 360)
+	var angle := atan2(direction.x, direction.z)
+	indicator.position = viewport_size * 0.5 + Vector2(sin(angle), -cos(angle)) * 260.0
+	indicator.rotation = angle
+
+	damage_indicators.add_child(indicator)
+
+	var tween := create_tween()
+	tween.tween_property(indicator, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(indicator.queue_free.bind())
+
+func show_heal_effect(amount: float) -> void:
+	var label = Label.new()
+	label.text = "+%d" % int(amount)
+	label.horizontal_alignment = 1
+	label.vertical_alignment = 1
+	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_color_override("font_color", Color.GREEN)
+	label.add_theme_color_override("font_outline_color", Color.DARK_GREEN)
+	label.anchors_preset = 10
+	label.anchor_right = 0.5
+	label.anchor_bottom = 0.5
+	label.offset_left = -50
+	label.offset_top = -50
+	label.offset_right = 50
+	label.offset_bottom = -10
+	add_child(label)
+	
+	var tween = create_tween()
+	tween.tween_property(label, "offset_top", -100, 1.0)
+	tween.tween_property(label, "modulate:a", 0.0, 1.0)
+	tween.tween_callback(label.queue_free.bind())

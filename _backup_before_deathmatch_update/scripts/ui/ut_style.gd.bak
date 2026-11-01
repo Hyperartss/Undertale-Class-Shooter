@@ -1,0 +1,90 @@
+extends RefCounted
+
+## Undertale-flavoured UI look shared by the menus and the HUD: black boxes with
+## thick white borders, hard pixel corners, a monospace face, yellow-on-red HP.
+##
+## Consumers use  const UTStyle := preload("res://scripts/ui/ut_style.gd")  so
+## nothing depends on the editor having registered a global class name.
+##
+## Font: drop Determination Mono (or any .ttf/.otf named below) into
+## res://assets/fonts/ and the whole UI picks it up. Until then a system
+## monospace face is used.
+
+const WHITE := Color(1, 1, 1, 1)
+const BLACK := Color(0, 0, 0, 1)
+const DIM := Color(0.62, 0.62, 0.62, 1)
+## The HP bar: yellow remaining on a red loss strip.
+const HP_YELLOW := Color(1.0, 1.0, 0.0, 1.0)
+const HP_LOSS := Color(0.75, 0.0, 0.0, 1.0)
+## Shield uses the cyan of a blue SOUL; spent cooldowns use plain grey.
+const SHIELD_CYAN := Color(0.0, 0.9, 1.0, 1.0)
+const ORANGE := Color(1.0, 0.63, 0.25, 1.0)
+
+const FONT_PATHS: Array[String] = [
+	"res://assets/fonts/DeterminationMono.ttf",
+	"res://assets/fonts/DeterminationMonoWebRegular.ttf",
+	"res://assets/fonts/determination-mono.ttf",
+	"res://assets/fonts/ut.ttf",
+	"res://assets/fonts/ut.otf",
+]
+
+static var _font: Font = null
+
+## The UI font: a bundled Determination-style font if present, else monospace.
+static func font() -> Font:
+	if _font != null:
+		return _font
+	for path in FONT_PATHS:
+		if ResourceLoader.exists(path):
+			var loaded = load(path)
+			if loaded is Font:
+				_font = loaded
+				return _font
+	var sys := SystemFont.new()
+	sys.font_names = PackedStringArray([
+		"Determination Mono", "DejaVu Sans Mono", "Liberation Mono",
+		"Courier New", "monospace",
+	])
+	sys.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	sys.hinting = TextServer.HINTING_NONE
+	_font = sys
+	return _font
+
+## A battle-box panel: square corners, thick border.
+static func box(border: Color = WHITE, bg: Color = BLACK, width: int = 4, margin: int = 8) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(width)
+	sb.set_corner_radius_all(0)
+	sb.set_content_margin_all(margin)
+	return sb
+
+static func style_label(label: Label, size: int = 16, color: Color = WHITE) -> void:
+	label.add_theme_font_override("font", font())
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+
+## Menu button: white box that turns yellow (or [param accent]) on focus/hover.
+static func style_button(button: Button, size: int = 20, accent: Color = HP_YELLOW) -> void:
+	button.add_theme_font_override("font", font())
+	button.add_theme_font_size_override("font_size", size)
+	button.add_theme_stylebox_override("normal", box(WHITE, BLACK, 3))
+	button.add_theme_stylebox_override("hover", box(accent, BLACK, 3))
+	button.add_theme_stylebox_override("focus", box(accent, BLACK, 3))
+	button.add_theme_stylebox_override("pressed", box(accent, Color(0.12, 0.12, 0.0, 1.0), 3))
+	button.add_theme_stylebox_override("disabled", box(DIM, BLACK, 3))
+	button.add_theme_color_override("font_color", WHITE)
+	button.add_theme_color_override("font_hover_color", accent)
+	button.add_theme_color_override("font_focus_color", accent)
+	button.add_theme_color_override("font_pressed_color", accent)
+	button.add_theme_color_override("font_disabled_color", DIM)
+
+## HP bar look: yellow fill on a dark-red strip, no rounding.
+static func style_hp_bar(bar: ProgressBar, fill: Color = HP_YELLOW) -> void:
+	var fill_box := StyleBoxFlat.new()
+	fill_box.bg_color = fill
+	bar.add_theme_stylebox_override("fill", fill_box)
+	var back := StyleBoxFlat.new()
+	back.bg_color = HP_LOSS
+	bar.add_theme_stylebox_override("background", back)

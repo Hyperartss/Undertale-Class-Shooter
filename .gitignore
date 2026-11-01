@@ -1,0 +1,31 @@
+# Godot 4 specific ignores
+.import/
+export_presets.cfg
+*.uid
+*.translation
+
+# Build artifacts
+builds/
+*.pck
+*.zip
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+godot.log
+
+# Temp
+tmp/
+temp/
+# Local verification captures
+_shots/

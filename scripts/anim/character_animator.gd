@@ -1,0 +1,1264 @@
+class_name CharacterAnimator
+extends Node3D
+
+## Drives a character body from entity state. One class, two back-ends, so the
+## player and bot scenes never have to care which kind of model a class ships:
+##
+##   RIGID   - a [PS1Model] baked into per-part meshes, posed by rotating a
+##             Node3D pivot per body part. This is the PlayStation's rigid-part
+##             vertex animation: the same height-band segmentation, the same
+##             code-driven clips, just done on nodes instead of in a shader.
+##             (Writing POSITION in a spatial vertex() renders nothing at all in
+##             this build, so a custom vertex stage is off the table.)
+##
+##   SKINNED - a rigged model (Skeleton3D + AnimationPlayer) such as Sans's
+##             Armature.glb. The model's own clips are mapped onto the game's
+##             clip names and locomotion playback is scaled by movement speed.
+##
+## Add as a child of the entity, call configure() once with the ClassData, then
+## feed set_speed() / set_strafe() / set_airborne() every physics frame and fire
+## one-shots with play_once().
+
+## Cross-fade between clips, seconds. The rigged clips play at 2x or faster, and
+## a 0.12 s fade at that rate is over in a few frames, which reads as a hard cut
+## (and flashes the rest pose when the clips differ). 0.2 s actually blends.
+const BLEND_TIME := 0.2
+## How far (1 - |dot| of two quaternions) a bone must sit from its bind pose to
+## count as "posed" rather than "at rest". ~3.6 degrees.
+const UNKEYED_EPSILON := 0.0005
+## Locomotion state hysteresis (m/s). Entering a faster state needs a higher
+## speed than leaving it, so a speed hovering at a threshold can't flip the clip
+## (and restart the cross-fade) every frame.
+const WALK_ENTER_SPEED := 0.6
+const WALK_EXIT_SPEED := 0.25
+const RUN_ENTER_SPEED := 6.5
+const RUN_EXIT_SPEED := 5.2
+## Max torso roll (radians) at full strafe and full speed.
+const STRAFE_LEAN := 0.18
+## Total height of the rigid model in metres.
+const MODEL_HEIGHT := 1.8
+## Speed (m/s) a walk / run clip is authored for; playback is scaled by the
+## ratio of actual speed to these.
+const WALK_REF_SPEED := 4.5
+const RUN_REF_SPEED := 9.0
+const RUN_THRESHOLD := 6.0
+## Clamp on locomotion playback speed, so a fast fall or slow crawl doesn't
+## turn into a slideshow.
+const SPEED_SCALE_MIN := 0.45
+const SPEED_SCALE_MAX := 1.75
+## Procedural times for the clips a skinned model may not ship.
+const HURT_RECOIL_TIME := 0.12
+const HURT_RECOVER_TIME := 0.34
+const HURT_RECOIL_ANGLE := 0.30
+## A skinned rig already animates its own weight shifts; a big whole-body
+## recoil on top of that reads as a static tilt.
+const SKINNED_HURT_ANGLE := 0.08
+## Seconds for an upper-body action blend to fade in/out.
+const LAYER_FADE := 0.12
+## True when an AnimationPlayer playing state is externally paused (unused).
+const DEATH_FALL_TIME := 0.75
+const DEATH_FALL_ANGLE := 1.40
+
+## Re-exported so pose keys can be written as Part.TORSO etc.
+const Part := preload("res://scripts/anim/ps1_model.gd").Part
+const MmdRig := preload("res://scripts/anim/mmd_rig.gd")
+const TempRig := preload("res://scripts/anim/temp_rig.gd")
+
+## TEMP is the procedural stand-in body (scripts/anim/temp_rig.gd), used for
+## fighters that don't have a real model yet.
+enum Backend { NONE, RIGID, SKINNED, TEMP }
+
+## Stand-in model recipe used when neither a rigged nor a rigid model is set
+## (or the asset is missing). See temp_rig.gd for the list.
+var temp_model_id: StringName = &""
+var _temp = null
+
+@export var model: PS1Model:
+	set(value):
+		model = value
+		if is_inside_tree() and not _batching:
+			_configure_backend()
+
+## Rigged alternative to [member model]: a scene containing a Skeleton3D and an
+## AnimationPlayer. Takes priority when both are set.
+@export var rigged_model: PackedScene:
+	set(value):
+		rigged_model = value
+		if is_inside_tree() and not _batching:
+			_configure_backend()
+
+## Height in metres the rigged model is scaled to. 0 leaves it as authored.
+@export var rigged_height: float = 1.8
+## Yaw (degrees) applied so the rigged model's forward matches Godot's -Z.
+@export var rigged_yaw_degrees: float = 0.0
+## Game clip name -> animation name in [member rigged_model]. Clips the model
+## doesn't ship are either handled procedurally (hurt, death) or ignored.
+@export var clip_map: Dictionary = {}
+
+## Playback rate for every animation on a rigged model. The imported clips are
+## authored slowly; 2x reads better at this game's movement speeds.
+@export var rigged_anim_speed: float = 2.0
+
+@export var enabled: bool = true:
+	set(value):
+		enabled = value
+		visible = enabled
+
+var _backend: int = Backend.NONE
+var _rig: Node3D = null
+## True while configure() is assigning several properties, so the setters don't
+## each rebuild the rig (the first rebuild used the previous class's clip map,
+## and left a stale rig alive until the end of the frame).
+var _batching: bool = false
+## Current locomotion clip for the skinned back-end, with hysteresis.
+var _loco_clip: StringName = &"idle"
+
+## --- rigid back-end state ---
+var _library: Dictionary = {}
+var _current: Dictionary = {}
+var _previous: Dictionary = {}
+var _blend: float = 1.0
+var _pose: Dictionary = {}
+var _pose_prev: Dictionary = {}
+var _pivots: Array[Node3D] = []
+
+## --- skinned back-end state ---
+var _player: AnimationPlayer = null
+var _skeleton: Skeleton3D = null
+var _fit: Node3D = null
+var _fit_transform: Transform3D = Transform3D.IDENTITY
+var _skinned_anim: StringName = &""
+## The converter's .rig.json when the rig's clips are generated (MMD models).
+var _mmd_info: Dictionary = {}
+## Game clip name the current skinned animation was chosen for.
+var _skinned_clip: StringName = &""
+## Upper-body bone indices of the current rig, for layered attacks.
+var _upper_bones: PackedInt32Array = []
+## Baked [bone, Animation.TYPE_*, animation, track] pairs of the upper-body
+## action the layer mixes in; kept through the fade-out hold afterwards.
+var _tracks: Array = []
+## Action name while its lock runs, or &"" once it lapses into the hold.
+var _type_lock: StringName = &""
+## Seconds elapsed in the fade-out hold (after the action's lock ends).
+var _layer_fade_time: float = 0.0
+## Measured posed bounds of a rigged model, shared by every instance.
+static var _mesh_bounds_cache: Dictionary = {}
+
+## --- shared state ---
+var _time: float = 0.0
+var _speed: float = 0.0
+var _locked: StringName = &""
+var _locked_time: float = 0.0
+var _locked_duration: float = 0.0
+var _airborne: bool = false
+var _dead: bool = false
+var _strafe: float = 0.0
+## Procedural pose overrides, for clips a skinned model doesn't ship.
+var _effect_kind: StringName = &""
+var _effect_time: float = 0.0
+
+func _ready() -> void:
+	# The skinned AnimationPlayer writes the skeleton during idle processing.
+	# Running later in the frame lets layered upper-body actions override only
+	# its arm/head bones while its legs keep the locomotion pose.
+	process_priority = 100
+	_library = PS1Anim.library()
+	_pivots.resize(PS1Model.PART_COUNT)
+	for i in range(PS1Model.PART_COUNT):
+		_pivots[i] = null
+	_configure_backend()
+	if _backend != Backend.NONE:
+		play(&"idle")
+
+## Points the animator at a class's model. This is what entities call.
+## [param class_data] is a [ClassData]; a class with neither a rigid nor a
+## rigged model simply renders no body.
+func configure(class_data: Resource) -> void:
+	if class_data == null:
+		return
+	# Assign everything first, rebuild exactly once afterwards.
+	_batching = true
+	var temp_id = class_data.get("temp_model_id")
+	temp_model_id = StringName(temp_id) if temp_id != null else &""
+	if class_data.get("rigged_model") != null:
+		rigged_model = class_data.rigged_model
+		rigged_height = class_data.get("rigged_height")
+		rigged_yaw_degrees = class_data.get("rigged_yaw_degrees")
+		clip_map = class_data.get("clip_map")
+		var rate = class_data.get("rigged_anim_speed")
+		if rate != null:
+			rigged_anim_speed = float(rate)
+	else:
+		rigged_model = null
+		model = class_data.get("model")
+	_batching = false
+	_configure_backend()
+	enabled = _backend != Backend.NONE
+	set_tint(class_data.get("model_tint"))
+	if _backend != Backend.NONE:
+		play(&"idle", true)
+
+## Picks the back-end for whatever model is currently assigned and builds it.
+func _configure_backend() -> void:
+	_teardown()
+	if rigged_model != null:
+		_build_skinned()
+	elif model != null:
+		_build_rigid()
+	# Fall back to the stand-in body when there's no model, or it failed.
+	if _backend == Backend.NONE and temp_model_id != &"":
+		_build_temp()
+
+func _build_temp() -> void:
+	if not TempRig.has_recipe(temp_model_id):
+		return
+	var rig = TempRig.new()
+	if not rig.build(temp_model_id):
+		rig.free()
+		return
+	_rig = rig
+	_temp = rig
+	add_child(rig)
+	_backend = Backend.TEMP
+
+func _teardown() -> void:
+	if _rig != null:
+		# Detach now: queue_free() alone leaves the old rig (and its own
+		# AnimationPlayer) in the tree until the end of the frame.
+		if _rig.get_parent() != null:
+			_rig.get_parent().remove_child(_rig)
+		_rig.queue_free()
+		_rig = null
+	_loco_clip = &"idle"
+	_mmd_info = {}
+	_fit = null
+	_player = null
+	_skeleton = null
+	_backend = Backend.NONE
+	_pivots.clear()
+	_pivots.resize(PS1Model.PART_COUNT)
+	for i in range(PS1Model.PART_COUNT):
+		_pivots[i] = null
+	_pose = {}
+	_current = {}
+	_previous = {}
+	_skinned_anim = &""
+	_locked = &""
+	_type_lock = &""
+	_tracks = []
+	_layer_fade_time = 0.0
+	_upper_bones = []
+	_effect_kind = &""
+	_effect_time = 0.0
+	_temp = null
+
+# ---------------------------------------------------------------- rigid rig
+
+func _build_rigid() -> void:
+	if not ResourceLoader.exists(model.source_path):
+		return
+	var baked := PS1Model.get_baked(model)
+	if baked.mesh == null or baked.mesh.get_surface_count() == 0:
+		push_warning("[CharacterAnimator] model '%s' produced no rig" % model.source_path)
+		return
+
+	_rig = Node3D.new()
+	_rig.name = "MeshRoot"
+	add_child(_rig)
+	_backend = Backend.RIGID
+
+	# Scale/centring lives on the root; the pivots below it work in model space.
+	_rig.transform = baked.get_fit_transform()
+
+	for p in range(PS1Model.PART_COUNT):
+		var part_mesh: ArrayMesh = baked.part_meshes[p]
+		if part_mesh == null or part_mesh.get_surface_count() == 0:
+			continue
+		if baked.part_pivots[p] == Vector3.ZERO:
+			continue
+
+		var pivot: Vector3 = baked.part_pivots[p]
+
+		# Rotate about the joint, in model space.
+		var pivot_node := Node3D.new()
+		pivot_node.name = "Pivot_" + PS1Model.Part.find_key(p).to_lower()
+		pivot_node.position = pivot
+		_rig.add_child(pivot_node)
+
+		# Offset the geometry back so the joint is the pivot's origin.
+		var offset := Node3D.new()
+		offset.name = "Offset"
+		offset.position = -pivot
+		pivot_node.add_child(offset)
+
+		var mi := MeshInstance3D.new()
+		mi.name = "Mesh"
+		mi.mesh = part_mesh
+		# Surface materials already carry the source model's per-part textures.
+		offset.add_child(mi)
+
+		_pivots[p] = pivot_node
+
+	_apply_pose()
+
+# -------------------------------------------------------------- skinned rig
+
+func _build_skinned() -> void:
+	var inst: Node3D = rigged_model.instantiate()
+	if inst == null:
+		push_error("[CharacterAnimator] could not instantiate rigged model")
+		return
+
+	_player = _find_animation_player(inst)
+	_mmd_info = {}
+	if _player == null:
+		# No authored animation: this is probably an MMD model converted by
+		# tools/pmx_to_glb.py. Generate the clips from code.
+		_player = _build_mmd_player(inst)
+	if _player == null:
+		push_error("[CharacterAnimator] rigged model has no AnimationPlayer")
+		inst.free()
+		return
+
+	# Locomotion cycles must loop. If the importer didn't honour the "_loop"
+	# suffix the clip would stop at its end and the player would sit on the bind
+	# pose (the T-pose) until something restarted it.
+	_force_locomotion_loops()
+
+	# Autoplay only takes effect if it is set before the node enters the tree.
+	# Idle is the rig's default, so a fresh player never starts in a bind pose.
+	var default_anim := _default_anim()
+	if default_anim != &"":
+		_player.autoplay = String(default_anim)
+
+	# Effects (lean, hurt recoil, death fall) rotate about the feet, so they get
+	# their own parent; the fit transform lives on the node below it.
+	_rig = Node3D.new()
+	_rig.name = "Rig"
+	add_child(_rig)
+
+	_fit = Node3D.new()
+	_fit.name = "Fit"
+	_rig.add_child(_fit)
+	_fit.add_child(inst)
+
+	_backend = Backend.SKINNED
+	_skeleton = _skeletons(inst)[0] if not _skeletons(inst).is_empty() else null
+	if _skeleton != null:
+		_upper_bones = _collect_upper_bones(_skeleton)
+		_patch_unkeyed_bones()
+	_fit_transform = _compute_fit(inst)
+	_fit.transform = _fit_transform
+
+	# Apply idle immediately too, so the very first rendered frame is posed.
+	# Every later path that would stop the player falls back to idle instead.
+	if default_anim != &"":
+		_player.play(String(default_anim))
+		_player.advance(0.0)
+		_skinned_anim = default_anim
+		_skinned_clip = &"idle"
+
+## Sans's bind pose is a T-pose, and his idle holds his right arm in his pocket.
+## Several clips (run, blaster, bone, teleport) only key the LEFT arm: their
+## right-arm tracks sit at the bind pose, so the arm snaps out into a T-pose
+## whenever one plays, and cross-fades drag it there too.
+##
+## This copies the idle pose into every other clip for each bone that idle holds
+## away from the bind pose and that clip leaves at the bind pose (or doesn't key
+## at all, which the importer does for unchanged tracks). Clips that animate the
+## bone themselves, like walk's arm swing, are left alone. The patched clips are
+## shared, so it only does work the first time; later calls find nothing to fix.
+func _patch_unkeyed_bones() -> void:
+	if _player == null or _skeleton == null:
+		return
+	var idle_name := _default_anim()
+	if idle_name == &"" or not _player.has_animation(String(idle_name)):
+		return
+	var idle: Animation = _player.get_animation(String(idle_name))
+
+	# [track path, idle rotation, bind rotation] for every bone idle holds posed.
+	var held: Array = []
+	for t in idle.get_track_count():
+		if idle.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var path: NodePath = idle.track_get_path(t)
+		var bone := _skeleton.find_bone(str(path).get_slice(":", 1))
+		if bone < 0:
+			continue
+		var bind_q := _skeleton.get_bone_rest(bone).basis.orthonormalized().get_rotation_quaternion()
+		var idle_q: Quaternion = idle.rotation_track_interpolate(t, 0.0)
+		if _quat_gap(idle_q, bind_q) > UNKEYED_EPSILON:
+			held.append([path, idle_q, bind_q])
+	if held.is_empty():
+		return
+
+	var patched := 0
+	for anim_name in _player.get_animation_list():
+		if anim_name == String(idle_name) or anim_name == "RESET":
+			continue
+		var anim: Animation = _player.get_animation(anim_name)
+		for entry in held:
+			var path: NodePath = entry[0]
+			var t := anim.find_track(path, Animation.TYPE_ROTATION_3D)
+			if t >= 0 and not _track_is_at(anim, t, entry[2]):
+				continue  # this clip animates the bone itself
+			if t >= 0:
+				anim.remove_track(t)
+			var nt := anim.add_track(Animation.TYPE_ROTATION_3D)
+			anim.track_set_path(nt, path)
+			anim.rotation_track_insert_key(nt, 0.0, entry[1])
+			anim.rotation_track_insert_key(nt, maxf(anim.length, 0.01), entry[1])
+			patched += 1
+	if patched > 0:
+		# Tracks changed under the player; drop anything it resolved already.
+		_player.clear_caches()
+
+func _quat_gap(a: Quaternion, b: Quaternion) -> float:
+	return 1.0 - absf(a.dot(b))
+
+## True when every key of rotation track [param t] equals [param q].
+func _track_is_at(anim: Animation, t: int, q: Quaternion) -> bool:
+	for k in anim.track_get_key_count(t):
+		var v: Quaternion = anim.track_get_key_value(t, k)
+		if _quat_gap(v, q) > UNKEYED_EPSILON:
+			return false
+	return true
+
+## Makes the idle / walk / run / fall clips of the current rig loop.
+func _force_locomotion_loops() -> void:
+	if _player == null:
+		return
+	for clip in [&"idle", &"walk", &"run", &"fall"]:
+		var anim_name := _clip_name(clip)
+		if anim_name == &"":
+			continue
+		var anim: Animation = _player.get_animation(String(anim_name))
+		if anim != null and anim.loop_mode == Animation.LOOP_NONE:
+			anim.loop_mode = Animation.LOOP_LINEAR
+
+## Gives a clip-less rigged model (a converted MMD model) an AnimationPlayer with
+## generated clips. Returns null if the model has no skeleton or no <name>.rig.json.
+func _build_mmd_player(inst: Node3D) -> AnimationPlayer:
+	var skeletons := _skeletons(inst)
+	if skeletons.is_empty():
+		return null
+	var sidecar := MmdRig.load_sidecar(rigged_model.resource_path)
+	if sidecar.is_empty():
+		push_warning("[CharacterAnimator] '%s' has no animations and no .rig.json beside it"
+				% rigged_model.resource_path)
+		return null
+	var generator := MmdRig.new()
+	var player := generator.build_player(inst, skeletons[0], sidecar)
+	if player == null:
+		return null
+	inst.add_child(player)
+	_mmd_info = sidecar
+	return player
+
+func _find_animation_player(n: Node) -> AnimationPlayer:
+	if n is AnimationPlayer:
+		return n
+	for c in n.get_children():
+		var found := _find_animation_player(c)
+		if found != null:
+			return found
+	return null
+
+## Builds the transform that scales the rig to [member rigged_height] and puts
+## its feet on the animator's origin.
+##
+## Skinned meshes report a bind-pose AABB, and this GLB's bind pose is bigger
+## than the posed model, so the height is measured from the bones with the idle
+## animation applied - in the rig's own space, which includes the Armature
+## node's own scale.
+func _compute_fit(inst: Node3D) -> Transform3D:
+	var yaw := deg_to_rad(rigged_yaw_degrees)
+	var basis := Basis(Vector3.UP, yaw)
+	var scale_factor := 1.0
+
+	var span := _bone_y_range(inst)
+	if not _mmd_info.is_empty():
+		# MMD rigs carry helper bones far outside the body (camera/IK targets), so
+		# bone extents are meaningless; the converter recorded the mesh's extent.
+		span = Vector2(float(_mmd_info.get("min_y", 0.0)), float(_mmd_info.get("max_y", 1.0)))
+	var height := span.y - span.x
+	# The soles of a skinned mesh usually sit below the lowest bone. Ground on
+	# the posed mesh instead, or the character hovers by that gap.
+	var ground := span.x
+	if height > 0.01:
+		var mesh_bounds := Vector2(INF, -INF)
+		if _mmd_info.is_empty():
+			mesh_bounds = _posed_mesh_bounds_total(inst)
+		if is_finite(mesh_bounds.x):
+			ground = mesh_bounds.x
+		if rigged_height > 0.0:
+			scale_factor = rigged_height / height
+			basis = basis.scaled(Vector3.ONE * scale_factor)
+
+	# Where the feet end up in the model's own space, after yaw+scale.
+	var foot_y := ground * scale_factor
+	return Transform3D(basis, Vector3(0.0, -foot_y, 0.0))
+
+## Lowest and highest bone Y with the model's idle pose applied, in the rig's
+## own space (so the Armature node's scale is included).
+func _bone_y_range(inst: Node3D) -> Vector2:
+	_apply_rest_pose(inst)
+	var lo := INF
+	var hi := -INF
+	var to_rig := inst.global_transform.affine_inverse()
+	for s in _skeletons(inst):
+		var to_rig_skel: Transform3D = to_rig * s.global_transform
+		for b in range(s.get_bone_count()):
+			var y: float = (to_rig_skel * s.get_bone_global_pose(b).origin).y
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
+	if lo == INF:
+		return Vector2.ZERO
+	return Vector2(lo, hi)
+
+## Lowest visible point of the posed meshes (preferring the feet), measured in
+## the model's own space. Cached per model because every bot shares one GLB.
+func _posed_mesh_bounds_total(inst: Node3D) -> Vector2:
+	var key := "%s|%s" % [str(rigged_model.resource_path), str(_default_anim())]
+	if _mesh_bounds_cache.has(key):
+		return _mesh_bounds_cache[key]
+	if _skeleton == null:
+		return Vector2(INF, -INF)
+
+	var meshes: Array[MeshInstance3D] = []
+	_collect_meshes(inst, meshes)
+	var to_inst := inst.global_transform.affine_inverse()
+	var lo := INF
+	var hi := -INF
+	var foot_lo := INF
+	for m in meshes:
+		var b := _posed_mesh_bounds(m, to_inst)
+		if not is_finite(b.x):
+			continue
+		lo = minf(lo, b.x)
+		hi = maxf(hi, b.y)
+		var n := String(m.name).to_lower()
+		if n.contains("feet") or n.contains("foot") or n.contains("shoe") or n.contains("slipper"):
+			foot_lo = minf(foot_lo, b.x)
+	var result := Vector2(foot_lo if is_finite(foot_lo) else lo, hi)
+	_mesh_bounds_cache[key] = result
+	return result
+
+## Skinned Y bounds of one mesh at the currently applied skeleton pose.
+func _posed_mesh_bounds(mi: MeshInstance3D, to_inst: Transform3D) -> Vector2:
+	if mi.mesh == null or mi.skin == null or _skeleton == null:
+		return Vector2(INF, -INF)
+	var skin: Skin = mi.skin
+	var skel := _skeleton
+	var xform := to_inst * skel.global_transform
+	var lo := INF
+	var hi := -INF
+	var bone_cache := {}
+	for s in mi.mesh.get_surface_count():
+		var arrays: Array = mi.mesh.surface_get_arrays(s)
+		if arrays.size() <= Mesh.ARRAY_WEIGHTS:
+			continue
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		if verts == null or bones == null or weights == null or weights.is_empty():
+			continue
+		for v in verts.size():
+			var p := Vector3.ZERO
+			for k in 4:
+				var w := weights[v * 4 + k]
+				if w <= 0.0001:
+					continue
+				var bind := bones[v * 4 + k]
+				if bind < 0 or bind >= skin.get_bind_count():
+					continue
+				var bone := skin.get_bind_bone(bind)
+				if bone < 0:
+					bone = skel.find_bone(str(skin.get_bind_name(bind)))
+				if bone < 0:
+					continue
+				var bx: Transform3D
+				if bone_cache.has(bind):
+					bx = bone_cache[bind]
+				else:
+					bx = skel.get_bone_global_pose(bone) * skin.get_bind_pose(bind)
+					bone_cache[bind] = bx
+				p += (bx * verts[v]) * w
+			var y := (xform * p).y
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
+	return Vector2(lo, hi)
+
+## Bones that a layered upper-body action is allowed to drive. The hips and
+## the whole leg chain stay on the locomotion clip, so attacks can play while
+## walking without freezing or sliding the feet.
+func _collect_upper_bones(skel: Skeleton3D) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i in skel.get_bone_count():
+		var n := skel.get_bone_name(i).to_lower()
+		if n == "hips" or n.begins_with("thigh") or n.begins_with("shin") \
+				or n.begins_with("foot") or n.begins_with("toe") or n.begins_with("leg") \
+				or n.begins_with("knee") or n.begins_with("ankle") or n.begins_with("lower") \
+				or n == "center" or n == "groove" or n == "mother":
+			continue
+		out.append(i)
+	return out
+
+## Puts the rig into its idle pose (or the first available one) so bone-driven
+## measurements reflect what the player will actually see.
+func _apply_rest_pose(inst: Node3D) -> void:
+	var anim := _default_anim()
+	if _player != null and anim != &"":
+		_player.play(anim)
+		_player.seek(0.0, true)
+		_player.advance(0.0)
+	for s in _skeletons(inst):
+		s.force_update_all_bone_transforms()
+
+func _skeletons(n: Node) -> Array[Skeleton3D]:
+	var out: Array[Skeleton3D] = []
+	if n is Skeleton3D:
+		out.append(n)
+	for c in n.get_children():
+		out.append_array(_skeletons(c))
+	return out
+
+## The rig's fallback animation: idle when mapped, otherwise whatever the model
+## ships first. Used so the bind pose is never displayed.
+func _default_anim() -> StringName:
+	var idle := _clip_name(&"idle")
+	if idle != &"":
+		return idle
+	if _player != null:
+		var names := _player.get_animation_list()
+		if not names.is_empty():
+			return StringName(names[0])
+	return &""
+
+
+## Maps a game clip name onto an animation this rig actually ships.
+## Returns &"" when the model has no equivalent.
+func _clip_name(clip: StringName) -> StringName:
+	if clip_map.has(clip):
+		return _find_anim(str(clip_map[clip]))
+	# No explicit map: fall back to a name match.
+	return _find_anim(String(clip))
+
+## Looks an animation up by name, tolerating the importer's loop-suffix
+## handling: Sans's clips are authored as "idle_loop" / "walk_loop" / "run_loop",
+## and depending on import settings they keep or lose the suffix.
+func _find_anim(anim_name: String) -> StringName:
+	if _player == null or anim_name.is_empty():
+		return &""
+	for candidate in [anim_name, anim_name + "_loop", anim_name + "-loop"]:
+		if _player.has_animation(candidate):
+			return StringName(candidate)
+	return &""
+
+func _play_anim(anim: StringName, speed: float = 1.0, clip: StringName = &"") -> void:
+	if _player == null or anim == &"" or not _player.has_animation(String(anim)):
+		return
+	var rate := speed * maxf(rigged_anim_speed, 0.01)
+	if _skinned_anim == anim and _player.is_playing():
+		# Already running: only refresh the playback rate.
+		_player.speed_scale = rate
+		_skinned_clip = clip
+		return
+
+	# Walk <-> run share a stride, so carry the cycle phase across. Starting the
+	# new clip at 0 while the old one is mid-stride makes the feet pop.
+	var phase := -1.0
+	if _is_cycle(_skinned_clip) and _is_cycle(clip) and _player.is_playing():
+		var old_name := String(_player.current_animation)
+		if _player.has_animation(old_name):
+			var old_len := _player.get_animation(old_name).length
+			if old_len > 0.0:
+				phase = fposmod(_player.current_animation_position / old_len, 1.0)
+
+	_skinned_anim = anim
+	_skinned_clip = clip
+	_player.speed_scale = rate
+	# The fade is measured in the player's own scaled time, so a fast clip eats
+	# it quickly; stretch it a little to compensate.
+	_player.play(String(anim), BLEND_TIME * clampf(rate, 1.0, 2.0))
+	if phase >= 0.0:
+		var new_len := _player.get_animation(String(anim)).length
+		_player.seek(phase * new_len, false)
+
+func _is_cycle(clip: StringName) -> bool:
+	return clip == &"walk" or clip == &"run"
+
+# ------------------------------------------------------------ state machine
+
+func _process(delta: float) -> void:
+	if not enabled:
+		return
+
+	if _backend == Backend.TEMP:
+		if _temp != null:
+			_temp.update(delta, _speed, _airborne, _strafe)
+	elif _backend == Backend.SKINNED:
+		_update_skinned(delta)
+		_apply_layered_action()
+	else:
+		_update_rigid(delta)
+
+# --- rigid ---
+
+func _update_rigid(delta: float) -> void:
+	if _dead:
+		# The death clip holds on its final keyframe; just keep advancing time.
+		_time += delta
+		_blend = minf(_blend + delta / BLEND_TIME, 1.0)
+		_pose = _evaluate(_current, _time)
+		_apply_pose()
+		return
+
+	if not _locked.is_empty():
+		_locked_time += delta
+		if _locked_time >= float(_library[_locked]["duration"]):
+			_locked = &""
+			_time = 0.0
+			_play_locomotion()
+	else:
+		# Re-pick the locomotion clip every frame so speed / airborne changes
+		# take effect immediately. play() is a no-op when unchanged.
+		_play_locomotion()
+
+	_time += delta
+	_blend = minf(_blend + delta / BLEND_TIME, 1.0)
+
+	_pose_prev = _pose
+	_pose = _evaluate(_current, _time)
+	if _blend < 1.0 and not _previous.is_empty():
+		var from := _evaluate(_previous, _time)
+		_pose = _lerp_pose(from, _pose, _blend)
+
+	_apply_pose()
+
+## Rotates each part's pivot node from the current pose.
+func _apply_pose() -> void:
+	if _pivots.is_empty():
+		return
+
+	# Strafe lean is layered on top of the clip pose, scaled by how fast the
+	# character is moving so a stationary turn doesn't tilt anything.
+	var lean := _strafe_lean()
+	for p in range(PS1Model.PART_COUNT):
+		var node: Node3D = _pivots[p]
+		if node == null:
+			continue
+		var euler: Vector3 = _pose.get(p, Vector3.ZERO)
+		match p:
+			Part.TORSO:
+				euler.z += lean
+			Part.HEAD:
+				euler.z += lean * 0.45
+		node.rotation = euler
+
+# --- skinned ---
+
+func _update_skinned(delta: float) -> void:
+	if _dead:
+		_locked = &""
+		_locked_time = 0.0
+		_type_lock = &""
+		_tracks = []
+		_layer_fade_time = 0.0
+		_update_skin_effect(delta)
+		return
+
+	# A lapsed action's pose fades back into the leg cycle over LAYER_FADE.
+	if _type_lock.is_empty() and not _tracks.is_empty():
+		_layer_fade_time += delta
+	if _locked.is_empty():
+		_play_skinned_locomotion()
+	else:
+		if _is_layered_action(_locked):
+			# Upper-body action: keep re-picking the leg cycle from the live
+			# speed, so walk/run/airborne stays moving under the arm motion.
+			_play_skinned_locomotion()
+		_locked_time += delta
+		if _locked_time >= _locked_duration:
+			var was_layered := _is_layered_action(_locked)
+			_locked = &""
+			_locked_time = 0.0
+			if was_layered:
+				# Hold: keep the last action pose and fade it out; the leg
+				# cycle is already running underneath.
+				_type_lock = &""
+				_layer_fade_time = 0.0
+			else:
+				_play_skinned_locomotion()
+
+	_update_skin_effect(delta)
+
+func _play_skinned_locomotion() -> void:
+	var fall := _clip_name(&"fall")
+	if _airborne and fall != &"":
+		_play_anim(fall, 1.0, &"fall")
+		return
+
+	# Pick the locomotion state with hysteresis (see WALK_ENTER_SPEED etc.).
+	match _loco_clip:
+		&"run":
+			if _speed < WALK_EXIT_SPEED:
+				_loco_clip = &"idle"
+			elif _speed < RUN_EXIT_SPEED:
+				_loco_clip = &"walk"
+		&"walk":
+			if _speed < WALK_EXIT_SPEED:
+				_loco_clip = &"idle"
+			elif _speed > RUN_ENTER_SPEED:
+				_loco_clip = &"run"
+		_:
+			if _speed > RUN_ENTER_SPEED:
+				_loco_clip = &"run"
+			elif _speed > WALK_ENTER_SPEED:
+				_loco_clip = &"walk"
+
+	var clip: StringName = _loco_clip
+	var speed_scale := 1.0
+	if clip == &"walk":
+		speed_scale = clampf(_speed / WALK_REF_SPEED, SPEED_SCALE_MIN, SPEED_SCALE_MAX)
+	elif clip == &"run":
+		speed_scale = clampf(_speed / RUN_REF_SPEED, SPEED_SCALE_MIN, SPEED_SCALE_MAX)
+
+	var anim := _clip_name(clip)
+	if anim == &"":
+		# No clip for this state: stay on the rig's default, never the bind pose.
+		anim = _default_anim()
+		clip = &"idle"
+		speed_scale = 1.0
+	_play_anim(anim, speed_scale, clip)
+
+## Advances the procedural hurt recoil / death fall, if one is running.
+func _update_skin_effect(delta: float) -> void:
+	if _rig == null:
+		return
+
+	# Death owns the body until respawn, no matter what else lands.
+	if _dead and _effect_kind != &"death":
+		_effect_kind = &"death"
+		_effect_time = 0.0
+
+	if _effect_kind == &"hurt":
+		_effect_time += delta
+		var total := HURT_RECOIL_TIME + HURT_RECOVER_TIME
+		# Snap back, then settle.
+		var t := clampf(_effect_time / total, 0.0, 1.0)
+		var amount := sin(t * PI)
+		var angle := SKINNED_HURT_ANGLE if _backend == Backend.SKINNED else HURT_RECOIL_ANGLE
+		_set_effect_pose(amount * angle, 0.0)
+		if _effect_time >= total:
+			_effect_kind = &""
+			_effect_time = 0.0
+			_set_effect_pose(0.0, 0.0)
+	elif _effect_kind == &"death":
+		_effect_time += delta
+		var t := clampf(_effect_time / DEATH_FALL_TIME, 0.0, 1.0)
+		# Ease out so the body accelerates into the ground.
+		var eased := 1.0 - pow(1.0 - t, 3.0)
+		_set_effect_pose(-eased * DEATH_FALL_ANGLE, 0.0)
+	else:
+		_set_effect_pose(0.0, _strafe_lean())
+
+## Applies pitch (procedural) and roll (strafe lean) about the feet.
+func _set_effect_pose(pitch: float, roll: float) -> void:
+	if _rig == null:
+		return
+	var basis := Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
+	_rig.transform = Transform3D(basis, Vector3.ZERO)
+
+# ------------------------------------------------------------------- API
+
+func _strafe_lean() -> float:
+	if _backend == Backend.SKINNED:
+		# Imported clips carry their own weight shifts. A global roll on top
+		# reads as a static tilt, not as animation.
+		return 0.0
+	return _strafe * minf(_speed / RUN_THRESHOLD, 1.0) * STRAFE_LEAN
+
+func _play_locomotion() -> void:
+	var next: StringName = &"idle"
+	if _airborne:
+		next = &"fall"
+	elif _speed > 0.35:
+		next = &"walk" if _speed < RUN_THRESHOLD else &"run"
+	play(next)
+
+## Feeds locomotion state. Airborne transitions drive the jump/land one-shots.
+func set_speed(speed: float) -> void:
+	_speed = speed
+
+func set_airborne(airborne: bool) -> void:
+	if airborne == _airborne:
+		return
+	_airborne = airborne
+	if _dead:
+		return
+	if airborne:
+		play_once(&"jump", true)
+	else:
+		play_once(&"land", true)
+
+func set_strafe(lateral: float) -> void:
+	_strafe = clampf(lateral, -1.0, 1.0)
+
+func set_dead(dead: bool) -> void:
+	if _dead == dead:
+		return
+	_dead = dead
+	if _backend == Backend.TEMP:
+		if _temp != null:
+			_temp.set_dead(dead)
+		if not dead:
+			_airborne = false
+		return
+	_locked = &""
+	_locked_time = 0.0
+	_type_lock = &""
+	_tracks = []
+	_layer_fade_time = 0.0
+	_time = 0.0
+	if dead:
+		if _backend == Backend.SKINNED:
+			_effect_kind = &"death"
+			_effect_time = 0.0
+			var death_anim := _clip_name(&"death")
+			if death_anim != &"":
+				_play_anim(death_anim, 1.0)
+			else:
+				# No death clip: stop the rig and let the fall sell it.
+				if _player != null:
+					_player.speed_scale = 0.0
+		else:
+			_previous = _current
+			_blend = 0.0
+			_current = _library["death"]
+	else:
+		_airborne = false
+		_effect_kind = &""
+		_effect_time = 0.0
+		if _backend == Backend.SKINNED:
+			_set_effect_pose(0.0, 0.0)
+			# Do NOT call AnimationPlayer.stop(): it clears the pose back to the
+			# skeleton's bind pose (a T-pose) for a frame. Blending straight into
+			# idle keeps a valid pose on screen the whole time.
+			if _player != null:
+				_player.speed_scale = maxf(rigged_anim_speed, 0.01)
+			_play_skinned_locomotion()
+		else:
+			_play_locomotion()
+
+## Blends the attack/cast pose over the AnimationPlayer's pose, AFTER the
+## player wrote this frame. The player keeps driving the whole skeleton, so
+## legs never stop; the layer only re-mixes the upper-body bones toward the
+## action sample. While the lock runs the mix fades in; when it lapses the
+## final pose fades back out over LAYER_FADE, so nothing ever snaps.
+func _apply_layered_action() -> void:
+	if _skeleton == null or _dead or _tracks.is_empty():
+		return
+	var weight := 0.0
+	var sample_time := 0.0
+	var sample_anim: Animation = _tracks[0][2]
+	if not _type_lock.is_empty():
+		# Action running: fade in and chase the clip's own clock.
+		sample_time = clampf(_locked_time * maxf(rigged_anim_speed, 0.01), 0.0, sample_anim.length)
+		weight = clampf(_locked_time / LAYER_FADE, 0.0, 1.0)
+	else:
+		# Fading hold: hold the final pose while the player's pose takes
+		# the body back.
+		if _layer_fade_time >= LAYER_FADE:
+			_tracks = []
+			return
+		weight = 1.0 - _layer_fade_time / LAYER_FADE
+		sample_time = sample_anim.length
+	if weight <= 0.0:
+		return
+	for pair in _tracks:
+		var bone: int = pair[0]
+		var track_type: int = pair[1]
+		var anim: Animation = pair[2]
+		var track: int = pair[3]
+		var value: Variant = _sample_action(anim, track, sample_time)
+		if value == null:
+			continue
+		match track_type:
+			Animation.TYPE_ROTATION_3D:
+				var q: Quaternion = value
+				var cur := _skeleton.get_bone_pose_rotation(bone)
+				_skeleton.set_bone_pose_rotation(bone, cur.slerp(q, weight))
+			Animation.TYPE_POSITION_3D:
+				var p: Vector3 = value
+				var cur_pos := _skeleton.get_bone_pose_position(bone)
+				_skeleton.set_bone_pose_position(bone, cur_pos.lerp(p, weight))
+			Animation.TYPE_SCALE_3D:
+				var sc: Vector3 = value
+				var cur_sc := _skeleton.get_bone_pose_scale(bone)
+				_skeleton.set_bone_pose_scale(bone, cur_sc.lerp(sc, weight))
+
+## Samples [param track] of [param anim] at [param time], interpolating between
+## the surrounding keys.
+func _sample_action(anim: Animation, track: int, time: float) -> Variant:
+	var count := anim.track_get_key_count(track)
+	if count == 0:
+		return null
+	if count == 1:
+		return anim.track_get_key_value(track, 0)
+	var i := 0
+	while i < count and anim.track_get_key_time(track, i) <= time:
+		i += 1
+	if i <= 0:
+		return anim.track_get_key_value(track, 0)
+	if i >= count:
+		return anim.track_get_key_value(track, count - 1)
+	var t0 := anim.track_get_key_time(track, i - 1)
+	var t1 := anim.track_get_key_time(track, i)
+	var f := clampf((time - t0) / (t1 - t0), 0.0, 1.0) if t1 > t0 else 0.0
+	var a: Variant = anim.track_get_key_value(track, i - 1)
+	var b: Variant = anim.track_get_key_value(track, i)
+	if a is Quaternion and b is Quaternion:
+		return (a as Quaternion).slerp(b as Quaternion, f)
+	if a is Vector3 and b is Vector3:
+		return (a as Vector3).lerp(b as Vector3, f)
+	return b
+
+## Attacks and casts blend over locomotion; dashes and reactions own the body.
+func _is_layered_action(clip: StringName) -> bool:
+	return clip == &"attack_melee" or clip == &"attack_ranged" \
+			or clip == &"attack_heavy" or clip == &"cast"
+
+## Bakes the upper-body track list of [param anim] into pairs, filtered to what
+## the layer can chase, so the per-frame loop skips unused tracks entirely.
+func _bake_layer_tracks(anim: Animation) -> Array:
+	if _skeleton == null or anim == null:
+		return []
+	var bones := {}
+	for bone in _upper_bones:
+		bones[_skeleton.get_bone_name(bone)] = bone
+	var out := []
+	for t in anim.get_track_count():
+		var path := anim.track_get_path(t)
+		var bone_name := str(path).get_slice(":", 1)
+		if not bones.has(bone_name):
+			continue
+		out.append([bones[bone_name], anim.track_get_type(t), anim, t])
+	return out
+
+func play(clip_name: StringName, restart: bool = false) -> void:
+	if _backend == Backend.TEMP:
+		return   # locomotion is derived from speed every frame
+	if _backend == Backend.SKINNED:
+		# A running one-shot owns the rig until it lapses: every later
+		# locomotion call has to wait it out.
+		if not restart and not _locked.is_empty() and _locked_duration > 0.0:
+			return
+		if not restart and _locked == clip_name:
+			_play_anim(_clip_name(clip_name), 1.0, clip_name)
+			return
+		# Plain locomotion handover. A fading hold keeps blending through it:
+		# the layer re-mixes toward the live pose, so both settle together.
+		var anim := _clip_name(clip_name)
+		if anim == &"":
+			return
+		_locked = clip_name
+		_locked_time = 0.0
+		_locked_duration = 0.0
+		_play_anim(anim, 1.0, clip_name)
+		return
+
+	if _current.has("name") and _current["name"] == String(clip_name) and not restart:
+		return
+	_previous = _current
+	_blend = 0.0
+	_time = 0.0
+	_current = _library.get(clip_name, _library["idle"])
+
+func play_once(clip_name: StringName, restart: bool = false) -> void:
+	if _dead:
+		return
+	if _backend == Backend.TEMP:
+		if _temp != null:
+			_temp.play_once(clip_name)
+		return
+	if _backend == Backend.SKINNED:
+		if _locked == clip_name and not restart:
+			return
+		var anim := _clip_name(clip_name)
+		if anim == &"":
+			# The model has no such clip: react procedurally where it matters.
+			if clip_name == &"hurt":
+				_effect_kind = &"hurt"
+				_effect_time = 0.0
+			return
+		# A new one-shot replaces the old one.
+		_locked = clip_name
+		_locked_time = 0.0
+		_locked_duration = _player.get_animation(String(anim)).length / maxf(rigged_anim_speed, 0.01)
+		_layer_fade_time = 0.0
+		if _is_layered_action(clip_name):
+			_type_lock = clip_name
+			_tracks = _bake_layer_tracks(_player.get_animation(String(anim)))
+			return
+		_type_lock = &""
+		_tracks = []
+		_play_anim(anim, 1.0, clip_name)
+		return
+
+	if not _library.has(clip_name):
+		play(clip_name)
+		return
+	if _locked == clip_name and not restart:
+		return
+	_previous = _current
+	_blend = 0.0
+	_time = 0.0
+	_locked = clip_name
+	_locked_time = 0.0
+	_current = _library[clip_name]
+
+func get_current_clip() -> StringName:
+	if _backend == Backend.TEMP:
+		return _temp.get_current_clip(_speed, _airborne) if _temp != null else &"idle"
+	if _backend == Backend.SKINNED:
+		if _dead:
+			return &"death"
+		if not _locked.is_empty():
+			return _locked
+		return _skinned_clip
+	return StringName(_current.get("name", &"idle"))
+
+## The game clip a one-shot is currently playing, or &"" when the model is on
+## its locomotion cycle.
+func get_locked_clip() -> StringName:
+	return _locked
+
+func get_backend() -> int:
+	return _backend
+
+## The rig's AnimationPlayer when driving a skinned model, otherwise null.
+## Exposed so tests can verify the default pose and playback rate.
+func get_animation_player() -> AnimationPlayer:
+	return _player
+
+## How strongly the body is leaning into a strafe, in radians.
+func get_lean() -> float:
+	return _strafe_lean()
+
+## The procedural reaction currently playing (&"hurt", &"death"), or &"".
+func get_effect() -> StringName:
+	return _effect_kind
+
+## Transform applied on top of the model for procedural reactions and lean.
+func get_visual_transform() -> Transform3D:
+	return _rig.transform if _rig != null else Transform3D.IDENTITY
+
+## Current per-part euler pose, for diagnostics and tests. Empty for a skinned
+## rig, which is posed by its own animation data.
+func get_pose() -> Dictionary:
+	return _pose
+
+## The MeshInstance3D nodes making up the body, for tests and diagnostics.
+func get_part_mesh_instances() -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if _backend == Backend.SKINNED or _backend == Backend.TEMP:
+		_collect_meshes(_rig, out)
+		return out
+	for p in range(PS1Model.PART_COUNT):
+		var node: Node3D = _pivots[p]
+		if node == null:
+			continue
+		var offset: Node3D = node.get_node_or_null("Offset")
+		var mi: MeshInstance3D = offset.get_node_or_null("Mesh") if offset != null else null
+		if mi != null:
+			out.append(mi)
+	return out
+
+func _collect_meshes(n: Node, out: Array[MeshInstance3D]) -> void:
+	if n == null:
+		return
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		out.append(n)
+	for c in n.get_children():
+		_collect_meshes(c, out)
+
+## World-space bounds of the body, for diagnostics.
+##
+## A skinned mesh's own AABB is its bind pose, which for this GLB is noticeably
+## larger than the posed model, so the skinned bounds are measured from the
+## bones and padded by a body-thickness margin instead.
+func get_world_aabb() -> AABB:
+	if _backend == Backend.SKINNED and _skeleton != null:
+		var lo := Vector3(INF, INF, INF)
+		var hi := Vector3(-INF, -INF, -INF)
+		for b in range(_skeleton.get_bone_count()):
+			var p: Vector3 = _skeleton.global_transform * _skeleton.get_bone_global_pose(b).origin
+			lo = lo.min(p)
+			hi = hi.max(p)
+		if lo.x != INF:
+			return AABB(lo, Vector3.ZERO).expand(hi).grow(0.06)
+
+	var out := AABB()
+	var any := false
+	for mi in get_part_mesh_instances():
+		var a: AABB = mi.global_transform * mi.mesh.get_aabb()
+		if not any:
+			out = a
+			any = true
+		else:
+			out = out.merge(a)
+	return out
+
+# -------------------------------------------------------- pose interpolation
+
+func _evaluate(clip: Dictionary, t: float) -> Dictionary:
+	var keys: Array = clip.get("keys", [])
+	if keys.is_empty():
+		return {}
+	var duration: float = maxf(float(clip.get("duration", 1.0)), 0.0001)
+
+	var local: float = t
+	if bool(clip.get("loop", false)):
+		local = fposmod(local, duration)
+	else:
+		local = clampf(local, 0.0, duration)
+
+	var prev_k: Dictionary = keys[0]
+	var next_k: Dictionary = keys[keys.size() - 1]
+	var weight := 0.0
+	var found := false
+	for i in range(keys.size() - 1):
+		var a: float = float(keys[i]["t"])
+		var b: float = float(keys[i + 1]["t"])
+		if local >= a and local <= b:
+			prev_k = keys[i]
+			next_k = keys[i + 1]
+			weight = 0.0 if is_equal_approx(b, a) else (local - a) / (b - a)
+			found = true
+			break
+
+	if not found:
+		prev_k = keys[keys.size() - 1]
+		next_k = prev_k
+		weight = 0.0
+
+	return _lerp_pose(prev_k["pose"], next_k["pose"], weight)
+
+func _lerp_pose(a: Dictionary, b: Dictionary, w: float) -> Dictionary:
+	var out := {}
+	for part in range(PS1Model.PART_COUNT):
+		out[part] = (a.get(part, Vector3.ZERO)).lerp(b.get(part, Vector3.ZERO), w)
+	return out
+
+## Tints a skinned rig's materials. The rigid path keeps the source model's own
+## textures, so it has nothing to do here.
+func set_tint(color: Color) -> void:
+	if _backend != Backend.SKINNED or color == Color.WHITE:
+		return
+	for mi in get_part_mesh_instances():
+		mi.modulate = color
+
+## Compatibility shim for older call sites.
+func set_snap(_enabled_snap: bool, _strength: float, _jitter: float) -> void:
+	pass

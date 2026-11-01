@@ -1,0 +1,31 @@
+[gd_scene load_steps=6 format=3 uid="uid://spawn_point"]
+
+[ext_resource type="Script" path="res://scripts/entities/spawn_point.gd" id="1"]
+
+[ext_resource type="Shader" path="res://assets/shaders/spawn_glow.gdshader" id="2"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+height = 0.1
+radius = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+transparency = 1
+albedo_color = Color(0.3, 1, 0.3, 0.5)
+cull_mode = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+shader = ExtResource("2")
+
+[node name="SpawnPoint" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Marker" type="MeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_1")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Glow" type="GPUParticles3D" parent="."]
+process_material = SubResource("ShaderMaterial_1")
+amount = 10
+lifetime = 2.0
+local_coords = false
+emitting = true

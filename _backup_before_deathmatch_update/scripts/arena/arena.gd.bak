@@ -1,0 +1,31 @@
+extends Node3D
+
+## The arena: registers its spawn points with GameManager and bakes the
+## navigation mesh from the geometry under NavigationRegion3D/WorldGeometry.
+
+@onready var spawn_points_node: Node3D = get_node("SpawnPoints")
+@onready var navigation_region: NavigationRegion3D = get_node("NavigationRegion3D")
+
+func _ready() -> void:
+	# Register spawn points with GameManager.
+	var spawn_points = []
+	for child in spawn_points_node.get_children():
+		if child is Node3D:
+			spawn_points.append(child)
+	GameManager.register_spawn_points(spawn_points)
+
+	call_deferred("_bake_navigation")
+
+
+func _bake_navigation() -> void:
+	if navigation_region == null or navigation_region.navigation_mesh == null:
+		push_warning("[Arena] No NavigationRegion3D / NavigationMesh; bots fall back to direct steering.")
+		return
+
+	# Bake on the main thread (on_thread = false) so the navmesh is usable on
+	# the very next frame. Emitting navigation_mesh_changed only notifies
+	# listeners; it never rebuilds anything.
+	navigation_region.bake_navigation_mesh(false)
+
+	print("[Arena] Navigation baked: %d polygon(s)"
+		% navigation_region.navigation_mesh.get_polygon_count())

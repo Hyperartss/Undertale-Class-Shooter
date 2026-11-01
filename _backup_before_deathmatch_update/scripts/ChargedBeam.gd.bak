@@ -1,0 +1,92 @@
+extends Node3D
+class_name ChargedBeam
+
+@export var damage_per_second: float = 80.0
+@export var duration: float = 2.0
+@export var range: float = 40.0
+@export var beam_width: float = 1.5
+@export var beam_color: Color = Color(0.3, 0.7, 1.0, 1.0)
+@export var beam_scene: PackedScene
+@export var hit_effect_scene: PackedScene
+
+var source_entity = null
+var time_alive: float = 0.0
+var beam_visual: Node3D = null
+var tick_timer: float = 0.0
+const TICK_INTERVAL = 0.1
+
+func initialize(dps: float, dur: float, rng: float, owner_entity) -> void:
+	damage_per_second = dps
+	duration = dur
+	range = rng
+	source_entity = owner_entity
+	
+	# Create beam visual
+	if beam_scene:
+		beam_visual = beam_scene.instantiate()
+		add_child(beam_visual)
+		_update_beam_visual()
+	else:
+		_create_default_beam()
+
+func _physics_process(delta: float) -> void:
+	time_alive += delta
+	tick_timer += delta
+	
+	_update_beam_visual()
+	_damage_tick(delta)
+	
+	if time_alive >= duration:
+		queue_free()
+
+func _update_beam_visual() -> void:
+	if not beam_visual:
+		return
+	# Scale beam to range
+	if beam_visual is MeshInstance3D:
+		beam_visual.scale = Vector3(beam_width, beam_width, range)
+	elif beam_visual is GPUParticles3D:
+		# Stretch the mote stream along the beam by scaling the emitter.
+		beam_visual.scale = Vector3(1.0, 1.0, range)
+		var proc = beam_visual.process_material
+		if proc is ShaderMaterial:
+			proc.set_shader_parameter(&"color", beam_color)
+
+func _damage_tick(delta: float) -> void:
+	if tick_timer < TICK_INTERVAL:
+		return
+	tick_timer = 0.0
+	
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsRayQueryParameters3D.create(global_position, global_position + -global_basis.z * range)
+	query.collision_mask = 1 | (1 << 1)  # World + Hitboxes
+	query.exclude = [source_entity.get_rid()] if source_entity else []
+	
+	var result = space_state.intersect_ray(query)
+	if result:
+		var collider = result.collider
+		if collider and collider != source_entity and collider.get("is_dead") != null and not collider.is_dead:
+			collider.take_damage(damage_per_second * TICK_INTERVAL, source_entity)
+			if hit_effect_scene:
+				var effect = hit_effect_scene.instantiate()
+				effect.global_position = result.position
+				get_tree().current_scene.add_child(effect)
+
+func _create_default_beam() -> void:
+	var mesh = CylinderMesh.new()
+	mesh.height = range
+	mesh.top_radius = beam_width / 2.0
+	mesh.bottom_radius = beam_width / 2.0
+	
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.3, 0.7, 1.0, 0.5)
+	mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
+	mat.render_priority = 1
+	mat.cull_mode = StandardMaterial3D.CULL_DISABLED
+	
+	var mesh_inst = MeshInstance3D.new()
+	mesh_inst.mesh = mesh
+	mesh_inst.material_override = mat
+	mesh_inst.rotation.x = PI / 2
+	add_child(mesh_inst)
+	beam_visual = mesh_inst

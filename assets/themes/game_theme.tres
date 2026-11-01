@@ -1,0 +1,128 @@
+[gd_resource type="Theme" load_steps=1 format=3]
+
+[resource]
+
+# Colors
+font_color = Color(1, 1, 1, 1)
+font_outline_color = Color(0, 0, 0, 1)
+font_disabled_color = Color(0.5, 0.5, 0.5, 1)
+font_hover_color = Color(1, 1, 1, 1)
+font_focus_color = Color(0.3, 0.7, 1, 1)
+
+# Button styles
+button/normal = StyleBoxFlat {
+bg_color = Color(0.15, 0.15, 0.2, 1)
+border_width_bottom = 2
+border_width_top = 2
+border_width_right = 2
+border_width_left = 2
+border_color = Color(0.3, 0.3, 0.4, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+}
+
+button/hover = StyleBoxFlat {
+bg_color = Color(0.2, 0.2, 0.25, 1)
+border_width_bottom = 2
+border_width_top = 2
+border_width_right = 2
+border_width_left = 2
+border_color = Color(0.3, 0.7, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+}
+
+button/pressed = StyleBoxFlat {
+bg_color = Color(0.25, 0.25, 0.3, 1)
+border_width_bottom = 2
+border_width_top = 2
+border_width_right = 2
+border_width_left = 2
+border_color = Color(0.3, 0.7, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+}
+
+button/focus = StyleBoxFlat {
+bg_color = Color(0.15, 0.15, 0.2, 1)
+border_width_bottom = 2
+border_width_top = 2
+border_width_right = 2
+border_width_left = 2
+border_color = Color(0.3, 0.7, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+}
+
+button/disabled = StyleBoxFlat {
+bg_color = Color(0.1, 0.1, 0.15, 1)
+border_width_bottom = 1
+border_width_top = 1
+border_width_right = 1
+border_width_left = 1
+border_color = Color(0.2, 0.2, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+}
+
+# Panel styles
+panel/panel = StyleBoxFlat {
+bg_color = Color(0.05, 0.05, 0.08, 0.9)
+border_width_bottom = 1
+border_width_top = 1
+border_width_right = 1
+border_width_left = 1
+border_color = Color(0.2, 0.2, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+}
+
+# ProgressBar styles
+progress_bar/background = StyleBoxFlat {
+bg_color = Color(0.1, 0.1, 0.15, 1)
+border_width_bottom = 1
+border_width_top = 1
+border_width_right = 1
+border_width_left = 1
+border_color = Color(0.3, 0.3, 0.4, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+}
+
+progress_bar/fill = StyleBoxFlat {
+bg_color = Color(0.8, 0.1, 0.1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+}
+
+# Label styles
+label/normal = StyleBoxEmpty { }
+
+# ScrollContainer styles
+scroll_container/panel = StyleBoxFlat {
+bg_color = Color(0.0, 0.0, 0.0, 0.0)
+}
+
+# HSeparator styles
+hseparator/separator = StyleBoxLine {
+color = Color(0.2, 0.2, 0.3, 1)
+width = 1
+grow_begin = 4
+grow_end = 4
+}

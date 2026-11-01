@@ -1,0 +1,274 @@
+[gd_scene load_steps=4 format=3 uid="uid://class_select"]
+
+[ext_resource type="Script" path="res://scripts/ui/class_select.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(0.15, 0.15, 0.2, 1)
+border_width_bottom = 2
+border_width_top = 2
+border_width_right = 2
+border_width_left = 2
+border_color = Color(0.3, 0.3, 0.4, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
+bg_color = Color(0.2, 0.2, 0.25, 1)
+border_width_bottom = 2
+border_width_top = 2
+border_width_right = 2
+border_width_left = 2
+border_color = Color(0.3, 0.7, 1.0, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ClassSelect" type="Control"]
+script = ExtResource("1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.05, 0.08, 1)
+
+[node name="Title" type="Label" parent="."]
+anchors_preset = 8
+anchor_right = 1.0
+offset_left = 50
+offset_top = 30
+offset_right = -50
+text = "SELECT YOUR CLASS"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="ClassGrid" type="GridContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 50
+offset_top = 120
+offset_right = -50
+offset_bottom = 100
+columns = 4
+
+[node name="CharaCard" type="PanelContainer" parent="ClassGrid"]
+theme_override_styleboxes/panel = SubResource("StyleBoxFlat_1")
+custom_minimum_size = Vector2(250, 350)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ClassGrid/CharaCard"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ClassName" type="Label" parent="ClassGrid/CharaCard/VBoxContainer"]
+text = "CHARA"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.8, 0.1, 0.1, 1)
+
+[node name="Description" type="Label" parent="ClassGrid/CharaCard/VBoxContainer"]
+text = "Melee bruiser with high HP and mobility. Slash combo up close, dash-slash to close gaps, and Determination for a damage boost."
+horizontal_alignment = 1
+autowrap_mode = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.8, 0.8, 0.9, 1)
+
+[node name="Stats" type="VBoxContainer" parent="ClassGrid/CharaCard/VBoxContainer"]
+
+[node name="StatHP" type="Label" parent="ClassGrid/CharaCard/VBoxContainer/Stats"]
+text = "HP: 150"
+theme_override_font_sizes/font_size = 16
+
+[node name="StatSpeed" type="Label" parent="ClassGrid/CharaCard/VBoxContainer/Stats"]
+text = "Speed: 10"
+theme_override_font_sizes/font_size = 16
+
+[node name="StatPrimary" type="Label" parent="ClassGrid/CharaCard/VBoxContainer/Stats"]
+text = "Primary: Slash Combo (35 dmg)"
+theme_override_font_sizes/font_size = 14
+
+[node name="StatSecondary" type="Label" parent="ClassGrid/CharaCard/VBoxContainer/Stats"]
+text = "Secondary: Dash Slash (50 dmg)"
+theme_override_font_sizes/font_size = 14
+
+[node name="StatSpecial" type="Label" parent="ClassGrid/CharaCard/VBoxContainer/Stats"]
+text = "Special: Determination (1.5x dmg, 6s)"
+theme_override_font_sizes/font_size = 14
+
+[node name="SelectButton" type="Button" parent="ClassGrid/CharaCard/VBoxContainer"]
+text = "SELECT"
+custom_minimum_size = Vector2(0, 40)
+theme_override_styleboxes/normal = SubResource("StyleBoxFlat_2")
+theme_override_font_sizes/font_size = 20
+
+[node name="SansCard" type="PanelContainer" parent="ClassGrid"]
+theme_override_styleboxes/panel = SubResource("StyleBoxFlat_1")
+custom_minimum_size = Vector2(250, 350)
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="ClassGrid/SansCard"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ClassName2" type="Label" parent="ClassGrid/SansCard/VBoxContainer2"]
+text = "SANS"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.3, 0.7, 1.0, 1)
+
+[node name="Description2" type="Label" parent="ClassGrid/SansCard/VBoxContainer2"]
+text = "Ranged fragger with fast projectiles and a teleport dodge. Low HP but hard to hit. Charge up a devastating beam for the ultimate."
+horizontal_alignment = 1
+autowrap_mode = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.8, 0.8, 0.9, 1)
+
+[node name="Stats2" type="VBoxContainer" parent="ClassGrid/SansCard/VBoxContainer2"]
+
+[node name="StatHP2" type="Label" parent="ClassGrid/SansCard/VBoxContainer2/Stats2"]
+text = "HP: 70"
+theme_override_font_sizes/font_size = 16
+
+[node name="StatSpeed2" type="Label" parent="ClassGrid/SansCard/VBoxContainer2/Stats2"]
+text = "Speed: 9"
+theme_override_font_sizes/font_size = 16
+
+[node name="StatPrimary2" type="Label" parent="ClassGrid/SansCard/VBoxContainer2/Stats2"]
+text = "Primary: Gaster Blaster (15 dmg, fast)"
+theme_override_font_sizes/font_size = 14
+
+[node name="StatSecondary2" type="Label" parent="ClassGrid/SansCard/VBoxContainer2/Stats2"]
+text = "Secondary: Shortcut (Teleport)"
+theme_override_font_sizes/font_size = 14
+
+[node name="StatSpecial2" type="Label" parent="ClassGrid/SansCard/VBoxContainer2/Stats2"]
+text = "Special: Megalovania Beam (80 dps)"
+theme_override_font_sizes/font_size = 14
+
+[node name="SelectButton" type="Button" parent="ClassGrid/SansCard/VBoxContainer2"]
+text = "SELECT"
+custom_minimum_size = Vector2(0, 40)
+theme_override_styleboxes/normal = SubResource("StyleBoxFlat_2")
+theme_override_font_sizes/font_size = 20
+
+[node name="PapyrusCard" type="PanelContainer" parent="ClassGrid"]
+theme_override_styleboxes/panel = SubResource("StyleBoxFlat_1")
+custom_minimum_size = Vector2(250, 350)
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="ClassGrid/PapyrusCard"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ClassName3" type="Label" parent="ClassGrid/PapyrusCard/VBoxContainer3"]
+text = "PAPYRUS"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1.0, 0.6, 0.0, 1)
+
+[node name="Description3" type="Label" parent="ClassGrid/PapyrusCard/VBoxContainer3"]
+text = "Heavy hitter with slow but powerful attacks. Single high-damage bone shot, area denial bone zone, and a devastating special attack on a long cooldown."
+horizontal_alignment = 1
+autowrap_mode = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.8, 0.8, 0.9, 1)
+
+[node name="Stats3" type="VBoxContainer" parent="ClassGrid/PapyrusCard/VBoxContainer3"]
+
+[node name="StatHP3" type="Label" parent="ClassGrid/PapyrusCard/VBoxContainer3/Stats3"]
+text = "HP: 110"
+theme_override_font_sizes/font_size = 16
+
+[node name="StatSpeed3" type="Label" parent="ClassGrid/PapyrusCard/VBoxContainer3/Stats3"]
+text = "Speed: 7"
+theme_override_font_sizes/font_size = 16
+
+[node name="StatPrimary3" type="Label" parent="ClassGrid/PapyrusCard/VBoxContainer3/Stats3"]
+text = "Primary: Bone Attack (60 dmg, 2.5s cd)"
+theme_override_font_sizes/font_size = 14
+
+[node name="StatSecondary3" type="Label" parent="ClassGrid/PapyrusCard/VBoxContainer3/Stats3"]
+text = "Secondary: Bone Zone (20 dps, 3s)"
+theme_override_font_sizes/font_size = 14
+
+[node name="StatSpecial3" type="Label" parent="ClassGrid/PapyrusCard/VBoxContainer3/Stats3"]
+text = "Special: Special Attack (150 dmg)"
+theme_override_font_sizes/font_size = 14
+
+[node name="SelectButton" type="Button" parent="ClassGrid/PapyrusCard/VBoxContainer3"]
+text = "SELECT"
+custom_minimum_size = Vector2(0, 40)
+theme_override_styleboxes/normal = SubResource("StyleBoxFlat_2")
+theme_override_font_sizes/font_size = 20
+
+[node name="FriskCard" type="PanelContainer" parent="ClassGrid"]
+theme_override_styleboxes/panel = SubResource("StyleBoxFlat_1")
+custom_minimum_size = Vector2(250, 350)
+
+[node name="VBoxContainer4" type="VBoxContainer" parent="ClassGrid/FriskCard"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ClassName4" type="Label" parent="ClassGrid/FriskCard/VBoxContainer4"]
+text = "FRISK"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1.0, 0.4, 0.7, 1)
+
+[node name="Description4" type="Label" parent="ClassGrid/FriskCard/VBoxContainer4"]
+text = "Support class with healing and shields. Weak primary attack, but heal pulse restores allies in range (cooldown limited), and special grants a damage-absorbing shield."
+horizontal_alignment = 1
+autowrap_mode = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.8, 0.8, 0.9, 1)
+
+[node name="Stats4" type="VBoxContainer" parent="ClassGrid/FriskCard/VBoxContainer4"]
+
+[node name="StatHP4" type="Label" parent="ClassGrid/FriskCard/VBoxContainer4/Stats4"]
+text = "HP: 100"
+theme_override_font_sizes/font_size = 16
+
+[node name="StatSpeed4" type="Label" parent="ClassGrid/FriskCard/VBoxContainer4/Stats4"]
+text = "Speed: 8"
+theme_override_font_sizes/font_size = 16
+
+[node name="StatPrimary4" type="Label" parent="ClassGrid/FriskCard/VBoxContainer4/Stats4"]
+text = "Primary: Stick Swing (12 dmg)"
+theme_override_font_sizes/font_size = 14
+
+[node name="StatSecondary4" type="Label" parent="ClassGrid/FriskCard/VBoxContainer4/Stats4"]
+text = "Secondary: Heal Pulse (40 HP, 10s cd)"
+theme_override_font_sizes/font_size = 14
+
+[node name="StatSpecial4" type="Label" parent="ClassGrid/FriskCard/VBoxContainer4/Stats4"]
+text = "Special: Protective Shield (100 HP, 8s)"
+theme_override_font_sizes/font_size = 14
+
+[node name="SelectButton" type="Button" parent="ClassGrid/FriskCard/VBoxContainer4"]
+text = "SELECT"
+custom_minimum_size = Vector2(0, 40)
+theme_override_styleboxes/normal = SubResource("StyleBoxFlat_2")
+theme_override_font_sizes/font_size = 20
+
+[node name="BackButton" type="Button" parent="."]
+anchors_preset = 1
+anchor_bottom = 1.0
+offset_left = 50
+offset_top = -80
+offset_right = 250
+offset_bottom = -20
+text = "BACK"
+custom_minimum_size = Vector2(0, 40)
+theme_override_styleboxes/normal = SubResource("StyleBoxFlat_1")
+theme_override_font_sizes/font_size = 20

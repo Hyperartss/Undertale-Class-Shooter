@@ -1,0 +1,101 @@
+extends Node
+class_name UIManagerClass
+
+## UI Scene paths
+@export var main_menu_scene_path: String = "res://scenes/ui/main_menu.tscn"
+@export var class_select_scene_path: String = "res://scenes/ui/class_select.tscn"
+@export var hud_scene_path: String = "res://scenes/ui/hud.tscn"
+@export var respawn_scene_path: String = "res://scenes/ui/respawn_screen.tscn"
+@export var results_scene_path: String = "res://scenes/ui/results_screen.tscn"
+@export var pause_menu_scene_path: String = "res://scenes/ui/pause_menu.tscn"
+
+var current_hud: Node = null
+var current_menu: Node = null
+
+func _ready() -> void:
+	# Don't show anything initially - GameManager will call show methods
+	pass
+
+func show_main_menu() -> void:
+	_clear_current_menu()
+	var scene = load(main_menu_scene_path)
+	if scene:
+		current_menu = scene.instantiate()
+		add_child(current_menu)
+
+func show_class_select() -> void:
+	_clear_current_menu()
+	var scene = load(class_select_scene_path)
+	if scene:
+		current_menu = scene.instantiate()
+		add_child(current_menu)
+
+func show_hud() -> void:
+	if current_hud:
+		current_hud.queue_free()
+	var scene = load(hud_scene_path)
+	if scene:
+		current_hud = scene.instantiate()
+		add_child(current_hud)
+
+func hide_hud() -> void:
+	if current_hud:
+		current_hud.queue_free()
+		current_hud = null
+
+func show_respawn_screen(respawn_time: float) -> void:
+	var scene = load(respawn_scene_path)
+	if scene:
+		var respawn_ui = scene.instantiate()
+		respawn_ui.call_deferred("start_countdown", respawn_time)
+		add_child(respawn_ui)
+
+func show_results_screen(scoreboard: Dictionary, winner_id: int) -> void:
+	var scene = load(results_scene_path)
+	if scene:
+		var results_ui = scene.instantiate()
+		results_ui.call_deferred("set_data", scoreboard, winner_id)
+		add_child(results_ui)
+
+func show_pause_menu() -> void:
+	var scene = load(pause_menu_scene_path)
+	if scene:
+		var pause_ui = scene.instantiate()
+		add_child(pause_ui)
+		InputManager.set_mouse_capture(false)
+
+func hide_pause_menu() -> void:
+	InputManager.set_mouse_capture(true)
+
+func update_hud_health(current: float, max: float) -> void:
+	if current_hud and current_hud.has_method("update_health"):
+		current_hud.update_health(current, max)
+
+func update_hud_cooldowns(primary_cd: float, primary_max: float, secondary_cd: float, secondary_max: float, special_cd: float, special_max: float) -> void:
+	if current_hud and current_hud.has_method("update_cooldowns"):
+		current_hud.update_cooldowns(primary_cd, primary_max, secondary_cd, secondary_max, special_cd, special_max)
+
+func update_hud_ammo(current: int, max: int) -> void:
+	if current_hud and current_hud.has_method("update_ammo"):
+		current_hud.update_ammo(current, max)
+
+func update_hud_scoreboard(scoreboard: Dictionary) -> void:
+	if current_hud and current_hud.has_method("update_scoreboard"):
+		current_hud.update_scoreboard(scoreboard)
+
+func update_hud_kill_feed(killer_name: String, victim_name: String, weapon_name: String) -> void:
+	if current_hud and current_hud.has_method("add_kill_feed"):
+		current_hud.add_kill_feed(killer_name, victim_name, weapon_name)
+
+func show_damage_indicator(direction: Vector3) -> void:
+	if current_hud and current_hud.has_method("show_damage_indicator"):
+		current_hud.show_damage_indicator(direction)
+
+func show_heal_effect(amount: float) -> void:
+	if current_hud and current_hud.has_method("show_heal_effect"):
+		current_hud.show_heal_effect(amount)
+
+func _clear_current_menu() -> void:
+	if current_menu:
+		current_menu.queue_free()
+		current_menu = null

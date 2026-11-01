@@ -1,0 +1,61 @@
+[gd_scene load_steps=10 format=3 uid="uid://high_damage_projectile"]
+
+[ext_resource type="Script" path="res://scripts/HighDamageProjectile.gd" id="1"]
+
+[ext_resource type="Shader" path="res://assets/shaders/projectile.gdshader" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/hit_spark.tscn" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/explosion.tscn" id="4"]
+
+[sub_resource type="SphereShape3D" id="Shape_1"]
+radius = 0.25
+
+[sub_resource type="SphereMesh" id="Mesh_1"]
+radius = 0.25
+height = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Material_1"]
+albedo_color = Color(1.0, 0.4, 0.0, 1)
+emission_enabled = true
+emission_energy_multiplier = 4.0
+emission = Color(1.0, 0.2, 0.0, 1)
+transparency = 1
+render_priority = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_high_damage_projectile"]
+shader = ExtResource("2")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_high_damage_projectile"]
+emission_shape = 1
+emission_sphere_radius = 0.5
+direction = Vector3(0, 1, 0)
+spread = 20.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.5
+gravity = Vector3(0, 1.5, 0)
+scale_min = 0.1
+scale_max = 0.25
+
+[node name="HighDamageProjectile" type="Area3D"]
+hit_effect_scene = ExtResource("3")
+explosion_scene = ExtResource("4")
+script = ExtResource("1")
+collision_layer = 4
+collision_mask = 3
+
+[node name="CollisionShape" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_1")
+
+[node name="MeshInstance" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_1")
+material_override = SubResource("Material_1")
+
+[node name="TrailParticles" type="GPUParticles3D" parent="."]
+emitting = true
+amount = 20
+lifetime = 0.5
+local_coords = false
+one_shot = false
+material_override = SubResource("ShaderMaterial_high_damage_projectile")
+process_material = SubResource("ParticleProcessMaterial_high_damage_projectile")

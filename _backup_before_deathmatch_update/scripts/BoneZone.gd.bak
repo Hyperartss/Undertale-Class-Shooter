@@ -1,0 +1,93 @@
+extends Area3D
+class_name BoneZone
+
+@export var damage_per_second: float = 20.0
+@export var duration: float = 3.0
+@export var radius: float = 6.0
+@export var visual_scene: PackedScene
+
+var source_entity = null
+var time_alive: float = 0.0
+var tick_timer: float = 0.0
+const TICK_INTERVAL = 0.5
+var visual: Node3D = null
+
+func initialize(dps: float, dur: float, rad: float, owner_entity) -> void:
+	damage_per_second = dps
+	duration = dur
+	radius = rad
+	source_entity = owner_entity
+	
+	# Collision setup
+	collision_layer = 0
+	collision_mask = 1 << 1  # Hitboxes only
+	
+	var sphere = SphereShape3D.new()
+	sphere.radius = radius
+	var shape = CollisionShape3D.new()
+	shape.shape = sphere
+	add_child(shape)
+	
+	# Visual
+	if visual_scene:
+		visual = visual_scene.instantiate()
+		add_child(visual)
+		if visual is GPUParticles3D:
+			visual.process_material.set_shader_parameter("radius", radius)
+	else:
+		_create_default_visual()
+	
+	area_entered.connect(_on_area_entered.bind())
+	area_exited.connect(_on_area_exited.bind())
+
+func _physics_process(delta: float) -> void:
+	time_alive += delta
+	tick_timer += delta
+	
+	if tick_timer >= TICK_INTERVAL:
+		tick_timer = 0.0
+		_damage_tick()
+	
+	if time_alive >= duration:
+		queue_free()
+
+func _damage_tick() -> void:
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsShapeQueryParameters3D.new()
+	query.shape = SphereShape3D.new()
+	query.transform = global_transform
+	query.shape.radius = radius
+	query.collision_mask = 1 << 1
+	query.exclude = [source_entity.get_rid()] if source_entity else []
+	
+	var results = space_state.intersect_shape(query)
+	for result in results:
+		var entity = result.collider
+		if entity != null and entity.get("is_dead") != null and entity != source_entity and not entity.is_dead:
+			entity.take_damage(damage_per_second * TICK_INTERVAL, source_entity)
+
+func _on_area_entered(area: Area3D) -> void:
+	var entity = area.get_parent()
+	if entity != null and entity.get("is_dead") != null and entity != source_entity and not entity.is_dead:
+		entity.take_damage(damage_per_second * TICK_INTERVAL, source_entity)
+
+func _on_area_exited(area: Area3D) -> void:
+	# Could apply slow or other effect on exit
+	pass
+
+func _create_default_visual() -> void:
+	var particles = GPUParticles3D.new()
+	particles.emitting = true
+	particles.amount = 50
+	particles.lifetime = duration
+	particles.local_coords = true
+	particles.one_shot = false
+	
+	var mat = ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/bone_zone.gdshader")
+	particles.process_material = mat
+	particles.process_material.set_shader_parameter("radius", radius)
+	particles.process_material.set_shader_parameter("color", Color(1.0, 0.9, 0.7, 0.6))
+	
+	add_child(particles)
+	visual = particles

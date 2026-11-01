@@ -1,0 +1,63 @@
+[gd_scene load_steps=5 format=3 uid="uid://respawn_screen"]
+
+[ext_resource type="Script" path="res://scripts/ui/respawn_screen.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="SB_ProgFill"]
+bg_color = Color(0.3, 0.7, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_ProgBg"]
+bg_color = Color(0.2, 0.2, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(0.0, 0.0, 0.0, 0.85)
+border_width_bottom = 0
+border_width_top = 0
+border_width_right = 0
+border_width_left = 0
+
+[node name="RespawnScreen" type="Control"]
+script = ExtResource("1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.85)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+
+[node name="DeathText" type="Label" parent="CenterContainer/VBoxContainer"]
+text = "YOU DIED"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 72
+theme_override_colors/font_color = Color(1, 0.1, 0.1, 1)
+
+[node name="KillerText" type="Label" parent="CenterContainer/VBoxContainer"]
+text = "Killed by [killer]"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.8, 0.8, 0.9, 1)
+
+[node name="RespawnText" type="Label" parent="CenterContainer/VBoxContainer"]
+text = "Respawning in 3..."
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="RespawnProgress" type="ProgressBar" parent="CenterContainer/VBoxContainer"]
+min_value = 0.0
+max_value = 1.0
+value = 1.0
+custom_minimum_size = Vector2(300, 20)
+theme_override_styleboxes/fill = SubResource("SB_ProgFill")
+theme_override_styleboxes/background = SubResource("SB_ProgBg")

@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3 uid="uid://bone_zone"]
+
+[ext_resource type="Script" path="res://scripts/BoneZone.gd" id="1"]
+
+[ext_resource type="Shader" path="res://assets/shaders/bone_zone.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bone_zone"]
+shader = ExtResource("2")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bone_zone"]
+emission_shape = 1
+emission_sphere_radius = 8.0
+direction = Vector3(0, 1, 0)
+spread = 20.0
+initial_velocity_min = 0.4
+initial_velocity_max = 0.9
+gravity = Vector3(0, 1.5, 0)
+scale_min = 0.1
+scale_max = 0.25
+
+[node name="BoneZone" type="Area3D"]
+script = ExtResource("1")
+
+[node name="ZoneParticles" type="GPUParticles3D" parent="."]
+emitting = true
+amount = 100
+lifetime = 3.0
+local_coords = true
+one_shot = false
+material_override = SubResource("ShaderMaterial_bone_zone")
+process_material = SubResource("ParticleProcessMaterial_bone_zone")

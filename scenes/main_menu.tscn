@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://main_menu_scene"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="1"]
+
+[node name="MainMenu" type="Node"]
+
+[node name="MainMenuUI" type="Node" parent="." instance=ExtResource("1")]

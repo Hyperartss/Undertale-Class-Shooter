@@ -1,0 +1,114 @@
+extends Control
+
+## Fighter select. The cards are built from the roster (GameManager), grouped by
+## universe, so a new Undertale / Deltarune / AU character shows up here by just
+## adding its ClassData .tres under res://resources/classes/.
+
+const UTStyle := preload("res://scripts/ui/ut_style.gd")
+
+const CARD_SIZE := Vector2(270, 330)
+
+@onready var title: Label = get_node("Title")
+@onready var roster_box: VBoxContainer = get_node("Scroll/Roster")
+@onready var back_button: Button = get_node("BackButton")
+
+var _first_button: Button = null
+
+func _ready() -> void:
+	UTStyle.style_label(title, 36, UTStyle.WHITE)
+	title.text = "* CHOOSE YOUR FIGHTER"
+	UTStyle.style_button(back_button, 20)
+	back_button.text = "* BACK"
+	back_button.pressed.connect(_on_back_pressed)
+
+	_build_roster()
+	InputManager.set_mouse_capture(false)
+
+	# Keyboard/gamepad friendly: start on the first card.
+	if _first_button != null:
+		_first_button.grab_focus()
+
+func _build_roster() -> void:
+	for child in roster_box.get_children():
+		child.queue_free()
+
+	for group in GameManager.get_universes():
+		var header := Label.new()
+		header.text = "= %s =" % String(group).to_upper()
+		UTStyle.style_label(header, 22, UTStyle.HP_YELLOW)
+		roster_box.add_child(header)
+
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 16)
+		flow.add_theme_constant_override("v_separation", 16)
+		flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		roster_box.add_child(flow)
+
+		for class_data in GameManager.get_classes_in_universe(group):
+			flow.add_child(_make_card(class_data))
+
+func _make_card(class_data: ClassData) -> Control:
+	var accent: Color = class_data.soul_color
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = CARD_SIZE
+	card.add_theme_stylebox_override("panel", UTStyle.box(UTStyle.WHITE, UTStyle.BLACK, 4, 10))
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	card.add_child(box)
+
+	var name_label := Label.new()
+	name_label.text = "♥ %s" % String(class_data.class_display_name).to_upper()
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UTStyle.style_label(name_label, 26, accent)
+	box.add_child(name_label)
+
+	if class_data.au_name != &"":
+		var au_label := Label.new()
+		au_label.text = "[ %s ]" % String(class_data.au_name)
+		au_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UTStyle.style_label(au_label, 14, UTStyle.ORANGE)
+		box.add_child(au_label)
+
+	var desc := Label.new()
+	desc.text = "* " + class_data.class_description
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	UTStyle.style_label(desc, 14, UTStyle.DIM)
+	box.add_child(desc)
+
+	for line in _stat_lines(class_data):
+		var stat := Label.new()
+		stat.text = line
+		stat.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		UTStyle.style_label(stat, 14, UTStyle.WHITE)
+		box.add_child(stat)
+
+	var select := Button.new()
+	select.text = "* SELECT"
+	select.custom_minimum_size = Vector2(0, 38)
+	UTStyle.style_button(select, 20, accent if accent.get_luminance() > 0.25 else UTStyle.HP_YELLOW)
+	select.pressed.connect(_on_class_selected.bind(class_data))
+	box.add_child(select)
+
+	if _first_button == null:
+		_first_button = select
+	return card
+
+func _stat_lines(cd: ClassData) -> PackedStringArray:
+	return PackedStringArray([
+		"HP  %d   SPD %d" % [int(cd.max_hp), int(cd.move_speed)],
+		"M1  %s (%d)" % [cd.primary_attack_name, int(cd.primary_damage)],
+		"M2  %s" % cd.secondary_name,
+		"Q   %s" % cd.special_name,
+	])
+
+func _on_class_selected(class_data: ClassData) -> void:
+	if class_data != null:
+		GameManager.start_match(class_data)
+		queue_free()
+
+func _on_back_pressed() -> void:
+	UIManager.show_main_menu()
+	queue_free()

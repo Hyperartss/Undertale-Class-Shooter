@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=3 format=3 uid="uid://enzq1c0um7i1d"]
+
+[ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Frisk/Frisk.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+rigged_model = ExtResource("2")
+rigged_height = 1.65
+rigged_yaw_degrees = 180.0
+rigged_anim_speed = 1.0
+max_hp = 100.0
+move_speed = 8.0
+jump_velocity = 12.0
+gravity_scale = 1.0
+primary_attack_name = "Stick Swing"
+primary_damage = 12.0
+primary_cooldown = 0.6
+primary_range = 2.0
+primary_is_projectile = false
+primary_ammo = -1
+primary_spread_degrees = 0.0
+primary_hitscan = false
+secondary_name = "Heal Pulse"
+secondary_cooldown = 10.0
+secondary_duration = 0.5
+secondary_effect_type = "heal_pulse"
+secondary_range = 5.0
+secondary_effect_value = 40.0
+special_name = "Protective Shield"
+special_cooldown = 30.0
+special_duration = 8.0
+special_effect_type = "protective_shield"
+special_effect_value = 100.0
+special_range = 4.0
+temp_model_id = &"frisk"
+class_color = Color(1.0, 0.4, 0.7, 1.0)
+universe = &"Undertale"
+class_display_name = "Frisk"
+class_description = "Support class with healing and shields. Weak primary attack, but heal pulse restores allies in range (cooldown limited), and special grants a damage-absorbing shield."

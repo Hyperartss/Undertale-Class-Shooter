@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Generates scenes/arena/arena.tscn.
+
+The arena is built from explicit MeshInstance3D + StaticBody3D/CollisionShape3D
+pairs rather than CSG nodes. CSG defers mesh generation (and therefore navmesh
+baking) and is much heavier at runtime; explicit primitives are deterministic,
+bake into NavigationMesh reliably, and are still trivial to edit by hand.
+
+Re-run after editing the PIECES table below.
+"""
+
+import math
+import os
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "scenes", "arena", "arena.tscn")
+
+# (name, shape, size, position_deg, position, material)
+#   shape: "box" | "cylinder"
+#   size:  (x, y, z) for box, (radius, height) for cylinder
+#   position_deg: rotation in degrees about (x, y, z)
+PIECES = [
+    ("Floor",          "box",      (60.0, 1.0, 60.0),  (0, 0, 0),    (0, -0.5, 0),      "Mat_Floor"),
+    ("CenterPlatform", "box",      (12.0, 3.0, 12.0),  (0, 0, 0),    (0, 1.5, 0),       "Mat_Platform"),
+    ("CoverBlock1",    "box",      (4.0, 4.0, 4.0),    (0, 0, 0),    (-10, 2, 5),       "Mat_Cover"),
+    ("CoverBlock2",    "box",      (4.0, 4.0, 4.0),    (0, 0, 0),    (10, 2, -5),       "Mat_Cover"),
+    ("CoverBlock3",    "box",      (6.0, 4.0, 3.0),    (0, 0, 0),    (-5, 2, -12),      "Mat_Cover"),
+    ("CoverBlock4",    "box",      (3.0, 4.0, 6.0),    (0, 0, 0),    (15, 2, 8),        "Mat_Cover"),
+    # Ramps: 6.1 long x 0.5 thick slabs tilted to climb 3.5 over 5 units.
+    ("Ramp1",          "box",      (16.0, 0.5, 6.1),   (-35, 0, 0),  (0, 2.25, -12.5),  "Mat_Ramp"),
+    ("Ramp2",          "box",      (6.1, 0.5, 6.0),    (0, 0, 35),   (15, 2.25, 14),    "Mat_Ramp"),
+    ("HighPlatform1",  "box",      (8.0, 2.0, 8.0),    (0, 0, 0),    (-15, 6, -15),     "Mat_High"),
+    ("HighPlatform2",  "box",      (8.0, 2.0, 8.0),    (0, 0, 0),    (15, 6, 15),       "Mat_High"),
+    ("Pillar1",        "cylinder", (1.5, 6.0),         (0, 0, 0),    (-8, 3, 12),       "Mat_Pillar"),
+    ("Pillar2",        "cylinder", (1.5, 6.0),         (0, 0, 0),    (8, 3, -12),       "Mat_Pillar"),
+    ("Pillar3",        "cylinder", (2.0, 8.0),         (0, 0, 0),    (0, 3, 0),         "Mat_Pillar"),
+    ("Wall_North",     "box",      (60.0, 10.0, 2.0),  (0, 0, 0),    (0, 5, -30),       "Mat_Wall"),
+    ("Wall_South",     "box",      (60.0, 10.0, 2.0),  (0, 0, 0),    (0, 5, 30),        "Mat_Wall"),
+    ("Wall_East",      "box",      (2.0, 10.0, 60.0),  (0, 0, 0),    (30, 5, 0),        "Mat_Wall"),
+    ("Wall_West",      "box",      (2.0, 10.0, 60.0),  (0, 0, 0),    (-30, 5, 0),       "Mat_Wall"),
+]
+
+SPAWNS = [
+    (-20, 0.05, -20), (20, 0.05, 20), (-20, 0.05, 20), (20, 0.05, -20),
+    (0, 0.05, 20), (0, 0.05, -20), (20, 0.05, 0), (-20, 0.05, 0),
+]
+
+MATERIALS = [
+    ("Mat_Floor",   "Color(0.2, 0.2, 0.25, 1)", True),
+    ("Mat_Platform", "Color(0.25, 0.25, 0.3, 1)", False),
+    ("Mat_Cover",   "Color(0.3, 0.25, 0.2, 1)", False),
+    ("Mat_Ramp",    "Color(0.25, 0.25, 0.3, 1)", False),
+    ("Mat_High",    "Color(0.3, 0.3, 0.35, 1)", False),
+    ("Mat_Pillar",  "Color(0.25, 0.2, 0.15, 1)", False),
+    ("Mat_Wall",    "Color(0.15, 0.15, 0.2, 1)", False),
+]
+
+
+def v3(t):
+    return "Vector3(%s, %s, %s)" % tuple(fmt(x) for x in t)
+
+
+def fmt(x):
+    return ("%g" % x) if isinstance(x, int) else repr(float(x) + 0.0)
+
+
+def transform3d(deg, origin):
+    """Godot .tscn writes transforms as Transform3D(xx, xy, xz, yx, yy, yz,
+    zx, zy, zz, ox, oy, oz) - twelve scalars, column-major basis."""
+    basis = euler_basis(deg)
+    return "Transform3D(%s)" % ", ".join(fmt(v) for v in basis + list(origin))
+
+
+def matmul(a, b):
+    """3x3 row-major matrices: a @ b."""
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def euler_basis(deg):
+    """Godot Transform3D(12 floats) uses basis.x, basis.y, basis.z, origin,
+    i.e. the basis matrix in column-major order: [x.x x.y x.z | y.x ... ]."""
+    rx, ry, rz = [math.radians(d) for d in deg]
+    cx, sx = math.cos(rx), math.sin(rx)
+    cy, sy = math.cos(ry), math.sin(ry)
+    cz, sz = math.cos(rz), math.sin(rz)
+    mx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]
+    my = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]
+    mz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+    # Godot's default Euler order is YXZ.
+    m = matmul(matmul(my, mx), mz)
+    # m is row-major; emit the 9 basis components column-major.
+    cols = [m[0][c] for c in range(3)] + [m[1][c] for c in range(3)] + [m[2][c] for c in range(3)]
+    return cols
+
+
+def build():
+    out = []
+    a = out.append
+
+    ext_count = 2          # spawn_point.tscn + arena.gd
+    sub_sections = []
+
+    # --- Environment ---
+    sub_sections.append("""[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
+sun_color = Color(1, 0.9, 0.8, 1)
+sky_top_color = Color(0.15, 0.2, 0.3, 1)
+sky_horizon_color = Color(0.3, 0.4, 0.5, 1)
+ground_bottom_color = Color(0.1, 0.1, 0.15, 1)
+ground_horizon_color = Color(0.2, 0.2, 0.25, 1)
+sun_angle_max = 30.0""")
+    sub_sections.append("""[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("SkyMat_1")""")
+    sub_sections.append("""[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_color = Color(0.5, 0.55, 0.7, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.3, 0.4, 0.5, 1)
+fog_density = 0.005
+fog_aerial_perspective = 0.3""")
+
+    # --- Materials ---
+    for mat_id, color, rough in MATERIALS:
+        body = "[sub_resource type=\"StandardMaterial3D\" id=\"%s\"]\nalbedo_color = %s" % (mat_id, color)
+        if rough:
+            body += "\nroughness = 0.9"
+        sub_sections.append(body)
+
+    # --- Geometry meshes + collision shapes ---
+    for name, shape, size, rot, pos, mat in PIECES:
+        if shape == "box":
+            sub_sections.append(
+                '[sub_resource type="BoxMesh" id="Mesh_%s"]\nsize = %s' % (name, v3(size)))
+            sub_sections.append(
+                '[sub_resource type="BoxShape3D" id="Shape_%s"]\nsize = %s' % (name, v3(size)))
+        else:
+            radius, height = size
+            sub_sections.append(
+                '[sub_resource type="CylinderMesh" id="Mesh_%s"]\n'
+                'top_radius = %s\nbottom_radius = %s\nheight = %s\nradial_segments = 16\nrings = 1'
+                % (name, fmt(radius), fmt(radius), fmt(height)))
+            sub_sections.append(
+                '[sub_resource type="CylinderShape3D" id="Shape_%s"]\n'
+                'height = %s\nradius = %s' % (name, fmt(height), fmt(radius)))
+
+    # --- NavigationMesh ---
+    sub_sections.append("""[sub_resource type="NavigationMesh" id="NavMesh_1"]
+cell_size = 0.25
+cell_height = 0.25
+agent_height = 1.8
+agent_radius = 0.5
+agent_max_climb = 0.6
+agent_max_slope = 45.0
+geometry_parsed_geometry_type = 0
+geometry_source_geometry_mode = 0""")
+
+    a('[gd_scene load_steps=%d format=3 uid="uid://arena"]' % (ext_count + len(sub_sections) + 1))
+    a('')
+    a('[ext_resource type="PackedScene" path="res://scenes/entities/spawn_point.tscn" id="1"]')
+    a('')
+    a('[ext_resource type="Script" path="res://scripts/arena/arena.gd" id="2"]')
+    a('')
+    for section in sub_sections:
+        out.extend(section.split('\n'))
+        a('')
+    a('[node name="Arena" type="Node3D"]')
+    a('script = ExtResource("2")')
+    a('')
+    # WorldGeometry lives under NavigationRegion3D because the NavigationMesh
+    # uses SOURCE_GEOMETRY_ROOT_NODE_CHILDREN, which only scans the region's
+    # own descendants.
+    a('[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]')
+    a('navigation_mesh = SubResource("NavMesh_1")')
+    a('')
+    a('[node name="WorldGeometry" type="Node3D" parent="NavigationRegion3D"]')
+    a('')
+
+    for name, shape, size, rot, pos, mat in PIECES:
+        if rot != (0, 0, 0):
+            basis = euler_basis(rot)
+            a('[node name="%s" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]' % name)
+            a('transform = %s' % transform3d(rot, pos))
+            a('collision_layer = 1')
+            a('collision_mask = 1')
+        else:
+            a('[node name="%s" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]' % name)
+            a('position = %s' % v3(pos))
+            a('collision_layer = 1')
+            a('collision_mask = 1')
+        a('')
+        a('[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/%s"]' % name)
+        a('mesh = SubResource("Mesh_%s")' % name)
+        a('material_override = SubResource("%s")' % mat)
+        a('')
+        a('[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/%s"]' % name)
+        a('shape = SubResource("Shape_%s")' % name)
+        a('')
+
+    # --- Lighting ---
+    a('[node name="Lighting" type="Node3D" parent="."]')
+    a('')
+    a('[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]')
+    a('environment = SubResource("Env_1")')
+    a('')
+    a('[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Lighting"]')
+    a('light_color = Color(1, 0.95, 0.9, 1)')
+    a('light_energy = 2.0')
+    a('shadow_enabled = true')
+    a('rotation_degrees = Vector3(-40, 30, 0)')
+    a('')
+
+    # --- Spawn points ---
+    a('[node name="SpawnPoints" type="Node3D" parent="."]')
+    a('')
+    for i, sp in enumerate(SPAWNS, start=1):
+        a('[node name="Spawn%d" parent="SpawnPoints" instance=ExtResource("1")]' % i)
+        a('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s)' % ", ".join(fmt(c) for c in sp))
+        a('')
+
+    return '\n'.join(out).rstrip('\n') + '\n'
+
+
+if __name__ == "__main__":
+    with open(OUT, "w") as f:
+        f.write(build())
+    print("wrote", os.path.normpath(OUT))

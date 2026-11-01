@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3 uid="uid://damage_number"]
+
+[ext_resource type="Script" path="res://scripts/DamageNumber.gd" id="1"]
+
+[node name="DamageNumber" type="Label3D"]
+script = ExtResource("1")
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+label_size = 2.0
+font_size = 48
+outline_size = 2
+billboard_mode = 2

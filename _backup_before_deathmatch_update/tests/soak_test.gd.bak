@@ -1,0 +1,41 @@
+extends Node
+
+## Soak harness: runs a live match for a full simulated minute so bot AI,
+## projectiles, collisions, the respawn screen and the scoreboard all get
+## exercised over many frames - the smoke test only pokes the API directly.
+##
+## Run with:  godot --headless --path . res://tests/soak_test.tscn
+## Exits non-zero if any entity escapes the world.
+
+func _ready() -> void:
+	await get_tree().process_frame
+	GameManager.start_match(GameManager.get_class_data("Sans"))
+	for i in 5:
+		await get_tree().process_frame
+	print("[SOAK] match started, ents=", GameManager.all_entities.size())
+
+	var fatal := 0
+	# ~60 simulated seconds at 60fps.
+	for i in 3600:
+		await get_tree().process_frame
+		if i % 600 == 0:
+			var alive := 0
+			for e in GameManager.all_entities:
+				if not e.is_dead:
+					alive += 1
+			var kills := 0
+			var deaths := 0
+			for id in GameManager.scoreboard:
+				kills += GameManager.scoreboard[id].get("kills", 0)
+				deaths += GameManager.scoreboard[id].get("deaths", 0)
+			print("[SOAK] t=%.1fs alive=%d kills=%d deaths=%d nodes=%d" % [
+				i / 60.0, alive, kills, deaths, get_tree().get_node_count()])
+		# Confirm nobody fell out of the arena.
+		for e in GameManager.all_entities:
+			if e.global_position.y < -20.0:
+				print("[SOAK] !! entity fell out of world: ", e.name, e.global_position)
+				fatal += 1
+
+	print("[SOAK] scoreboard entries=", GameManager.scoreboard.size())
+	print("[SOAK] DONE fatal=", fatal)
+	get_tree().quit(1 if fatal > 0 else 0)

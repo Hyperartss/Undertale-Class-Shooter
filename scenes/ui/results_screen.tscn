@@ -1,0 +1,120 @@
+[gd_scene load_steps=5 format=3 uid="uid://results_screen"]
+
+[ext_resource type="Script" path="res://scripts/ui/results_screen.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(0.05, 0.05, 0.08, 0.95)
+border_width_bottom = 2
+border_width_top = 2
+border_width_right = 2
+border_width_left = 2
+border_color = Color(0.3, 0.7, 1.0, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
+bg_color = Color(0.15, 0.15, 0.2, 1)
+border_width_bottom = 1
+border_width_top = 1
+border_width_right = 1
+border_width_left = 1
+border_color = Color(0.3, 0.3, 0.4, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3"]
+bg_color = Color(0.2, 0.2, 0.25, 1)
+border_width_bottom = 2
+border_width_top = 2
+border_width_right = 2
+border_width_left = 2
+border_color = Color(0.3, 0.7, 1.0, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ResultsScreen" type="Control"]
+script = ExtResource("1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.85)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+theme_override_styleboxes/panel = SubResource("StyleBoxFlat_1")
+custom_minimum_size = Vector2(800, 600)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20
+offset_top = 20
+offset_right = -20
+offset_bottom = -20
+
+[node name="ResultTitle" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
+text = "MATCH COMPLETE"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="WinnerText" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
+text = "Winner: [name]"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.3, 1, 0.3, 1)
+
+[node name="Separator" type="HSeparator" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 10)
+
+[node name="ScoreboardTitle" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
+text = "FINAL SCOREBOARD"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.8, 0.8, 0.9, 1)
+
+[node name="ScoreboardContainer" type="ScrollContainer" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 300)
+size_flags_vertical = 3
+
+[node name="ScoreboardList" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/ScoreboardContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ButtonContainer" type="HBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
+alignment = 2
+
+[node name="RematchButton" type="Button" parent="CenterContainer/Panel/VBoxContainer/ButtonContainer"]
+text = "REMATCH"
+custom_minimum_size = Vector2(150, 50)
+theme_override_styleboxes/normal = SubResource("StyleBoxFlat_2")
+theme_override_styleboxes/hover = SubResource("StyleBoxFlat_3")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="MenuButton" type="Button" parent="CenterContainer/Panel/VBoxContainer/ButtonContainer"]
+text = "MAIN MENU"
+custom_minimum_size = Vector2(150, 50)
+theme_override_styleboxes/normal = SubResource("StyleBoxFlat_2")
+theme_override_styleboxes/hover = SubResource("StyleBoxFlat_3")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)

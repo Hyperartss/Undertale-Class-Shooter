@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PS1Model" load_steps=2 format=3 uid="uid://ps1model_frisk"]
+
+[ext_resource type="Script" path="res://scripts/anim/ps1_model.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+source_path = "res://assets/3DModels/Characters/N64 Frisk/Frisk.obj"
+auto_fit = true
+target_height = 1.8
+ground_offset = 0.0
+leg_max = 0.20
+arm_min = 0.33
+head_min = 0.44
+yaw = 0.000

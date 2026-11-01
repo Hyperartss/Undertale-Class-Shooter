@@ -1,0 +1,503 @@
+# Undertale PvP Arena - Godot 4 Prototype
+
+## Project Structure
+
+```
+├── project.godot                 # Project configuration
+├── scenes/
+│   ├── main_menu.tscn            # Main menu entry point
+│   ├── main.tscn                 # Main game scene (loads arena)
+│   ├── arena/
+│   │   └── arena.tscn            # Greybox arena with spawn points
+│   ├── entities/
+│   │   ├── player.tscn           # Player character scene
+│   │   ├── bot.tscn              # Bot AI character scene
+│   │   └── spawn_point.tscn      # Spawn point marker
+│   ├── projectiles/
+│   │   └── basic_projectile.tscn # Base projectile
+│   ├── effects/
+│   │   ├── hit_spark.tscn        # Hit effect
+│   │   └── damage_number.tscn    # Floating damage numbers
+│   └── ui/
+│       ├── main_menu.tscn        # Main menu UI
+│       ├── class_select.tscn     # Class selection screen
+│       ├── hud.tscn              # In-game HUD
+│       ├── respawn_screen.tscn   # Respawn countdown
+│       └── results_screen.tscn   # Match results
+├── scripts/
+│   ├── GameManager.gd            # Autoload: Match flow, spawning, scoreboard
+│   ├── InputManager.gd           # Autoload: Input handling
+│   ├── AudioManager.gd           # Autoload: Audio playback
+│   ├── UIManager.gd              # Autoload: UI scene management
+│   ├── ClassData.gd              # Resource: Class stat definition (class_name)
+│   ├── CombatEntity.gd           # Base combat entity (class_name)
+│   ├── BaseProjectile.gd         # Base projectile (class_name)
+│   ├── BoneZone.gd               # Area damage zone (class_name)
+│   ├── ChargedBeam.gd            # Charged beam (class_name)
+│   ├── HighDamageProjectile.gd   # High damage projectile (class_name)
+│   ├── DamageNumber.gd           # Floating damage numbers (class_name)
+│   ├── entities/
+│   │   ├── player.gd             # Player controller (extends CombatEntity)
+│   │   ├── bot.gd                # Bot AI (extends CombatEntity)
+│   │   └── spawn_point.gd        # Spawn point
+│   ├── arena/
+│   │   └── arena.gd              # Arena initialization
+│   ├── ui/
+│   │   ├── main_menu.gd          # Main menu logic
+│   │   ├── class_select.gd       # Class selection logic
+│   │   ├── hud.gd                # HUD updates
+│   │   ├── respawn_screen.gd     # Respawn countdown
+│   │   ├── results_screen.gd     # Results screen
+│   │   └── pause_menu.gd         # Pause menu
+│   └── main.gd                   # Main scene script
+├── resources/
+│   ├── classes/
+│       ├── chara.tres            # Chara class data
+│       ├── sans.tres             # Sans class data
+│       ├── papyrus.tres          # Papyrus class data
+│       └── frisk.tres            # Frisk class data
+│   └── models/                   # PS1Model rigs for the unskinned models
+│       ├── chara.tres
+│       └── frisk.tres
+├── scripts/anim/                 # Character animation
+│   ├── ps1_model.gd              # Mesh -> 6-part rigid rig baker (class_name)
+│   ├── ps1_anim.gd               # Code-defined clips (class_name)
+│   └── character_animator.gd     # Rigid + skinned playback (class_name)
+├── tools/
+│   └── build_arena.py            # Regenerates scenes/arena/arena.tscn
+├── tests/                        # Headless harnesses, see Tests below
+└── assets/
+    ├── 3DModels/Characters/      # Low-poly character meshes
+    ├── shaders/
+    │   ├── heal_particles.gdshader
+    │   ├── buff_particles.gdshader
+    │   ├── bone_zone.gdshader
+    │   ├── charged_beam.gdshader
+    │   ├── explosion.gdshader
+    │   ├── spawn_glow.gdshader
+    │   ├── projectile.gdshader
+    │   ├── hit_spark.gdshader
+    │   └── player_dissolve.gdshader
+    ├── themes/
+    │   └── game_theme.tres       # UI theme
+    ├── fonts/
+    │   └── (add your TTF fonts)
+    └── sounds/
+        └── (add your OGG sounds)
+```
+
+## Classes
+
+### 1. Chara - Melee Bruiser
+- **HP:** 150 | **Speed:** 10 | **Jump:** 14
+- **Primary:** Slash Combo (35 dmg, 0.4s cd, 2.5m range)
+- **Secondary:** Dash Slash (50 dmg, 6s cd, 8m dash)
+- **Special:** Determination (1.5x damage, 25s cd, 6s duration)
+
+### 2. Sans - Ranged Fragger
+- **HP:** 70 | **Speed:** 9 | **Jump:** 13
+- **Primary:** Gaster Blaster (15 dmg, 0.15s cd, 30m range, projectile)
+- **Secondary:** Shortcut (Teleport, 5s cd, 12m range)
+- **Special:** Megalovania Beam (80 dps, 35s cd, 2s duration, 40m range, 1s charge)
+
+### 3. Papyrus - Heavy Hitter
+- **HP:** 110 | **Speed:** 7 | **Jump:** 11
+- **Primary:** Bone Attack (60 dmg, 2.5s cd, 25m range, projectile)
+- **Secondary:** Bone Zone (20 dps, 12s cd, 3s duration, 6m radius)
+- **Special:** Special Attack (150 dmg, 45s cd, 30m range, 0.5s charge)
+
+### 4. Frisk - Support/Healer
+- **HP:** 100 | **Speed:** 8 | **Jump:** 12
+- **Primary:** Stick Swing (12 dmg, 0.6s cd, 2m range, melee)
+- **Secondary:** Heal Pulse (40 HP, 10s cd, 5m radius)
+- **Special:** Protective Shield (100 HP shield, 30s cd, 8s duration, 4m radius)
+
+## Controls
+
+| Action | Keyboard | Gamepad |
+|--------|----------|---------|
+| Move Forward | W | Left Stick Up |
+| Move Backward | S | Left Stick Down |
+| Move Left | A | Left Stick Left |
+| Move Right | D | Left Stick Right |
+| Jump | Space | A / South |
+| Primary Attack | Mouse 1 | RB / R1 |
+| Secondary Ability | Mouse 2 | LB / L1 |
+| Special Ability | Q | Y / Triangle |
+| Toggle Camera | C | - |
+| Pause | Escape | Start |
+| Respawn | R | - |
+
+## Architecture Notes
+
+### Data-Driven Design
+All class stats are in `.tres` files under `resources/classes/`. To add a new class:
+1. Create a new `.tres` file with the class data
+2. Add it to `GameManager._load_class_data()`
+3. Create a class card in `class_select.tscn`
+4. No code changes needed for balance!
+
+## Characters and Animation
+
+One component, `CharacterAnimator`, drives every character. It picks a back-end
+from the class's `ClassData`:
+
+| Back-end | Used by | How it works |
+| --- | --- | --- |
+| **Rigid** | Chara, Frisk | The mesh is baked into six part meshes; each hangs off a `Node3D` pivot that is rotated from code-defined keyframe clips |
+| **Skinned** | Sans | A rigged `PackedScene` (Skeleton3D + AnimationPlayer) is instantiated, and its own clips are mapped onto the game's clip names |
+
+`CombatEntity._setup_animator()` only calls `animator.configure(class_data)`.
+`rigged_model` wins when both are set; a class with neither simply renders no
+body (Papyrus), without errors.
+
+```
+scripts/anim/ps1_model.gd               Bakes a mesh into a 6-part rigid rig
+scripts/anim/ps1_anim.gd                Rigid clips, defined as keyframes in code
+scripts/anim/character_animator.gd      Both back-ends: selection, blending, reactions
+resources/models/<class>.tres           Per-class PS1Model resource (rigid)
+resources/classes/<class>.tres          Binds the model / rigged_model + clip map
+```
+
+### Rigid rig (Chara, Frisk)
+
+**Body parts:** `HEAD`, `TORSO`, `ARM_L`, `ARM_R`, `LEG_L`, `LEG_R`. The id is
+baked into the mesh's `UV2.x` channel at load time.
+
+**Segmentation is automatic** - no authored bone weights. Each vertex's height
+within the model decides its part, with left/right limbs split on the X sign.
+The bands are `leg_max` / `arm_min` / `head_min` on the PS1Model resource
+(normalised: 0 = feet, 1 = crown). Baking runs once per model and is cached, so
+spawning many bots is free.
+
+Each part's triangles are split into a separate mesh and parented to a pivot:
+
+```
+MeshRoot (fit transform: scale + feet on the origin)
+  Pivot_<part> (position = joint, rotation = pose)
+    Offset (position = -joint)
+      MeshInstance3D (that part's triangles, source units)
+```
+
+> **Why nodes instead of a shader:** writing `POSITION` in a spatial `vertex()`
+> renders nothing at all in this Godot build (a `vertex()` function on a spatial
+> shader produces an empty draw). Rigid part transforms therefore run on real
+> `Node3D` pivots. The trade-off is that true PS1 vertex snapping/jitter is not
+> applied; nearest-neighbour textures still come from the source materials.
+
+**Clips** - 13 in total, all in `ps1_anim.gd`: `idle`, `walk`, `run`, `jump`,
+`land`, `fall`, `attack_melee`, `attack_ranged`, `attack_heavy`, `cast`, `dash`,
+`hurt`, `death`. Each is a list of keyframes of per-part euler angles; poses
+blend linearly between them. To add one, write a static function returning
+`{name, loop, duration, keys}` and register it in `PS1Anim.library()`.
+
+### Skinned rig (Sans)
+
+Sans uses `assets/3DModels/Characters/Sans/Armature.glb`: 53 bones and six
+imported clips - `idle`, `walk`, `run`, `bone`, `blaster`, `teleport`.
+
+The class resource maps game clips to those animations:
+
+| Game clip | Sans animation |
+| --- | --- |
+| `idle` / `walk` / `run` | `idle` / `walk` / `run` (playback speed scales with movement speed) |
+| `attack_ranged` | `blaster` |
+| `attack_melee`, `attack_heavy` | `bone` |
+| `cast` | `blaster` |
+| `dash` | `teleport` |
+| `hurt` | *not in the GLB* - procedural recoil |
+| `death` | *not in the GLB* - procedural fall |
+
+`rigged_height` scales the rig using the **posed bone span** (not the mesh AABB,
+which is the larger bind pose); feet land on the entity origin. `rigged_yaw_degrees`
+aligns the model's forward with Godot's -Z. `rigged_anim_speed` multiplies every
+clip's playback rate (default `2.0`; the imported clips are authored slowly).
+To add a clip, export it in the GLB and add an entry to `clip_map`.
+
+Idle is the rig's default pose: the AnimationPlayer's `autoplay` is set to it,
+it is applied before the model's first frame, and `stop()` is never called (that
+snaps a skeleton back to its bind pose). Missing clips fall back to idle, so the
+character never appears in a T-pose.
+
+**Layered actions:** attacks and casts blend over the locomotion player on the
+upper-body bones only, so the walk/run cycle keeps driving the legs while a hand
+raises. `dash`/teleport is a full-body clip and temporarily replaces locomotion.
+The imported clips already contain their weight shift, so the procedural strafe
+lean is disabled for the skinned back-end (a global roll on top read as a
+static tilt).
+
+### Shared behaviour
+
+**How each class's abilities map to clips:**
+
+| Class | Primary | Secondary | Special |
+| --- | --- | --- | --- |
+| Chara | Slash Combo -> `attack_melee` | Dash Slash -> `dash` | Determination -> `cast` |
+| Sans | Gaster Blaster -> `attack_ranged` | Shortcut (teleport) -> `dash` | Megalovania Beam -> `cast` |
+| Frisk | Stick Swing -> `attack_melee` | Heal Pulse -> `cast` | Protective Shield -> `cast` |
+| Papyrus | (no model yet) | | |
+
+**Take-off and landing** are driven by the grounded/airborne transition: leaving
+the floor plays `jump`, a brief pause plays `land`, and only then does `fall` or
+locomotion resume. A skinned rig without jump/land clips keeps cycling its
+locomotion animation instead. **Strafing** leans the torso/head (rigid) or the
+whole rig (skinned), scaled by speed so a stationary turn stays upright.
+
+**Driving it:** `CombatEntity._update_animator()` feeds horizontal speed and
+ground contact each physics frame, so idle/walk/run/fall switch automatically.
+Abilities call `animator.play_once()` with a clip chosen by
+`CombatEntity._clip_for_effect()`, and `die()`/`respawn()` drive the death state.
+
+
+### Adding a Character Model
+See `assets/PLACEHOLDERS.md`. Papyrus has no model yet and simply renders no
+body - a null `ClassData.model` is handled without error.
+
+### Separation of Concerns
+- **InputManager**: Pure input polling, no game logic
+- **CombatEntity**: Health, cooldowns, status effects, damage handling
+- **Player**: Input handling, camera, ability execution
+- **Bot**: AI state machine, navigation, ability usage
+- **GameManager**: Match flow, spawning, scoreboard
+- **UIManager**: UI scene transitions
+- **HUD**: Display only, no logic
+
+### Multiplayer Ready
+- All gameplay state changes go through `CombatEntity` methods
+- Input → Simulation → Visuals separation
+- `GameManager` handles entity spawning (replace with network spawner)
+- Signals for all state changes (health, cooldowns, death, score)
+
+## Adding New Classes
+
+Everything a class *is* lives in one `.tres`. Nothing about adding a class
+requires touching the entity scripts.
+
+**1. Create `resources/classes/<name>.tres`** (a `ClassData` resource).
+Duplicate an existing one and edit the values:
+
+| Group | Key fields |
+| --- | --- |
+| Identity | `class_display_name`, `description`, `color` |
+| Vitals | `max_hp`, `move_speed`, `jump_velocity`, `gravity_scale` |
+| Primary | `primary_attack_name`, `primary_damage`, `primary_cooldown`, `primary_range`, `primary_is_projectile`, `primary_projectile_scene`, `primary_projectile_speed` |
+| Secondary | `secondary_ability_name`, `secondary_cooldown`, `secondary_effect_type`, `secondary_effect_value`, `secondary_duration`, `secondary_range` |
+| Special | `special_ability_name`, `special_cooldown`, `special_effect_type`, `special_effect_value`, `special_duration`, `special_range`, `special_projectile_scene` |
+
+**2. Register it in `scripts/GameManager.gd`** - add the path to the
+`class_paths` array inside `_load_class_data()`:
+
+```gdscript
+var class_paths = [
+    "res://resources/classes/chara.tres",
+    "res://resources/classes/sans.tres",
+    "res://resources/classes/papyrus.tres",
+    "res://resources/classes/frisk.tres",
+    "res://resources/classes/new_class.tres",   # <-- add here
+]
+```
+
+**3. Add a card to `scenes/ui/class_select.tscn`.** Duplicate an existing
+`ClassGrid/<Name>Card` (its `VBoxContainer` + `ClassName`, `Description`,
+`Stats` labels and `SelectButton`), then wire the button in
+`scripts/ui/class_select.gd`:
+
+```gdscript
+@onready var new_class_button: Button = get_node("ClassGrid/NewClassCard/VBoxContainer5/SelectButton")
+# in _ready():
+new_class_button.pressed.connect(_on_class_selected.bind("NewClass"))
+```
+
+`class_display_name` in the `.tres` must match the `StringName` you bind.
+
+**4. (Optional) Teach the bot AI about it.** Bots read their behaviour from the
+same `.tres`, so a new class works immediately. Only if you want *distinct*
+ability logic - `scripts/entities/bot.gd` `_execute_ability()` currently
+switches on `class_display_name`:
+
+```gdscript
+match class_data.class_display_name:
+    "Chara":  ...
+    "NewClass": ...
+```
+
+**5. (Optional) New ability types.** `_execute_ability()` above and the
+`match` in `Player.use_secondary()` / `use_special()` dispatch on
+`secondary_effect_type` / `special_effect_type` strings. Add a branch there for
+an ability that isn't melee, dash, teleport, bone zone, charged beam, high
+damage shot, heal pulse, damage boost or protective shield.
+
+> **Note:** `GameManager.get_class_data()` falls back to the first registered
+> class if the name isn't found, so a typo in step 3 silently picks Chara
+> rather than erroring.
+
+## Bot AI
+
+Bots use a simple state machine:
+- **WANDER**: Random navigation
+- **CHASE**: Pathfind to target
+- **ATTACK**: Face target, use primary attack
+- **USE_ABILITY**: Class-specific secondary/special usage
+- **RETREAT**: Flee when low HP (Frisk)
+
+## Known Issues / TODO
+
+Assets (see `assets/PLACEHOLDERS.md`) - the game runs without these, and the
+sound loading paths degrade gracefully:
+- [ ] Add actual font file to `assets/fonts/main_font.ttf`
+- [ ] Add sound effects to `assets/sounds/`
+- [ ] Add character models for each class
+- [ ] Add viewmodel models for each class
+
+Gameplay / polish:
+- [ ] Add proper animations (AnimationPlayer tracks are empty placeholders)
+- [ ] Add screen shake / hit feedback on damage
+- [ ] Add match settings (time limit, kill limit) to the UI
+- [ ] Add bot difficulty settings
+- [ ] Add team support (for future modes)
+- [ ] Bot-vs-bot kill rate is inconsistent run to run; `_execute_ability()`
+      and `aim_accuracy` in `bot.gd` want tuning per class
+- [ ] Damage numbers never spawned in testing - the `DamageNumber` wiring in
+      `BaseProjectile._spawn_hit_effect()` is unverified
+
+## Tests
+
+Six headless harnesses, all runnable from the command line:
+
+```sh
+# Functional: autoloads, menu flow, all 4 classes, abilities, cooldowns,
+# damage/heal/shield, death, respawn, rematch. 65 assertions.
+godot --headless --path . res://tests/smoke_test.tscn
+
+# Input: drives synthetic key/button events through Input.parse_input_event
+# and asserts every edge flag reaches InputManager. 22 assertions.
+godot --headless --path . res://tests/input_test.tscn
+
+# Models: bakes every rigid model present (all 6 parts populated, scaled,
+# grounded), then verifies the skinned Sans rig: bones, clip map, locomotion,
+# attack mapping and death. Assertion count depends on the assets present.
+godot --headless --path . res://tests/model_test.tscn
+
+# Animation coverage: every class with a usable model gets idle / walk / run /
+# jump / land / fall / primary / secondary / special / hurt / death coverage,
+# for both back-ends. Strafe lean is checked on rigid rigs; skinned rigs must
+# leave it off.
+godot --headless --path . res://tests/anim_test.tscn
+
+# Results: victory / defeat / time-up text, colors and scoreboard rows.
+godot --headless --path . res://tests/results_test.tscn
+
+# Soak: runs a live match so bot AI, projectiles and collisions get exercised.
+godot --headless --path . res://tests/soak_test.tscn
+```
+
+They exit non-zero on failure, so they drop straight into CI.
+
+> After adding or removing any script with a `class_name`, rebuild the import
+> cache or scripts will fail to resolve their base classes:
+> `rm -rf .godot && godot --headless --editor --quit --path .`
+
+## Input Map
+
+Actions are defined in `project.godot` under `[input]` and read only through
+`scripts/InputManager.gd`, which is a pure reporter - it holds no gameplay logic.
+
+`InputManager` polls in **`_physics_process`**, not `_process`. This matters: on a
+144 Hz display roughly 3 of every 5 frames have no physics step, so edge state
+latched in `_process` gets cleared before any entity reads it, silently dropping
+key presses. Polling on the physics tick and using `Input.is_action_just_pressed()`
+means the engine tracks the frame itself and nothing is dropped.
+
+`move_vector` is **forward/right positive**. `get_move_direction()` multiplies the
+camera basis by it directly, so flipping the sign in `_poll_input()` would
+invert vertical movement.
+
+To add or rebind an action, edit `[input]` in `project.godot` through the Godot
+editor's Input Map dialog. Do not hand-write that section - see the gotchas below.
+
+## Arena Authoring
+
+`scenes/arena/arena.tscn` is generated by `tools/build_arena.py`. Edit the
+`PIECES` / `SPAWNS` tables at the top and re-run:
+
+```sh
+python3 tools/build_arena.py
+```
+
+The arena uses explicit `MeshInstance3D` + `StaticBody3D` pairs rather than CSG:
+CSG defers mesh generation (so navmesh baking captures empty geometry) and is
+much heavier at runtime. `WorldGeometry` must stay a child of
+`NavigationRegion3D` because the `NavigationMesh` uses
+`SOURCE_GEOMETRY_ROOT_NODE_CHILDREN`.
+
+## Godot 4 Gotchas Hit Along the Way
+
+Kept here because each one cost real debugging time:
+
+- **`.tscn` `parent=` paths are absolute from the scene root.** `parent="VBox"`
+  looks for `/root/VBox`, not a sibling named `VBox`. A path that doesn't
+  resolve silently renames the node to `Parent#Child`, which breaks every
+  `get_node()` / `%` lookup. Only `.` means "child of root".
+- **Sub-resources must be declared before the `[node]` sections**, or the scene
+  fails to parse. Keep `load_steps` equal to
+  `ext_resource + sub_resource + 1`.
+- **Particle shaders have no `vertex()` function** - only `start()` and
+  `process()`. Move particles via the inout `TRANSFORM` matrix
+  (`TRANSFORM[3].xyz`).
+- **Particle shaders have no `randf()` / `rand_from_seed()` / `FRACTION`.** The
+  only randomness source is the `RANDOM_SEED` uint; hash it yourself.
+- **`CUSTOM` is a `vec4`**, so `CUSTOM = vec2(...)` doesn't compile.
+- **`process_material` must be a `Material`** (e.g. `ParticleProcessMaterial`),
+  not a raw `Shader`. Pair it with a `ShaderMaterial` on `material_override`.
+- **`NavigationMesh` properties use underscores in `.tscn`**
+  (`geometry_parsed_geometry_type`), not `geometry/parsed_geometry_type` -
+  the slash form is silently ignored.
+- **`emission_energy_multiplier`**, not Godot 3's `emission_energy`.
+- **Gravity must accumulate onto `velocity` each frame.** Assigning a single
+  frame's worth instead caps the fall speed at ~0.16 m/s and leaves entities
+  hovering in mid-air.
+- **`[input]` in `project.godot` must use the Godot 4 format**:
+  `events": [Object(InputEventKey,..."physical_keycode":87...)].` The Godot 3
+  form (`"keycode": "W"`) is *silently dropped* - the action ends up with zero
+  bound events and every `Input.is_action_pressed()` returns false with no
+  error anywhere. Only edit this section through the editor's Input Map dialog.
+- **`get_action_name()` only exists on `InputEventAction`**, not on
+  `InputEventKey` / `InputEventJoypadButton` / `InputEventMouseButton`. Raw
+  events have to be resolved with `InputMap.event_is_action()` instead.
+- **`TEXTURE` is not available in this build's spatial `fragment()` stage.** Use
+  an explicit `uniform sampler2D` instead, and assign it with
+  `set_shader_parameter`. A single `material_override` cannot give different
+  textures to different surfaces - use `set_surface_override_material(i, mat)`
+  per surface instead.
+- **A `class_name` must not match an autoload's name**, which is why the
+  autoload scripts use `GameManagerClass`, `InputManagerClass`, etc.
+- **`Resource` and `Node` are unrelated types**, so `resource as Node` is a
+  compile error even when it might succeed at runtime.
+- **Format strings silently misbehave when the placeholder count and the argument
+  count disagree** - `PS1Model._cache_key()` had 8 `%s` and 9 arguments, which
+  made every model hash to the same key so all classes rendered Chara.
+
+## Running the Project
+
+1. Open in Godot 4.x (Steam version)
+2. Run `main_menu.tscn` or press F5
+3. Click "START MATCH"
+4. Select a class
+5. Play!
+
+## Godot 4 Script Conventions Used
+
+| Rule | Reason |
+|------|--------|
+| Autoloads use `class_name XxxClass` (not the autoload name) | Godot rejects `class_name` that shadows an autoload singleton name |
+| Global classes live in `res://scripts/` root | Godot's class scanner resolves subdirectory classes inconsistently during autoload parse |
+| `extends ClassName` (named, not path) | Path-based extends bypasses the global class cache |
+| `load()` not `preload()` inside autoloads | `preload()` at parse time cascades before the class cache is active |
+| `PhysicsShapeQueryParameters3D.new()` | `.create()` is a Godot 3 API, removed in Godot 4 |
+| Untyped vars (`= null`) instead of cross-class type hints | Avoids parse-order dependencies between sibling scripts |
+| `entity.get("is_dead")` duck-typing | Same reason — no hard type dependency between scripts |
+| No duplicate `class_name` on `const X = preload(...)` | Collides with the global class name; parse error |
+
+## Credits
+
+Undertale characters by Toby Fox. This is a non-commercial fan project.

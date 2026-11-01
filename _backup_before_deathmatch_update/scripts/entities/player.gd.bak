@@ -1,0 +1,504 @@
+extends CombatEntity
+
+## Camera
+@export var third_person_distance: float = 4.0
+@export var third_person_height: float = 1.5
+@export var camera_smoothing: float = 10.0
+@export var fov: float = 90.0
+
+@onready var camera_pivot: Node3D = get_node("CameraPivot")
+@onready var spring_arm: SpringArm3D = get_node("CameraPivot/SpringArm")
+@onready var camera: Camera3D = get_node("CameraPivot/SpringArm/Camera")
+@onready var third_person_mesh: Node3D = get_node("ThirdPersonMesh")
+@onready var viewmodel: Node3D = get_node("CameraPivot/SpringArm/Camera/Viewmodel")
+
+## Input
+var yaw: float = 0.0
+var pitch: float = 0.0
+var is_third_person: bool = true
+var target_yaw: float = 0.0
+var target_pitch: float = 0.0
+
+## Movement
+var wish_dir: Vector3 = Vector3.ZERO
+var is_on_floor_cached: bool = false
+var coyote_time: float = 0.0
+const COYOTE_TIME_MAX = 0.1
+var jump_buffer: float = 0.0
+const JUMP_BUFFER_MAX = 0.15
+
+## Attack
+var primary_attack_index: int = 0
+var combo_timer: float = 0.0
+const COMBO_WINDOW = 0.5
+
+## References
+@onready var raycast_3d: RayCast3D = get_node("CameraPivot/SpringArm/Camera/RayCast3D")
+
+func initialize(class_data: ClassData, is_local: bool) -> void:
+	super.initialize(class_data, is_local)
+	
+	if is_local:
+		_setup_camera()
+		_setup_viewmodel()
+		InputManager.set_mouse_capture(true)
+		UIManager.show_hud()
+	
+	# The PS1 animator builds its own mesh from class_data.model, set up by
+	# CombatEntity._setup_animator().
+
+func _setup_camera() -> void:
+	camera.fov = fov
+	spring_arm.spring_length = third_person_distance if is_third_person else 0.0
+	if animator and not is_third_person:
+		animator.enabled = false
+	camera_pivot.global_rotation.y = global_rotation.y
+	yaw = global_rotation.y
+	pitch = 0.0
+
+func _setup_viewmodel() -> void:
+	if class_data.viewmodel_model and viewmodel:
+		var vm = class_data.viewmodel_model.instantiate()
+		viewmodel.add_child(vm)
+
+func _apply_class_color() -> void:
+	# Apply class color to materials
+	var color = class_data.class_color
+	
+	# Third person mesh
+	if third_person_mesh:
+		for child in third_person_mesh.get_children():
+			_apply_color_recursive(child, color)
+	
+	# Viewmodel
+	if viewmodel:
+		for child in viewmodel.get_children():
+			_apply_color_recursive(child, color)
+
+func _apply_color_recursive(node: Node, color: Color) -> void:
+	if node is MeshInstance3D:
+		for i in range(node.get_surface_override_material_count()):
+			var mat = node.get_surface_override_material(i)
+			if mat is StandardMaterial3D:
+				mat.albedo_color = color
+		# Also check base material
+		for i in range(node.mesh.get_surface_count()):
+			var mat = node.mesh.surface_get_material(i)
+			if mat is StandardMaterial3D:
+				mat = mat.duplicate()
+				mat.albedo_color = color
+				node.set_surface_override_material(i, mat)
+	
+	for child in node.get_children():
+		_apply_color_recursive(child, color)
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	
+	if is_dead:
+		velocity = Vector3.ZERO
+		move_and_slide()
+		return
+	
+	if is_local_player:
+		_handle_input(delta)
+		_handle_movement(delta)
+		_update_camera(delta)
+		_handle_attacks()
+	
+	move_and_slide()
+	
+	# Update floor state
+	is_on_floor_cached = super.is_on_floor()
+	_update_animator(delta)
+	
+	# Sync rotation for third person
+	if is_third_person and third_person_mesh:
+		third_person_mesh.global_rotation.y = lerp_angle(third_person_mesh.global_rotation.y, yaw, 0.2)
+
+func _handle_input(delta: float) -> void:
+	# Look
+	var look = InputManager.consume_look()
+	yaw -= look.x
+	pitch -= look.y
+	pitch = clamp(pitch, -1.4, 1.4)  # ~80 degrees
+	
+	# Camera pivot rotation
+	camera_pivot.rotation.y = yaw
+	camera_pivot.rotation.x = pitch
+	
+	# Movement input
+	wish_dir = InputManager.get_move_direction(camera_pivot.global_basis)
+	
+	# Jump buffer
+	if InputManager.jump_just_pressed:
+		jump_buffer = JUMP_BUFFER_MAX
+	else:
+		jump_buffer -= delta
+	
+	# Coyote time
+	if is_on_floor_cached:
+		coyote_time = COYOTE_TIME_MAX
+	else:
+		coyote_time -= delta
+	
+	# Camera toggle
+	if InputManager.toggle_camera_just_pressed:
+		toggle_camera()
+	
+	# Respawn
+	if InputManager.respawn_just_pressed and is_dead:
+		request_respawn()
+	
+	# Pause
+	if InputManager.pause_just_pressed:
+		UIManager.show_pause_menu()
+
+func _handle_movement(delta: float) -> void:
+	# Horizontal movement from input.
+	velocity.x = wish_dir.x * class_data.move_speed
+	velocity.z = wish_dir.z * class_data.move_speed
+	
+	# Jump (with coyote time / jump buffering).
+	if jump_buffer > 0.0 and coyote_time > 0.0:
+		velocity.y = class_data.jump_velocity
+		jump_buffer = 0.0
+		coyote_time = 0.0
+	elif is_on_floor_cached:
+		velocity.y = 0.0
+	else:
+		# Gravity must ACCUMULATE onto velocity each frame; assigning only one
+		# frame's worth would cap the fall speed at ~0.16 m/s.
+		var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity") * class_data.gravity_scale
+		velocity.y = maxf(velocity.y - gravity * delta, -55.0)
+
+func _update_camera(delta: float) -> void:
+	if is_third_person:
+		spring_arm.spring_length = lerp(spring_arm.spring_length, third_person_distance, camera_smoothing * delta)
+		camera.global_position = spring_arm.global_position
+	else:
+		spring_arm.spring_length = lerp(spring_arm.spring_length, 0.0, camera_smoothing * delta)
+
+func toggle_camera() -> void:
+	is_third_person = not is_third_person
+	if is_third_person:
+		# Show the body, hide the viewmodel.
+		if animator:
+			animator.enabled = true
+		if viewmodel:
+			viewmodel.visible = false
+	else:
+		if animator:
+			animator.enabled = false
+		if viewmodel:
+			viewmodel.visible = true
+
+func _handle_attacks() -> void:
+	# Primary attack
+	if InputManager.primary_just_pressed and can_use_primary():
+		use_primary()
+	
+	# Secondary ability
+	if InputManager.secondary_just_pressed and can_use_secondary():
+		use_secondary()
+	
+	# Special ability
+	if InputManager.special_just_pressed and can_use_special():
+		use_special()
+
+func use_primary() -> void:
+	if class_data.primary_is_projectile:
+		fire_projectile("primary")
+	else:
+		melee_attack("primary")
+	
+	if animator != null:
+		animator.play_once(_clip_for_effect(&"", true))
+	
+	start_primary_cooldown()
+	
+	if class_data.primary_sound:
+		AudioManager.play_sound_on_entity(class_data.primary_sound, self)
+
+func use_secondary() -> void:
+	match class_data.secondary_effect_type:
+		"dash", "dash_slash":
+			perform_dash()
+		"teleport":
+			perform_teleport()
+		"heal_pulse":
+			perform_heal_pulse()
+		"bone_zone":
+			perform_bone_zone()
+	
+	if animator != null:
+		animator.play_once(_clip_for_effect(class_data.secondary_effect_type, false))
+	
+	start_secondary_cooldown()
+	
+	if class_data.secondary_sound:
+		AudioManager.play_sound_on_entity(class_data.secondary_sound, self)
+
+func use_special() -> void:
+	match class_data.special_effect_type:
+		"damage_boost":
+			activate_damage_boost()
+		"charged_beam":
+			fire_charged_beam()
+		"high_damage_shot":
+			fire_high_damage_shot()
+		"protective_shield":
+			activate_protective_shield()
+	
+	if animator != null:
+		animator.play_once(_clip_for_effect(class_data.special_effect_type, false))
+	
+	start_special_cooldown()
+	
+	if class_data.special_sound:
+		AudioManager.play_sound_on_entity(class_data.special_sound, self)
+
+func fire_projectile(attack_type: StringName):
+	var spawn_pos = get_projectile_spawn_position()
+	var direction = -camera.global_basis.z
+	
+	# Apply spread
+	if class_data.primary_spread_degrees > 0.0:
+		var spread_rad = class_data.primary_spread_degrees * PI / 180.0
+		direction = direction.rotated(Vector3.UP, randf_range(-spread_rad, spread_rad))
+		direction = direction.rotated(Vector3.RIGHT, randf_range(-spread_rad, spread_rad))
+	
+	var projectile_scene = class_data.primary_projectile_scene
+	if not projectile_scene:
+		# Create default projectile
+		projectile_scene = preload("res://scenes/projectiles/basic_projectile.tscn")
+	
+	var projectile = projectile_scene.instantiate()
+	_spawn_node_at(projectile, spawn_pos)
+	projectile.call_deferred("initialize", direction, class_data.primary_projectile_speed, class_data.primary_damage * damage_boost_multiplier, self, class_data.primary_range)
+	return projectile
+
+func melee_attack(attack_type: StringName) -> void:
+	# Enable hitbox for melee
+	_enable_hitbox()
+	
+	# Play attack animation if the scene defines one
+	if animation_player:
+		var anim_name = "attack_%d" % primary_attack_index
+		if animation_player.has_animation(anim_name):
+			animation_player.play(anim_name)
+		elif animation_player.has_animation("attack"):
+			animation_player.play("attack")
+	
+	primary_attack_index = (primary_attack_index + 1) % 3
+	combo_timer = COMBO_WINDOW
+	
+	# Deal damage in area
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.0, global_position + Vector3.UP * 1.0 + -camera.global_basis.z * class_data.primary_range)
+	query.collision_mask = 1 << 1  # Hitbox layer
+	query.exclude = [self.get_rid()]
+	
+	var result = space_state.intersect_ray(query)
+	if result:
+		var collider = result.collider
+		if collider and collider != self and collider.get("is_dead") != null and not collider.is_dead:
+			collider.take_damage(class_data.primary_damage * damage_boost_multiplier, self)
+			hit_confirm()
+	
+	# Disable hitbox after short delay
+	call_deferred("_disable_hitbox")
+
+func get_projectile_spawn_position() -> Vector3:
+	if viewmodel and viewmodel.get_child_count() > 0:
+		var muzzle = viewmodel.get_child(0).get_node_or_null("Muzzle")
+		if muzzle:
+			return muzzle.global_position
+	return camera.global_position + -camera.global_basis.z * 0.5
+
+func perform_dash() -> void:
+	var dash_distance = class_data.secondary_effect_value if class_data.secondary_effect_value > 0.0 else class_data.secondary_range
+	var dash_velocity = -camera.global_basis.z * dash_distance * 20.0  # Fast dash
+	dash_velocity.y = 0
+	velocity = dash_velocity
+	
+	# If dash-slash, enable hitbox during dash
+	if class_data.secondary_effect_type == "dash_slash":
+		_enable_hitbox()
+		call_deferred("_disable_hitbox")
+	
+	# Trail effect could be added here
+
+func perform_teleport() -> void:
+	var target_pos = global_position + -camera.global_basis.z * class_data.secondary_range
+	
+	# Raycast to find valid position
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsRayQueryParameters3D.create(global_position, target_pos)
+	query.collision_mask = 1  # World geometry
+	var result = space_state.intersect_ray(query)
+	
+	if result:
+		target_pos = result.position - -camera.global_basis.z * 0.5
+	
+	# Teleport effect
+	global_position = target_pos
+	
+	# Brief invulnerability or effect
+	# Could add iframe here
+
+func perform_heal_pulse() -> void:
+	var radius = class_data.secondary_range
+	var heal_amount = class_data.secondary_effect_value
+	
+	# Visual effect
+	var effect = create_heal_effect(radius)
+	
+	# Heal self and nearby allies
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsShapeQueryParameters3D.new()
+	query.shape = SphereShape3D.new()
+	query.transform = global_transform
+	query.shape.radius = radius
+	query.collision_mask = 1 << 1
+	query.exclude = [self.get_rid()]
+	
+	var results = space_state.intersect_shape(query)
+	for result in results:
+		var entity = result.collider
+		if entity != self and entity.get("is_dead") != null and not entity.is_dead:
+			# Check if ally (same team or all allies in FFA)
+			entity.heal(heal_amount, self)
+
+func perform_bone_zone() -> void:
+	# Create persistent damage zone
+	var zone_scene = preload("res://scenes/effects/bone_zone.tscn")
+	var zone = zone_scene.instantiate()
+	_spawn_node_at(zone, global_position + -camera.global_basis.z * 3.0)
+	zone.call_deferred("initialize", class_data.secondary_effect_value, class_data.secondary_duration, class_data.secondary_range, self)
+
+func activate_damage_boost() -> void:
+	apply_damage_boost(class_data.special_effect_value, class_data.special_duration)
+	# create_buff_effect() parents itself; no extra add_child() needed.
+	create_buff_effect("damage_boost")
+
+func fire_charged_beam() -> void:
+	# Create a beam projectile that lasts for duration
+	var beam_scene = preload("res://scenes/projectiles/charged_beam.tscn")
+	var beam = beam_scene.instantiate()
+	_spawn_node_at(beam, get_projectile_spawn_position())
+	# look_at() only works once the node is inside the tree.
+	beam.look_at(beam.global_position + -camera.global_basis.z)
+	beam.call_deferred("initialize", class_data.special_effect_value, class_data.special_duration, class_data.special_range, self)
+
+func fire_high_damage_shot() -> void:
+	var spawn_pos = get_projectile_spawn_position()
+	var direction = -camera.global_basis.z
+	
+	var projectile_scene = class_data.special_projectile_scene
+	if not projectile_scene:
+		projectile_scene = preload("res://scenes/projectiles/high_damage_projectile.tscn")
+	
+	var projectile = projectile_scene.instantiate()
+	_spawn_node_at(projectile, spawn_pos)
+	projectile.call_deferred("initialize", direction, 80.0, class_data.special_effect_value * damage_boost_multiplier, self, class_data.special_range)
+
+func activate_protective_shield() -> void:
+	apply_shield(class_data.special_effect_value, class_data.special_duration)
+	# create_buff_effect() parents itself; no extra add_child() needed.
+	create_buff_effect("shield")
+
+func create_heal_effect(radius: float) -> Node3D:
+	var effect = GPUParticles3D.new()
+	effect.emitting = true
+	effect.amount = 24
+	effect.lifetime = 0.6
+	effect.one_shot = true
+	effect.local_coords = false
+
+	# Particle spread comes from the process material; the shader only animates.
+	var proc := ParticleProcessMaterial.new()
+	proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	proc.emission_sphere_radius = radius
+	proc.direction = Vector3(0, 1, 0)
+	proc.spread = 15.0
+	proc.initial_velocity_min = 1.0
+	proc.initial_velocity_max = 2.5
+	proc.gravity = Vector3(0, 0.5, 0)
+	proc.scale_min = 0.15
+	proc.scale_max = 0.3
+	effect.process_material = proc
+
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/heal_particles.gdshader")
+	mat.set_shader_parameter("color", Color(0.3, 1.0, 0.4, 1.0))
+	effect.process_material = proc
+	effect.material_override = mat
+
+	add_child(effect)
+	_auto_free(effect, 0.8)
+	return effect
+
+func create_buff_effect(type: StringName) -> Node3D:
+	var effect = GPUParticles3D.new()
+	effect.emitting = true
+	effect.amount = 32
+	effect.lifetime = class_data.special_duration
+	effect.local_coords = true
+
+	var proc := ParticleProcessMaterial.new()
+	proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	proc.emission_sphere_radius = 1.2
+	proc.direction = Vector3(0, 1, 0)
+	proc.spread = 25.0
+	proc.initial_velocity_min = 0.3
+	proc.initial_velocity_max = 1.0
+	proc.gravity = Vector3(0, 0.3, 0)
+	proc.scale_min = 0.1
+	proc.scale_max = 0.25
+	effect.process_material = proc
+
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/buff_particles.gdshader")
+	var tint := Color(1.0, 0.3, 0.2, 1.0)
+	if type == "shield":
+		tint = Color(0.3, 0.8, 1.0, 1.0)
+	mat.set_shader_parameter("color", tint)
+	effect.material_override = mat
+
+	add_child(effect)
+	_auto_free(effect, class_data.special_duration + 0.5)
+	return effect
+
+## Frees a transient visual effect node after `delay` seconds.
+func _auto_free(node: Node, delay: float) -> void:
+	var timer = get_tree().create_timer(delay)
+	timer.timeout.connect(func() -> void:
+		if is_instance_valid(node):
+			node.queue_free())
+
+func hit_confirm() -> void:
+	# Hit marker sound/UI
+	if is_local_player:
+		AudioManager.play_if_present("res://assets/sounds/hit_confirm.wav", -6.0)
+
+## CombatEntity calls this when the melee hitbox connects with an enemy.
+func _on_melee_hit_confirm() -> void:
+	hit_confirm()
+
+## Puts the local player back in the fight. Deliberately does NOT go through
+## GameManager.on_entity_death() - the death was already recorded when die()
+## fired, and routing through it again double-counted the death (and credited
+## a null killer).
+func request_respawn() -> void:
+	if not is_dead:
+		return
+	var spawn_point = GameManager.pick_spawn_point()
+	if spawn_point:
+		global_position = spawn_point.global_position
+		velocity = Vector3.ZERO
+	respawn()
+
+func lerp_angle(from: float, to: float, weight: float) -> float:
+	var diff = fmod(to - from + PI, TAU) - PI
+	return from + diff * weight

@@ -1,0 +1,29 @@
+extends Control
+
+@onready var resume_button: Button = get_node("CenterContainer/Panel/VBoxContainer/ResumeButton")
+@onready var settings_button: Button = get_node("CenterContainer/Panel/VBoxContainer/SettingsButton")
+@onready var main_menu_button: Button = get_node("CenterContainer/Panel/VBoxContainer/MainMenuButton")
+@onready var quit_button: Button = get_node("CenterContainer/Panel/VBoxContainer/QuitButton")
+
+func _ready() -> void:
+	resume_button.pressed.connect(_on_resume.bind())
+	settings_button.pressed.connect(_on_settings.bind())
+	main_menu_button.pressed.connect(_on_main_menu.bind())
+	quit_button.pressed.connect(_on_quit.bind())
+	
+	InputManager.set_mouse_capture(false)
+
+func _on_resume() -> void:
+	UIManager.hide_pause_menu()
+	queue_free()
+
+func _on_settings() -> void:
+	# TODO: Open settings
+	pass
+
+func _on_main_menu() -> void:
+	GameManager.return_to_main_menu()
+	queue_free()
+
+func _on_quit() -> void:
+	get_tree().quit()

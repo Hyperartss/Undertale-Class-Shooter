@@ -1,0 +1,235 @@
+[gd_scene load_steps=8 format=3 uid="uid://hud"]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="SB_Panel"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.2, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="SB_Track"]
+bg_color = Color(0.12, 0.12, 0.16, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="SB_HealthFill"]
+bg_color = Color(0.8, 0.1, 0.1, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="SB_ShieldFill"]
+bg_color = Color(0.2, 0.6, 1, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="SB_CooldownFill"]
+bg_color = Color(0, 0, 0, 0.7)
+
+[sub_resource type="StyleBoxFlat" id="SB_CooldownBg"]
+bg_color = Color(0, 0, 0, 0)
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="HealthContainer" type="PanelContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -70.0
+offset_right = 320.0
+offset_bottom = -20.0
+theme_override_styles/panel = SubResource("SB_Panel")
+
+[node name="HealthRow" type="VBoxContainer" parent="HealthContainer"]
+layout_mode = 2
+
+[node name="HealthBar" type="ProgressBar" parent="HealthContainer/HealthRow"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_styles/fill = SubResource("SB_HealthFill")
+theme_override_styles/background = SubResource("SB_Track")
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="HealthText" type="Label" parent="HealthContainer/HealthRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+text = "100 / 100"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ShieldBar" type="ProgressBar" parent="HealthContainer/HealthRow"]
+visible = false
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/fill = SubResource("SB_ShieldFill")
+theme_override_styles/background = SubResource("SB_Track")
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="CooldownContainer" type="HBoxContainer" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -110.0
+offset_right = -20.0
+offset_bottom = -20.0
+
+[node name="PrimaryCooldown" type="PanelContainer" parent="CooldownContainer"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_Panel")
+
+[node name="PrimaryCooldownOverlay" type="ProgressBar" parent="CooldownContainer/PrimaryCooldown"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 46.0
+offset_right = -10.0
+offset_bottom = -24.0
+theme_override_styles/fill = SubResource("SB_CooldownFill")
+theme_override_styles/background = SubResource("SB_CooldownBg")
+max_value = 1.0
+show_percentage = false
+
+[node name="PrimaryKey" type="Label" parent="CooldownContainer/PrimaryCooldown"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -22.0
+offset_bottom = -4.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "M1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SecondaryCooldown" type="PanelContainer" parent="CooldownContainer"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_Panel")
+
+[node name="SecondaryCooldownOverlay" type="ProgressBar" parent="CooldownContainer/SecondaryCooldown"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 46.0
+offset_right = -10.0
+offset_bottom = -24.0
+theme_override_styles/fill = SubResource("SB_CooldownFill")
+theme_override_styles/background = SubResource("SB_CooldownBg")
+max_value = 1.0
+show_percentage = false
+
+[node name="SecondaryKey" type="Label" parent="CooldownContainer/SecondaryCooldown"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -22.0
+offset_bottom = -4.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "M2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpecialCooldown" type="PanelContainer" parent="CooldownContainer"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_Panel")
+
+[node name="SpecialCooldownOverlay" type="ProgressBar" parent="CooldownContainer/SpecialCooldown"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 46.0
+offset_right = -10.0
+offset_bottom = -24.0
+theme_override_styles/fill = SubResource("SB_CooldownFill")
+theme_override_styles/background = SubResource("SB_CooldownBg")
+max_value = 1.0
+show_percentage = false
+
+[node name="SpecialKey" type="Label" parent="CooldownContainer/SpecialCooldown"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -22.0
+offset_bottom = -4.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Q"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Scoreboard" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 200.0
+theme_override_styles/panel = SubResource("SB_Panel")
+
+[node name="ScoreboardList" type="VBoxContainer" parent="Scoreboard"]
+layout_mode = 2
+
+[node name="KillFeed" type="VBoxContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 220.0
+offset_right = -20.0
+offset_bottom = 420.0
+alignment = 2
+
+[node name="Crosshair" type="Label" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -8.0
+offset_top = -14.0
+offset_right = 8.0
+offset_bottom = 14.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DamageIndicators" type="CanvasLayer" parent="."]

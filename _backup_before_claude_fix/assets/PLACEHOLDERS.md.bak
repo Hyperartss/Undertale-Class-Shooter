@@ -1,0 +1,69 @@
+# Placeholder Assets
+
+## Fonts
+Place a TTF font file at: `assets/fonts/main_font.ttf`
+Recommended: Determinator Sans, or any clean sans-serif font.
+
+## Sounds
+Place the following OGG files in `assets/sounds/`:
+- `menu_music.ogg` - Main menu background music
+- `hit_confirm.wav` - Hit confirmation sound
+- `victory.ogg` - Victory fanfare
+- `defeat.ogg` - Defeat sound
+- Class-specific sounds (optional):
+  - `chara_slash.ogg`, `chara_dash.ogg`, `chara_determination.ogg`
+  - `sans_blaster.ogg`, `sans_teleport.ogg`, `sans_beam.ogg`
+  - `papyrus_bone.ogg`, `papyrus_zone.ogg`, `papyrus_special.ogg`
+  - `frisk_swing.ogg`, `frisk_heal.ogg`, `frisk_shield.ogg`
+  - `death.ogg` (shared)
+
+## Models
+`assets/3DModels/Characters/` holds the character meshes. There are two rig
+types (see README):
+
+- **Rigid** (Chara, Frisk): `PS1Model` bakes the mesh into six parts. Each class
+  gets a `resources/models/<class>.tres` pointing at its mesh.
+- **Skinned** (Sans): a rigged scene with a Skeleton3D + AnimationPlayer, bound
+  directly through `ClassData.rigged_model`.
+
+Currently in the project:
+- `Sans/Armature.glb` (53 bones, clips: idle / walk / run / bone / blaster /
+  teleport) -> `ClassData.rigged_model` in `resources/classes/sans.tres`,
+  with `clip_map`, `rigged_height = 1.8` and `rigged_yaw_degrees = 180`.
+
+Not currently in the project:
+- Chara and Frisk's OBJ sources (`resources/models/chara.tres` and `frisk.tres`
+  still point at them). Until the files are added back those classes render no
+  body; the pipeline logs a warning and continues rather than erroring.
+
+Still missing:
+- Papyrus has no model yet, so it renders no body. Add a mesh, create
+  `resources/models/papyrus.tres` and assign it to `ClassData.model`, or assign
+  a rigged scene to `ClassData.rigged_model`.
+- Viewmodel models for each class (first person arms/weapon)
+
+### Adding a rigid model
+1. Put the mesh under `assets/3DModels/Characters/<Name>/`. OBJ, GLTF and DAE all
+   work - PS1Model reads every MeshInstance3D surface.
+2. Create `resources/models/<name>.tres` as a `PS1Model` with `source_path` set.
+3. Assign it to `ClassData.model` on the class resource.
+
+If the segmentation looks wrong (no head, an arm swallowed by the torso), adjust
+`leg_max` / `arm_min` / `head_min` on the PS1Model. Those are normalised heights:
+0 = feet, 1 = crown. `res://tests/model_test.tscn` prints per-part vertex counts
+and fails if any of the six parts ends up empty.
+
+### Adding a rigged model
+1. Export the model with its skeleton and animations (GLB recommended) into
+   `assets/3DModels/Characters/<Name>/`.
+2. Drag the scene onto `ClassData.rigged_model` in the class resource.
+3. Set `rigged_height` (metres), `rigged_yaw_degrees` so it faces Godot's -Z,
+   and `rigged_anim_speed` (playback rate multiplier, default `2.0`).
+4. Fill `clip_map` with game clip -> animation name:
+   `idle`, `walk`, `run`, `attack_melee`, `attack_ranged`, `attack_heavy`,
+   `cast`, `dash` (and `jump`, `fall`, `land` if the rig has them).
+5. Clips the rig does not ship are skipped; `hurt` and `death` fall back to
+   procedural reactions.
+
+## Materials
+Create StandardMaterial3D resources in `assets/materials/` for each class color.

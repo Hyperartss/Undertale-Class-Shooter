@@ -1,0 +1,50 @@
+extends Control
+
+const UTStyle := preload("res://scripts/ui/ut_style.gd")
+
+@onready var start_button: Button = get_node("VBoxContainer/StartButton")
+@onready var settings_button: Button = get_node("VBoxContainer/SettingsButton")
+@onready var quit_button: Button = get_node("VBoxContainer/QuitButton")
+@onready var title_label: Label = get_node("VBoxContainer/Title")
+@onready var subtitle_label: Label = get_node("VBoxContainer/Subtitle")
+@onready var version_label: Label = get_node("VersionLabel")
+@onready var background: ColorRect = get_node("Background")
+
+func _ready() -> void:
+	_apply_style()
+
+	start_button.pressed.connect(_on_start_pressed.bind())
+	settings_button.pressed.connect(_on_settings_pressed.bind())
+	quit_button.pressed.connect(_on_quit_pressed.bind())
+
+	InputManager.set_mouse_capture(false)
+	start_button.grab_focus()
+
+## Undertale look: black screen, white-boxed menu, "* " dialogue prefixes.
+func _apply_style() -> void:
+	background.color = UTStyle.BLACK
+
+	title_label.text = "UNDERTALE PVP"
+	UTStyle.style_label(title_label, 56, UTStyle.WHITE)
+	subtitle_label.text = "* The arena fills you with DETERMINATION."
+	UTStyle.style_label(subtitle_label, 18, UTStyle.DIM)
+
+	start_button.text = "* FIGHT"
+	settings_button.text = "* OPTIONS"
+	quit_button.text = "* MERCY"
+	UTStyle.style_button(start_button, 28)
+	UTStyle.style_button(settings_button, 22)
+	UTStyle.style_button(quit_button, 22)
+
+	UTStyle.style_label(version_label, 14, UTStyle.DIM)
+
+func _on_start_pressed() -> void:
+	UIManager.show_class_select()
+	queue_free()
+
+func _on_settings_pressed() -> void:
+	# TODO: Open settings menu
+	pass
+
+func _on_quit_pressed() -> void:
+	get_tree().quit()
