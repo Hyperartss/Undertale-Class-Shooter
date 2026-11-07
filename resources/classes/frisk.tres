@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
 
 [ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Frisk/Frisk.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Items&Powers/Weapons/Chara's knife/real_knife.glb" id="3_realknife"]
 
 [resource]
 script = ExtResource("1")
@@ -10,32 +11,38 @@ rigged_model = ExtResource("2")
 rigged_height = 1.65
 rigged_yaw_degrees = 180.0
 rigged_anim_speed = 1.0
-max_hp = 100.0
+max_hp = 110.0
 move_speed = 8.0
 jump_velocity = 12.0
 gravity_scale = 1.0
-primary_attack_name = "Stick Swing"
-primary_damage = 12.0
-primary_cooldown = 0.6
-primary_range = 2.0
+primary_attack_name = "Weapons"
+primary_effect_type = &"weapon_wheel"
+primary_damage = 0.0
+primary_cooldown = 0.5
+primary_range = 2.8
 primary_is_projectile = false
 primary_ammo = -1
 primary_spread_degrees = 0.0
 primary_hitscan = false
-secondary_name = "Heal Pulse"
-secondary_cooldown = 10.0
-secondary_duration = 0.5
-secondary_effect_type = "heal_pulse"
-secondary_range = 5.0
-secondary_effect_value = 40.0
-special_name = "Protective Shield"
+secondary_name = "Armor"
+secondary_cooldown = 3.0
+secondary_duration = 0.0
+secondary_effect_type = &"armor_wheel"
+secondary_range = 0.0
+secondary_effect_value = 0.0
+special_name = "LV 20"
 special_cooldown = 30.0
-special_duration = 8.0
-special_effect_type = "protective_shield"
-special_effect_value = 100.0
-special_range = 4.0
+special_duration = 9.0
+special_effect_type = &"lv20"
+special_effect_value = 0.0
+special_range = 0.0
+kit = &"frisk"
+kit_params = {"lv20_damage": 46.0, "lv20_reach": 3.2}
+melee_model = ExtResource("3_realknife")
+melee_model_length = 0.55
 temp_model_id = &"frisk"
 class_color = Color(1.0, 0.4, 0.7, 1.0)
 universe = &"Undertale"
+soul_color = Color(1, 0.15, 0.2, 1)
 class_display_name = "Frisk"
-class_description = "Support class with healing and shields. Weak primary attack, but heal pulse restores allies in range (cooldown limited), and special grants a damage-absorbing shield."
+class_description = "A roundabout fighter: hold M1 for the weapon wheel (Toy Knife, Tough Glove, Empty Gun, Burnt Pan) and hold M2 for the armour wheel (Bandage regeneration, Stained Apron resistance, Heart Locket shield). Tap either button to use what is equipped. LV 20 brings the Real Knife and Heart Locket for a limited time."

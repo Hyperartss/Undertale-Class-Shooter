@@ -55,9 +55,13 @@ func _ready() -> void:
 				textured += 1
 		_check("%s has albedo textures on some surfaces (%d)" % [cname, textured], textured > 0)
 
-	# --- 2. Papyrus has no model yet and must still work ---
-	var pap = GameManager.get_class_data("Papyrus")
-	_check("Papyrus has no model (expected)", pap != null and pap.model == null and pap.rigged_model == null)
+	# --- 2. Every fighter ships a converted PMX body ---
+	var missing: Array[String] = []
+	for cd in GameManager.available_classes:
+		if cd != null and cd.rigged_model == null:
+			missing.append(String(cd.class_display_name))
+	_check("every class has a rigged model%s" % ("" if missing.is_empty()
+			else " (missing: %s)" % ", ".join(missing)), missing.is_empty())
 
 	# --- 3. The entity wires an animator up ---
 	# Sans is the class with a model in the project right now.
@@ -96,9 +100,8 @@ func _ready() -> void:
 	_check("every bot that selected a model renders a body (%d/%d of %d bots)"
 			% [bots_with_body, modelled_bots, bots], bots > 0 and bots_with_body == modelled_bots)
 
-	# Papyrus has no model, so its animator must handle a null model gracefully
-	# rather than erroring. (Bot classes are random per match, so test this
-	# directly instead of hoping a Papyrus bot spawns.)
+	# An animator handed no model must still work rather than erroring, in case
+	# a class's asset ever goes missing.
 	var pap_anim := CharacterAnimator.new()
 	pap_anim.model = null
 	add_child(pap_anim)
@@ -276,7 +279,83 @@ func _ready() -> void:
 	_check("unmapped hurt is harmless", skin.get_current_clip() in [&"run", &"hurt"])
 	skin.queue_free()
 
-	# --- 7. Every clip in the library is well-formed ---
+	# --- 7. Transformations swap the body, or tint it when no model exists ---
+	var undyne = GameManager.get_class_data("Undyne")
+	var form_anim := CharacterAnimator.new()
+	add_child(form_anim)
+	await _frames(2)
+	form_anim.configure(undyne)
+	await _frames(3)
+	var base_meshes := form_anim.get_part_mesh_instances().size()
+	var base_height := form_anim.get_world_aabb().size.y
+	form_anim.set_form(&"undying")
+	await _frames(3)
+	_check("Undyne takes her Undying body",
+			form_anim.get_rig_key() == &"UndyneUndying"
+			and form_anim.get_backend() == CharacterAnimator.Backend.SKINNED)
+	_check("undying body renders meshes (%d)" % form_anim.get_part_mesh_instances().size(),
+			form_anim.get_part_mesh_instances().size() > 0)
+	_check("undying body is character sized (%.2f m)" % form_anim.get_world_aabb().size.y,
+			form_anim.get_world_aabb().size.y > 1.0 and form_anim.get_world_aabb().size.y < 4.5)
+	form_anim.set_form(&"")
+	await _frames(3)
+	_check("ending the form restores the base body", form_anim.get_rig_key() == &"Undyne")
+	_check("base body returns to its own height (%.2f m)" % form_anim.get_world_aabb().size.y,
+			absf(base_height - form_anim.get_world_aabb().size.y) < 0.35)
+	_check("base body keeps every mesh (%d)" % form_anim.get_part_mesh_instances().size(),
+			form_anim.get_part_mesh_instances().size() == base_meshes)
+	form_anim.queue_free()
+
+	# Mettaton NEO and Omega Flowey have no exported model, so their form is a
+	# stand-in body built from primitives by temp_rig.gd.
+	var mettaton = GameManager.get_class_data("Mettaton")
+	_check("Mettaton NEO has its own body recipe",
+			mettaton.form_models.get(&"neo") is StringName)
+	var neo_anim := CharacterAnimator.new()
+	add_child(neo_anim)
+	await _frames(2)
+	neo_anim.configure(mettaton)
+	await _frames(3)
+	var plain_meshes := neo_anim.get_part_mesh_instances().size()
+	neo_anim.set_form(&"neo")
+	await _frames(3)
+	_check("NEO swaps in a stand-in body",
+			neo_anim.get_backend() == CharacterAnimator.Backend.TEMP
+			and neo_anim.get_part_mesh_instances().size() > 0)
+	_check("NEO body is character sized (%.2f m)" % neo_anim.get_world_aabb().size.y,
+			neo_anim.get_world_aabb().size.y > 1.0 and neo_anim.get_world_aabb().size.y < 4.5)
+	var neo_look := _albedo_signature(neo_anim)
+	neo_anim.set_tint(Color(0.5, 0.6, 0.9))
+	_check("stand-in bodies take a tint", _albedo_signature(neo_anim) != neo_look)
+	neo_anim.set_form(&"")
+	await _frames(3)
+	_check("ending NEO restores the base body",
+			neo_anim.get_backend() == CharacterAnimator.Backend.SKINNED
+			and neo_anim.get_part_mesh_instances().size() == plain_meshes)
+	neo_anim.queue_free()
+
+	# Omega Flowey is a towering flower, so the swap has to change the silhouette.
+	var flowey = GameManager.get_class_data("Flowey")
+	var omega_anim := CharacterAnimator.new()
+	add_child(omega_anim)
+	await _frames(2)
+	omega_anim.configure(flowey)
+	await _frames(3)
+	var little_height := omega_anim.get_world_aabb().size.y
+	omega_anim.set_form(&"omega")
+	await _frames(3)
+	_check("Omega Flowey builds a stand-in body",
+			omega_anim.get_backend() == CharacterAnimator.Backend.TEMP)
+	_check("Omega Flowey towers over Flowey (%.2f m vs %.2f m)" % [
+			omega_anim.get_world_aabb().size.y, little_height],
+			omega_anim.get_world_aabb().size.y > little_height * 2.0)
+	omega_anim.set_form(&"")
+	await _frames(3)
+	_check("ending Omega restores Flowey",
+			omega_anim.get_backend() == CharacterAnimator.Backend.SKINNED)
+	omega_anim.queue_free()
+
+	# --- 8. Every clip in the library is well-formed ---
 	for clip_name in PS1Anim.library().keys():
 		var clip: Dictionary = PS1Anim.library()[clip_name]
 		_check("clip '%s' has a duration" % clip_name, float(clip.get("duration", 0.0)) > 0.0)
@@ -306,6 +385,19 @@ func _wait_until(cond: Callable, timeout: float) -> void:
 		if cond.call():
 			return
 		await get_tree().process_frame
+
+
+## Every surface's albedo colour, so a tint can be compared before and after.
+func _albedo_signature(anim: CharacterAnimator) -> String:
+	var parts: PackedStringArray = []
+	for mi in anim.get_part_mesh_instances():
+		if mi.mesh == null:
+			continue
+		for surface in mi.mesh.get_surface_count():
+			var material: Material = mi.get_active_material(surface)
+			if material is StandardMaterial3D:
+				parts.append(str((material as StandardMaterial3D).albedo_color))
+	return "|".join(parts)
 
 
 func _pose_differs(a: Dictionary, b: Dictionary) -> bool:

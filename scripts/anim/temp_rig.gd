@@ -143,10 +143,11 @@ func _limb(pivot: Node3D, length: float, radius: float, color: Color, cap_size: 
 ## Returns true if [param id] has a recipe.
 static func has_recipe(id: StringName) -> bool:
 	return String(id) in ["papyrus", "sans", "frisk", "chara", "toriel", "undyne", "asgore",
-		"mettaton", "flowey", "asriel"]
+		"mettaton", "flowey", "asriel", "mettaton_neo", "omega_flowey"]
 
 func build(id: StringName) -> bool:
 	model_id = id
+	has_legs = true
 	name = "TempModel_" + String(id)
 	match String(id):
 		"papyrus": _papyrus()
@@ -159,6 +160,8 @@ func build(id: StringName) -> bool:
 		"mettaton": _mettaton()
 		"flowey": _flowey()
 		"asriel": _asriel()
+		"mettaton_neo": _mettaton_neo()
+		"omega_flowey": _omega_flowey()
 		_:
 			return false
 	return true
@@ -354,6 +357,69 @@ func _mettaton() -> void:
 	_part(h(), "box", Vector3(0.22, 0.3, 0.06), Vector3(0.1, 0.24, -0.17), black)
 	_part(h(), "box", Vector3(0.06, 0.04, 0.02), Vector3(-0.07, 0.22, -0.165), BLACK)
 	_part(h(), "box", Vector3(0.1, 0.02, 0.02), Vector3(-0.03, 0.1, -0.165), pink)
+
+## Mettaton NEO: the black-and-chrome box body from the Genocide route. Taller
+## and squarer than Mettaton, with no face behind the visor.
+func _mettaton_neo() -> void:
+	_rig(1.2, 0.14, 0.7, 0.42, 0.88, 0.66, 1.08)
+	var chrome := Color(0.55, 0.58, 0.66)
+	var black := Color(0.05, 0.05, 0.07)
+	var pink := Color(1.0, 0.2, 0.55)
+	for leg in [ll(), lr()]:
+		_part(leg, "box", Vector3(0.22, 0.9, 0.24), Vector3(0, -0.45, 0), black)
+		_part(leg, "box", Vector3(0.1, 0.5, 0.02), Vector3(0, -0.5, -0.13), pink, Vector3.ZERO, 1.5)
+		_part(leg, "box", Vector3(0.26, 0.3, 0.32), Vector3(0, -0.96, -0.03), chrome)
+	_part(t(), "box", Vector3(0.5, 0.26, 0.34), Vector3(0, 0.08, 0), black)
+	_part(t(), "box", Vector3(0.7, 0.66, 0.42), Vector3(0, 0.5, 0), black)
+	_part(t(), "box", Vector3(0.34, 0.2, 0.04), Vector3(0, 0.56, -0.22), pink, Vector3(0, 0, 45), 2.0)
+	# shoulder blocks stand wider than the torso
+	for s in [-1, 1]:
+		_part(t(), "box", Vector3(0.34, 0.36, 0.44), Vector3(0.46 * s, 0.72, 0), chrome)
+		_part(t(), "box", Vector3(0.06, 0.28, 0.3), Vector3(0.64 * s, 0.72, 0), pink, Vector3.ZERO, 1.2)
+	for arm in [al(), ar()]:
+		_part(arm, "cyl", Vector3(0.08, 0.6, 0.08), Vector3(0, -0.3, 0), chrome)
+		_part(arm, "box", Vector3(0.18, 0.22, 0.18), Vector3(0, -0.64, 0), black)
+		_part(arm, "box", Vector3(0.08, 0.08, 0.02), Vector3(0, -0.64, -0.1), pink, Vector3.ZERO, 1.5)
+	_part(h(), "box", Vector3(0.4, 0.4, 0.38), Vector3(0, 0.24, 0), black)
+	_part(h(), "box", Vector3(0.32, 0.14, 0.04), Vector3(0, 0.28, -0.2), pink, Vector3.ZERO, 2.5)
+	_part(h(), "box", Vector3(0.44, 0.06, 0.4), Vector3(0, 0.45, 0), chrome)
+	_part(h(), "cyl", Vector3(0.03, 0.2, 0.03), Vector3(0, 0.58, 0.06), chrome)
+
+## Omega Flowey: the towering flower from the Genocide route. A thick stem, a
+## ring of big petals, a second ring of smaller ones, a wide toothy grin and
+## vines for arms. No legs - the stem is the body.
+func _omega_flowey() -> void:
+	has_legs = false
+	_rig(0.0, 0.2, 1.5, 0.7, 2.4, 0.9, 0.1)
+	var stem := Color(0.16, 0.42, 0.18)
+	var petal := Color(1.0, 0.78, 0.12)
+	var inner := Color(0.95, 0.45, 0.1)
+	var teeth := Color(0.98, 0.97, 0.9)
+	_part(t(), "cyl", Vector3(0.22, 2.4, 0.3), Vector3(0, 1.2, 0), stem)
+	_part(t(), "cyl", Vector3(0.62, 0.22, 0.72), Vector3(0, 0.1, 0), Color(0.28, 0.18, 0.1))
+	for s in [-1, 1]:
+		_part(t(), "box", Vector3(0.4, 1.5, 0.18), Vector3(0.36 * s, 1.05, 0.06), stem, Vector3(0, 0, -8 * s))
+	for i in 8:
+		var a := float(i) / 8.0 * TAU
+		_part(h(), "box", Vector3(0.44, 0.8, 0.1), Vector3(cos(a) * 0.64, 0.6 + sin(a) * 0.64, 0.12),
+				petal, Vector3(0, 0, rad_to_deg(a) - 90.0))
+	for i in 6:
+		var a := float(i) / 6.0 * TAU + 0.4
+		_part(h(), "box", Vector3(0.3, 0.52, 0.08), Vector3(cos(a) * 0.4, 0.6 + sin(a) * 0.4, 0.02),
+				inner, Vector3(0, 0, rad_to_deg(a) - 90.0))
+	# face: a pale disc, two rows of teeth and the eyes above them
+	_part(h(), "cyl", Vector3(0.54, 0.1, 0.54), Vector3(0, 0.6, -0.06), Color(1, 1, 0.95), Vector3(90, 0, 0))
+	for i in 7:
+		var x := -0.36 + i * 0.12
+		_part(h(), "box", Vector3(0.09, 0.13, 0.05), Vector3(x, 0.5, -0.17), teeth)
+		_part(h(), "box", Vector3(0.09, 0.13, 0.05), Vector3(x, 0.7, -0.17), teeth)
+	for s in [-1, 1]:
+		_part(h(), "box", Vector3(0.16, 0.2, 0.06), Vector3(0.22 * s, 0.85, -0.14), BLACK)
+		_part(h(), "box", Vector3(0.06, 0.08, 0.02), Vector3(0.2 * s, 0.87, -0.18), Color(1, 0.9, 0.3), Vector3.ZERO, 2.0)
+	for arm in [al(), ar()]:
+		var side := -1.0 if arm == al() else 1.0
+		_part(arm, "cyl", Vector3(0.07, 0.9, 0.07), Vector3(0.16 * side, -0.45, 0), stem, Vector3(0, 0, 12 * side))
+		_part(arm, "box", Vector3(0.3, 0.16, 0.16), Vector3(0.34 * side, -0.86, -0.02), stem, Vector3(0, 0, 20 * side))
 
 func _flowey() -> void:
 	has_legs = false

@@ -1,39 +1,48 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassData" format=3]
 
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Toriel 1.0/Toriel.glb" id="1_2eun5"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Items&Powers/Weapons/Toriel's Fire/fire.glb" id="2_fire"]
 
 [resource]
 script = ExtResource("1")
+rigged_model = ExtResource("1_2eun5")
+rigged_height = 2.15
+rigged_yaw_degrees = 180.0
+rigged_anim_speed = 1.0
 temp_model_id = &"toriel"
-max_hp = 140.0
-move_speed = 8.0
+max_hp = 135.0
 jump_velocity = 11.5
-gravity_scale = 1.0
-primary_attack_name = "Fire Magic"
-primary_damage = 12.0
-primary_cooldown = 0.6
-primary_range = 35.0
+primary_attack_name = &"Fireball"
+primary_effect_type = &"fireball"
+primary_damage = 9.0
+primary_cooldown = 0.7
+primary_range = 34.0
 primary_is_projectile = true
-primary_projectile_speed = 32.0
+primary_projectile_speed = 34.0
 primary_spread_degrees = 10.0
 primary_pellets = 3
 projectile_color = Color(1, 0.5, 0.12, 1)
 projectile_scale = 1.7
-secondary_name = "Mother's Mercy"
-secondary_cooldown = 11.0
-secondary_duration = 0.5
-secondary_effect_type = "heal_pulse"
-secondary_range = 4.0
-secondary_effect_value = 45.0
-special_name = "Ring of Fire"
-special_cooldown = 26.0
-special_duration = 4.0
-special_effect_type = "bone_zone"
-special_effect_value = 30.0
-special_range = 7.0
+projectile_model = ExtResource("2_fire")
+projectile_model_length = 1.2
 zone_color = Color(1, 0.45, 0.1, 1)
+secondary_name = &"Fire Wall"
+secondary_cooldown = 10.0
+secondary_duration = 3.0
+secondary_effect_type = &"fire_wall"
+secondary_range = 6.0
+secondary_effect_value = 18.0
+special_name = &"Fire Tunnel"
+special_cooldown = 27.0
+special_duration = 4.0
+special_effect_type = &"fire_tunnel"
+special_effect_value = 22.0
 class_color = Color(0.55, 0.3, 0.75, 1)
+class_display_name = &"Toriel"
+class_description = "Every hit she lands sets the target burning. Lobs a three-ball fire fan, raises a wall of flame across the aim point, and turns the whole lane into a Fire Tunnel."
+kit = &"toriel"
+kit_params = {
+"burn_dps": 3.0
+}
 soul_color = Color(0.75, 0.5, 1, 1)
-universe = &"Undertale"
-class_display_name = "Toriel"
-class_description = "Guardian mage. Lobs a spread of fireballs, heals herself, and drops a ring of fire where she aims."

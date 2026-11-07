@@ -12,6 +12,8 @@ extends RefCounted
 ## rotations look exactly like the PlayStation's segmented character animation.
 
 const Part := preload("res://scripts/anim/ps1_model.gd").Part
+## Clips edited in the animation editor; they replace the built-in ones.
+const AnimStore := preload("res://scripts/anim/anim_store.gd")
 
 static func _p(head := Vector3.ZERO, torso := Vector3.ZERO, arm_l := Vector3.ZERO,
 		arm_r := Vector3.ZERO, leg_l := Vector3.ZERO, leg_r := Vector3.ZERO) -> Dictionary:
@@ -246,9 +248,10 @@ static func death() -> Dictionary:
 	}
 
 
-## The full set the animator can pick from by name.
+## The full set the animator can pick from by name, with any clip saved in the
+## animation editor taking the place of the built-in one.
 static func library() -> Dictionary:
-	return {
+	var out := {
 		"idle": idle(),
 		"walk": walk(),
 		"run": run(),
@@ -263,3 +266,50 @@ static func library() -> Dictionary:
 		"hurt": hurt(),
 		"death": death(),
 	}
+	var edits: Dictionary = AnimStore.get_clips(AnimStore.RIGID_KEY)
+	for clip_name in edits:
+		var key := String(clip_name)
+		if not out.has(key):
+			continue
+		var edit: Dictionary = edits[clip_name]
+		var base: Dictionary = out[key]
+		out[key] = {
+			"name": key,
+			"loop": bool(edit.get("loop", base.get("loop", false))),
+			"duration": float(edit.get("length", base.get("duration", 1.0))),
+			"keys": _decoded_keys(edit),
+		}
+	return out
+
+
+## Editor keys (part names, seconds) in the rigid rig's own shape (Part ids).
+static func _decoded_keys(edit: Dictionary) -> Array:
+	var keys := []
+	for entry in edit.get("keys", []):
+		var pose := {}
+		var source: Variant = entry.get("pose", {})
+		if source is Dictionary:
+			for part_name in source:
+				var id := _part_id(StringName(part_name))
+				if id >= 0:
+					pose[id] = source[part_name]
+		keys.append({"t": float(entry.get("t", 0.0)), "pose": pose})
+	return keys
+
+
+## Part name used by the animation editor -> PS1Model.Part id.
+static func _part_id(part_name: StringName) -> int:
+	match part_name:
+		&"head":
+			return Part.HEAD
+		&"torso":
+			return Part.TORSO
+		&"arm_l":
+			return Part.ARM_L
+		&"arm_r":
+			return Part.ARM_R
+		&"leg_l":
+			return Part.LEG_L
+		&"leg_r":
+			return Part.LEG_R
+	return -1

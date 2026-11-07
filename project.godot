@@ -22,6 +22,7 @@ GameManager="*res://scripts/GameManager.gd"
 InputManager="*res://scripts/InputManager.gd"
 AudioManager="*res://scripts/AudioManager.gd"
 UIManager="*res://scripts/UIManager.gd"
+AbilityWheel="*res://scripts/ui/ability_wheel.gd"
 Settings="*res://scripts/Settings.gd"
 
 [debug]
@@ -36,6 +37,10 @@ window/size/viewport_height=720
 window/mode=2
 window/vsync_mode=1
 rendering/quality/filters/msaa=4
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/anim_editor/plugin.cfg")
 
 [input]
 
@@ -67,6 +72,12 @@ jump={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":32,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 , Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":0,"pressure":0.0,"pressed":false,"script":null)
+]
+}
+dodge={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194325,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":1,"pressure":0.0,"pressed":false,"script":null)
 ]
 }
 primary_attack={

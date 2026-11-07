@@ -14,6 +14,9 @@ extends RefCounted
 
 const FPS := 30.0
 
+## Clips edited in the animation editor; they replace the generated ones.
+const AnimStore := preload("res://scripts/anim/anim_store.gd")
+
 ## Body parts the poses address. Each maps to a bone through the sidecar.
 const PARTS: Array[String] = [
 	"hips", "spine", "spine2", "neck", "head",
@@ -41,10 +44,16 @@ var _skel: Skeleton3D
 var _part_bone: Dictionary = {}     # part name -> bone index
 var _side: Dictionary = {}          # "L" / "R" -> +1.0 or -1.0 (sign of the limb's X)
 var _base: Dictionary = {}          # part -> Quaternion that lowers the A-pose arms
+## Rotation taking the rig's own up axis to +Y. Poses are authored with +Y up,
+## and converted FBX rigs often keep their source axes (Z-up), so every pose
+## rotation has to be mapped through this or it spins about the wrong axis.
+var _up_basis := Quaternion.IDENTITY
 var _copies: Array = []             # [dest bone, source bone, weight]
 var _body_height: float = 20.0
 var _center_rest: Vector3 = Vector3.ZERO
 var _lower_bones: Dictionary = {}   # bone index -> true for hips, legs and their copies
+## Key the animation editor saves this rig's edits under (its file name).
+var _model_key: StringName = &""
 
 
 ## Reads the converter's sidecar next to [param model_path]. Empty when absent.
@@ -63,19 +72,54 @@ static func load_sidecar(model_path: String) -> Dictionary:
 
 ## Builds an AnimationPlayer (not yet in the tree) holding every clip, or null if
 ## the skeleton lacks the bones needed to animate it.
-func build_player(root: Node3D, skeleton: Skeleton3D, sidecar: Dictionary) -> AnimationPlayer:
+func build_player(root: Node3D, skeleton: Skeleton3D, sidecar: Dictionary,
+		model_key: StringName = &"") -> AnimationPlayer:
 	_skel = skeleton
+	_model_key = model_key
 	if not _resolve(sidecar):
 		return null
 
-	var lib := AnimationLibrary.new()
-	for clip_name in CLIPS:
-		var info: Array = CLIPS[clip_name]
-		lib.add_animation(clip_name, _make_clip(root, clip_name, float(info[0]), bool(info[1])))
 	var player := AnimationPlayer.new()
 	player.name = "MmdAnimationPlayer"
-	player.add_animation_library("", lib)
+	player.add_animation_library("", build_library(root))
 	return player
+
+
+## Every clip this rig generates, as a fresh library. Rebuilt from scratch so
+## the animation editor can refresh one in place after an edit.
+func build_library(root: Node3D) -> AnimationLibrary:
+	var lib := AnimationLibrary.new()
+	for clip_name in CLIPS:
+		lib.add_animation(clip_name, _make_clip(root, clip_name,
+				clip_length(clip_name), clip_loops(clip_name)))
+	return lib
+
+
+## Length of [param clip], honouring a saved edit.
+func clip_length(clip: StringName) -> float:
+	var edit := AnimStore.get_clip(_model_key, clip)
+	return float(edit.get("length", CLIPS[clip][0])) if not edit.is_empty() else float(CLIPS[clip][0])
+
+
+## Whether [param clip] loops, honouring a saved edit.
+func clip_loops(clip: StringName) -> bool:
+	var edit := AnimStore.get_clip(_model_key, clip)
+	return bool(edit.get("loop", CLIPS[clip][1])) if not edit.is_empty() else bool(CLIPS[clip][1])
+
+
+## The generated pose for [param clip] at [param time] seconds, before any saved
+## edit. The animation editor seeds a new key from this.
+func placeholder_pose(clip: StringName, time: float) -> Dictionary:
+	var info: Array = CLIPS.get(clip, [1.0, false])
+	var length := maxf(float(info[0]), 0.0001)
+	var at := fposmod(time, length) if bool(info[1]) else clampf(time, 0.0, length)
+	return _pose_for(clip, at / length)
+
+
+## Bone rotations for a per-part pose. Public so the animation editor can pose a
+## rig without rebuilding its clips.
+func solve(pose: Dictionary) -> Dictionary:
+	return _solve(pose)
 
 
 # ------------------------------------------------------------------- setup
@@ -113,7 +157,9 @@ func _resolve(sidecar: Dictionary) -> bool:
 		var b := _find_bone(str(parts.get(part, "")))
 		if b >= 0:
 			_part_bone[part] = b
-	for must in ["spine", "head", "arm_L", "arm_R", "thigh_L", "thigh_R"]:
+	# Only the torso and head are required: Flowey is a flower with no arms or
+	# legs, and his rig still animates the stem and face.
+	for must in ["spine", "head"]:
 		if not _part_bone.has(must):
 			push_error("[MmdRig] bone for '%s' not found in the skeleton" % must)
 			return false
@@ -124,18 +170,32 @@ func _resolve(sidecar: Dictionary) -> bool:
 		_part_bone["root"] = root_bone
 	_body_height = maxf(float(sidecar.get("max_y", 20.0)) - float(sidecar.get("min_y", 0.0)), 1.0)
 
+	# Where "up" is in this skeleton: from the hips to the head. MMD rigs are
+	# already Y-up (identity); an FBX rig that kept Z-up needs the whole pose
+	# rotated into its own space.
+	_up_basis = Quaternion.IDENTITY
+	if _part_bone.has("hips") and _part_bone.has("head"):
+		var up_dir := (_global_rest(_part_bone["head"]).origin
+				- _global_rest(_part_bone["hips"]).origin)
+		if up_dir.length() > 0.001:
+			_up_basis = Quaternion(up_dir.normalized(), Vector3.UP)
+
 	# Which side of the body each limb sits on.
 	for side in ["L", "R"]:
+		if not _part_bone.has("arm_" + side):
+			continue
 		var arm: int = _part_bone["arm_" + side]
 		_side[side] = 1.0 if _global_rest(arm).origin.x >= 0.0 else -1.0
 
 	# Rotations that take the A-pose arms down to the sides. Everything the clips
 	# do to an arm is layered on top of these.
 	for side in ["L", "R"]:
-		var s: float = _side[side]
+		if not _part_bone.has("arm_" + side):
+			continue
+		var s: float = _side.get(side, 1.0)
 		var arm: int = _part_bone["arm_" + side]
 		var arm_target := Vector3(s * 0.10, -1.0, 0.0).normalized()
-		var arm_dir := _limb_dir(arm, _part_bone.get("elbow_" + side, -1))
+		var arm_dir := _up_basis * _limb_dir(arm, _part_bone.get("elbow_" + side, -1))
 		var q_arm := Quaternion(arm_dir, arm_target)
 		_base["arm_" + side] = q_arm
 		if _part_bone.has("elbow_" + side) and _part_bone.has("wrist_" + side):
@@ -297,6 +357,30 @@ func _pose_for(clip: StringName, t: float) -> Dictionary:
 	return _p()
 
 
+## Samples a saved edit at [param time] seconds, with the same smoothstep blend
+## the authored keys use.
+func _sample_edit(edit: Dictionary, time: float) -> Dictionary:
+	var keys: Array = edit.get("keys", [])
+	if keys.is_empty():
+		return _p()
+	if time <= float(keys[0]["t"]):
+		return keys[0]["pose"]
+	var last: Dictionary = keys[keys.size() - 1]
+	if time >= float(last["t"]):
+		return last["pose"]
+	for i in range(keys.size() - 1):
+		var a: Dictionary = keys[i]
+		var b: Dictionary = keys[i + 1]
+		var ta := float(a["t"])
+		var tb := float(b["t"])
+		if time >= ta and time <= tb:
+			var span := tb - ta
+			var f := 0.0 if span <= 0.0 else (time - ta) / span
+			f = f * f * (3.0 - 2.0 * f)
+			return _mix(a["pose"], b["pose"], f)
+	return last["pose"]
+
+
 ## A walk/run cycle. [param leg] and [param arm] are swing amplitudes (radians),
 ## [param knee] the peak knee flex, [param elbow] the elbow bend, [param lean]
 ## the forward lean, [param bob_amount] the vertical bounce.
@@ -352,7 +436,9 @@ func _solve(pose: Dictionary) -> Dictionary:
 		if part == "root":
 			continue
 		var bone: int = _part_bone[part]
-		var delta := _part_rotation(part, pose.get(part, Vector3.ZERO))
+		# _part_rotation works in the authored Y-up convention; bring it into
+		# this skeleton's own axes before it is applied.
+		var delta := _up_basis.inverse() * _part_rotation(part, pose.get(part, Vector3.ZERO)) * _up_basis
 		var parent := _skel.get_bone_parent(bone)
 		var frame := Quaternion.IDENTITY
 		if parent >= 0:
@@ -386,13 +472,14 @@ func _make_clip(root: Node3D, clip: StringName, length: float, loops: bool) -> A
 	var upper_only := UPPER_ONLY.has(clip)
 
 	var frames := maxi(int(ceil(length * FPS)), 2)
+	var edit: Dictionary = AnimStore.get_clip(_model_key, clip)
 	var tracks := {}   # bone index -> track index
 	var root_track := -1
 	for f in range(frames + 1):
 		var time := minf(float(f) / FPS, length)
 		# Looping clips wrap so the last key equals the first.
 		var phase := float(f % frames) / float(frames) if loops else minf(float(f) / float(frames), 1.0)
-		var pose := _pose_for(clip, phase)
+		var pose := _sample_edit(edit, time) if not edit.is_empty() else _pose_for(clip, phase)
 		var solved := _solve(pose)
 		for bone in solved:
 			if upper_only and _lower_bones.has(bone):

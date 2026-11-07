@@ -239,11 +239,15 @@ func _clip_for_effect(effect_type: StringName, cd) -> StringName:
 	if effect_type == &"":
 		return &"attack_ranged" if cd.primary_is_projectile else &"attack_melee"
 	match effect_type:
-		&"dash", &"teleport", &"dash_slash":
+		&"dash", &"teleport", &"dash_slash", &"chainsaw_dash":
 			return &"dash"
-		&"bone_zone", &"high_damage_shot":
+		&"bone_zone", &"high_damage_shot", &"projectile_burst", &"spike_floor", &"fire_wall", &"fire_tunnel", &"trident_spin", &"falling_stars":
 			return &"attack_heavy"
-		&"heal_pulse", &"charged_beam", &"damage_boost", &"protective_shield":
+		&"bone_melee", &"knife", &"trident", &"sword_swipe", &"spear_spikes", &"weapon_wheel":
+			return &"attack_melee"
+		&"bone_shot", &"spear", &"vine", &"fireball", &"neo_blaster", &"bone_shot_pierce":
+			return &"attack_ranged"
+		&"heal_pulse", &"charged_beam", &"damage_boost", &"protective_shield", &"speed_boost", &"blue_soul", &"judgement", &"save_load", &"armor_wheel", &"lv20", &"break", &"healing_spin", &"neo", &"omega", &"blaster_fixed", &"gaster_blaster", &"spear_flurry":
 			return &"cast"
 		_:
 			return &"attack_ranged" if cd.primary_is_projectile else &"attack_melee"

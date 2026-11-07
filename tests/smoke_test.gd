@@ -80,7 +80,9 @@ func _ready() -> void:
 		p.end_spawn_protection()
 		var hp0: float = p.current_hp
 		var shield0: float = p.shield_amount
-		p.take_damage(30.0, p)
+		# Keep the damage nonlethal so the heal check below is meaningful even
+		# for Sans, whose max HP is 1. The one-shot kill test comes later.
+		p.take_damage(minf(30.0, p.max_hp * 0.5), p)
 		await _frames(1)
 		var effective_damage: float = hp0 - p.current_hp
 		if shield0 > 0.0:

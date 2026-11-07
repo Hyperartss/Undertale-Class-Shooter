@@ -1,40 +1,46 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3 uid="uid://dmzs0b9tl6h0c"]
+[gd_resource type="Resource" script_class="ClassData" format=3]
 
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Papyrus/Papyrus.glb" id="1_vdpl0"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Items&Powers/Weapons/Bone attack/bone.glb" id="2_bone"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Items&Powers/Weapons/Bone attack/bone.glb" id="4_bone"]
 
 [resource]
 script = ExtResource("1")
-max_hp = 110.0
-move_speed = 7.0
-jump_velocity = 11.0
-gravity_scale = 1.1
-primary_attack_name = "Bone Attack"
-primary_damage = 60.0
-primary_cooldown = 2.5
-primary_range = 25.0
-primary_is_projectile = true
-primary_projectile_speed = 40.0
-primary_ammo = -1
-primary_spread_degrees = 0.0
-primary_hitscan = false
-secondary_name = "Bone Zone"
-secondary_cooldown = 12.0
-secondary_duration = 3.0
-secondary_effect_type = "bone_zone"
-secondary_range = 6.0
-secondary_effect_value = 20.0
-special_name = "Special Attack"
-special_cooldown = 45.0
-special_duration = 1.0
-special_effect_type = "high_damage_shot"
-special_effect_value = 150.0
-special_range = 30.0
-special_charge_time = 0.5
+rigged_model = ExtResource("1_vdpl0")
+rigged_height = 1.95
+rigged_yaw_degrees = 180.0
+rigged_anim_speed = 1.0
 temp_model_id = &"papyrus"
+max_hp = 130.0
+move_speed = 7.8
+jump_velocity = 11.5
+gravity_scale = 1.1
+primary_attack_name = &"Melee Bone"
+primary_effect_type = &"bone_melee"
+primary_damage = 28.0
+primary_cooldown = 0.8
+primary_range = 4.5
+primary_projectile_speed = 55.0
 projectile_color = Color(1, 0.97, 0.9, 1)
 projectile_scale = 1.5
-class_color = Color(1.0, 0.6, 0.0, 1.0)
-universe = &"Undertale"
-soul_color = Color(1.0, 0.63, 0.25, 1.0)
-class_display_name = "Papyrus"
-class_description = "Heavy hitter with slow but powerful attacks. Single high-damage bone shot, area denial bone zone, and a devastating special attack on a long cooldown."
+projectile_model = ExtResource("2_bone")
+projectile_model_length = 1.8
+secondary_name = &"Range Bone"
+secondary_cooldown = 1.5
+secondary_effect_type = &"bone_shot_pierce"
+secondary_range = 30.0
+secondary_effect_value = 24.0
+special_name = &"Blue Soul"
+special_cooldown = 26.0
+special_duration = 3.0
+special_effect_type = &"blue_soul"
+special_effect_value = 60.0
+special_range = 4.5
+class_color = Color(1, 0.6, 0, 1)
+class_display_name = &"Papyrus"
+class_description = "The straightforward pick: a wide melee bone, a piercing ranged bone, and a blue SOUL slam that makes the target heavy and slow. Generous hitboxes and no tricks - easy to learn."
+kit = &"papyrus"
+soul_color = Color(1, 0.63, 0.25, 1)
+melee_model = ExtResource("4_bone")
+melee_model_length = 0.95

@@ -6,8 +6,16 @@ class_name BaseProjectile
 @export var max_range: float = 50.0
 @export var lifetime: float = 5.0
 @export var pierce_count: int = 0
+## Status applied to whatever this hits: "karma", "burn", "root", "blue".
+@export var hit_effect: StringName = &""
+@export var hit_effect_value: float = 0.0
 @export var hit_effect_scene: PackedScene
 @export var trail_effect_scene: PackedScene
+## Optional 3D model this shot flies as (a spear, a bone, a flame...). The glow
+## sphere is hidden and the model is turned to point down the flight path.
+@export var model_scene: PackedScene
+## Metres the model is stretched to along its longest axis (0 = as authored).
+@export var model_length: float = 0.0
 
 var direction: Vector3 = Vector3.FORWARD
 var source_entity = null
@@ -17,6 +25,21 @@ var hits: Array[RID] = []
 
 @onready var collision_shape: CollisionShape3D = get_node("CollisionShape")
 @onready var mesh_instance: MeshInstance3D = get_node("MeshInstance")
+
+func _ready() -> void:
+	if model_scene != null:
+		_build_model()
+
+## Swaps the glow sphere for the weapon model: longest axis along the flight
+## direction (the mesh node is turned with look_at, so that is -Z) and centred
+## on the projectile.
+func _build_model() -> void:
+	var holder := ItemModel.build(model_scene, model_length)
+	if holder == null:
+		return
+	add_child(holder)
+	if mesh_instance != null:
+		mesh_instance.visible = false
 
 func initialize(dir: Vector3, spd: float, dmg: float, owner_entity, range: float) -> void:
 	direction = dir.normalized()
@@ -56,8 +79,11 @@ func _physics_process(delta: float) -> void:
 	distance_traveled += move_delta.length()
 	time_alive += delta
 
-## Recolours the shot (mesh + glow) for fighters with their own colour.
+## Recolours the shot (mesh + glow) for fighters with their own colour. Models
+## keep their own textures.
 func set_tint(color: Color) -> void:
+	if model_scene != null:
+		return
 	if mesh_instance == null:
 		mesh_instance = get_node_or_null(^"MeshInstance")
 	if mesh_instance != null and mesh_instance.material_override is StandardMaterial3D:
@@ -91,9 +117,15 @@ func _on_area_entered(area: Area3D) -> void:
 	if entity != null and entity.get("is_dead") != null:
 		if entity.is_dead:
 			return
+		# Asgore's trident spin bats projectiles away (and takes ownership).
+		if entity.has_method(&"reflect_projectile") and entity.reflect_projectile(self):
+			return
 		
 		hits.append(area.get_rid())
-		entity.take_damage(damage, source_entity)
+		if damage > 0.0:
+			entity.take_damage(damage, source_entity)
+		if hit_effect != &"" and entity.has_method(&"apply_hit_effect"):
+			entity.apply_hit_effect(hit_effect, hit_effect_value, source_entity)
 		_spawn_hit_effect(global_position)
 		
 		pierce_count -= 1

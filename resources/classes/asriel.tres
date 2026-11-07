@@ -1,39 +1,43 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassData" format=3]
 
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/God Asriel 1.0/GodAsriel.glb" id="1_mhkbk"]
 
 [resource]
 script = ExtResource("1")
+rigged_model = ExtResource("1_mhkbk")
+rigged_height = 2.4
+rigged_yaw_degrees = 180.0
+rigged_anim_speed = 1.0
 temp_model_id = &"asriel"
-max_hp = 130.0
+max_hp = 125.0
 move_speed = 9.0
 jump_velocity = 13.0
-gravity_scale = 1.0
-primary_attack_name = "Star Blazing"
-primary_damage = 17.0
-primary_cooldown = 0.33
-primary_range = 40.0
-primary_is_projectile = true
-primary_projectile_speed = 50.0
+primary_attack_name = &"Sword Swipe"
+primary_effect_type = &"sword_swipe"
+primary_damage = 22.0
+primary_range = 2.9
 primary_spread_degrees = 1.5
 projectile_color = Color(1, 0.95, 0.5, 1)
 projectile_scale = 1.4
-secondary_name = "Shocker Breaker"
-secondary_cooldown = 10.0
-secondary_duration = 2.5
-secondary_effect_type = "bone_zone"
-secondary_range = 5.0
-secondary_effect_value = 28.0
 zone_color = Color(0.6, 0.85, 1, 1)
-special_name = "Chaos Saber"
-special_cooldown = 32.0
-special_duration = 1.6
-special_effect_type = "charged_beam"
-special_effect_value = 90.0
-special_range = 30.0
-special_charge_time = 0.5
+secondary_name = &"Blaster"
+secondary_cooldown = 6.0
+secondary_duration = 1.0
+secondary_effect_type = &"blaster_fixed"
+secondary_range = 30.0
+secondary_effect_value = 50.0
+special_name = &"Falling Stars"
+special_cooldown = 34.0
+special_effect_type = &"falling_stars"
+special_range = 0.0
 class_color = Color(0.2, 0.2, 0.25, 1)
+class_display_name = &"Asriel"
+class_description = "An entry fighter with a clean sword swipe and a blaster that fires in one fixed direction and stays there until it finishes. The ultimate bombards the whole map with falling stars."
+kit = &"asriel"
+kit_params = {
+"star_count": 16.0,
+"star_damage": 20.0,
+"star_radius": 4.0
+}
 soul_color = Color(1, 1, 1, 1)
-universe = &"Undertale"
-class_display_name = "Asriel"
-class_description = "God of Hyperdeath. Blazing stars, a lightning field, and the Chaos Saber - a beam that cuts across the room."

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
 
 [ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Sans/Armature.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Items&Powers/Weapons/Bone attack/bone.glb" id="3_bone"]
 
 [resource]
 script = ExtResource("1")
@@ -20,36 +21,40 @@ clip_map = Dictionary[StringName, StringName]({
 &"attack_heavy": &"bone",
 &"cast": &"blaster"
 })
-max_hp = 70.0
-move_speed = 9.0
+max_hp = 1.0
+move_speed = 9.5
 jump_velocity = 13.0
 gravity_scale = 0.9
-primary_attack_name = "Gaster Blaster"
-primary_damage = 15.0
-primary_cooldown = 0.15
-primary_range = 30.0
+primary_attack_name = "Bone"
+primary_effect_type = &"bone_shot"
+primary_damage = 7.0
+primary_cooldown = 0.35
+primary_range = 32.0
 primary_is_projectile = true
-primary_projectile_speed = 60.0
+primary_projectile_speed = 58.0
 primary_ammo = -1
-primary_spread_degrees = 2.0
+primary_spread_degrees = 1.0
 primary_hitscan = false
-secondary_name = "Shortcut"
-secondary_cooldown = 5.0
+secondary_name = "Teleport"
+secondary_cooldown = 4.0
 secondary_duration = 0.15
-secondary_effect_type = "teleport"
+secondary_effect_type = &"teleport"
 secondary_range = 12.0
 secondary_effect_value = 0.0
-special_name = "Megalovania Beam"
-special_cooldown = 35.0
-special_duration = 2.0
-special_effect_type = "charged_beam"
-special_effect_value = 80.0
-special_range = 40.0
-special_charge_time = 1.0
+special_name = "Gaster Blaster"
+special_cooldown = 30.0
+special_duration = 1.1
+special_effect_type = &"gaster_blaster"
+special_effect_value = 0.0
+special_range = 34.0
+kit = &"sans"
+kit_params = {"dodge_cooldown": 2.6, "dodge_distance": 5.5, "dodge_invuln": 0.35, "karma_dps": 2.0, "blaster_dps": 60.0}
 temp_model_id = &"sans"
 projectile_color = Color(0.55, 0.85, 1, 1)
+projectile_model = ExtResource("3_bone")
+projectile_model_length = 1.8
 class_color = Color(0.3, 0.7, 1.0, 1.0)
 universe = &"Undertale"
 soul_color = Color(0.25, 0.55, 1.0, 1.0)
 class_display_name = "Sans"
-class_description = "Ranged fragger with fast projectiles and a teleport dodge. Low HP but hard to hit. Charge up a devastating beam for the ultimate."
+class_description = "1 HP but slippery: hold the dodge button to keep blinking, though the stamina bar makes tired dodges slower and shorter. He also teleports once automatically when hit, on a cooldown. Every bone leaves KARMA burning on the victim, so chip damage adds up. Teleport out of danger, and call the Gaster Blaster when they stand still."

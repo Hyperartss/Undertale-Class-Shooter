@@ -62,6 +62,7 @@ const DEATH_FALL_ANGLE := 1.40
 ## Re-exported so pose keys can be written as Part.TORSO etc.
 const Part := preload("res://scripts/anim/ps1_model.gd").Part
 const MmdRig := preload("res://scripts/anim/mmd_rig.gd")
+const AnimStore := preload("res://scripts/anim/anim_store.gd")
 const TempRig := preload("res://scripts/anim/temp_rig.gd")
 
 ## TEMP is the procedural stand-in body (scripts/anim/temp_rig.gd), used for
@@ -104,6 +105,8 @@ var _temp = null
 		enabled = value
 		visible = enabled
 
+## "/R"/"/L" -> node riding that hand (see hand_slot()).
+var _hand_slots: Dictionary = {}
 var _backend: int = Backend.NONE
 var _rig: Node3D = null
 ## True while configure() is assigning several properties, so the setters don't
@@ -130,6 +133,22 @@ var _fit_transform: Transform3D = Transform3D.IDENTITY
 var _skinned_anim: StringName = &""
 ## The converter's .rig.json when the rig's clips are generated (MMD models).
 var _mmd_info: Dictionary = {}
+## Generated-clip source and the model root it animates, kept so the animation
+## editor can rebuild the clips in place after an edit.
+var _mmd_rig = null
+var _mmd_root: Node3D = null
+## The class this animator was configured from and its untransformed body, so a
+## form change can swap models and put the base body back.
+var _class_data: Resource = null
+var _base_model: PackedScene = null
+var _base_height: float = 1.8
+## Stand-in recipe the class configured, restored when a form lapses.
+var _base_temp_id: StringName = &""
+## Current transformation ("" is the base body). See [method set_form].
+var _form: StringName = &""
+## Stops the animator's own state machine: the animation editor poses the body
+## itself through [method preview_clip_time] / [method apply_pose_now].
+var manual_pose: bool = false
 ## Game clip name the current skinned animation was chosen for.
 var _skinned_clip: StringName = &""
 ## Upper-body bone indices of the current rig, for layered attacks.
@@ -193,6 +212,11 @@ func configure(class_data: Resource) -> void:
 		model = class_data.get("model")
 	_batching = false
 	_configure_backend()
+	_class_data = class_data
+	_base_model = rigged_model
+	_base_height = rigged_height
+	_base_temp_id = temp_model_id
+	_form = &""
 	enabled = _backend != Backend.NONE
 	set_tint(class_data.get("model_tint"))
 	if _backend != Backend.NONE:
@@ -251,6 +275,8 @@ func _teardown() -> void:
 	_effect_kind = &""
 	_effect_time = 0.0
 	_temp = null
+	_mmd_rig = null
+	_mmd_root = null
 
 # ---------------------------------------------------------------- rigid rig
 
@@ -448,11 +474,14 @@ func _build_mmd_player(inst: Node3D) -> AnimationPlayer:
 				% rigged_model.resource_path)
 		return null
 	var generator := MmdRig.new()
-	var player := generator.build_player(inst, skeletons[0], sidecar)
+	var player := generator.build_player(inst, skeletons[0], sidecar,
+			StringName(rigged_model.resource_path.get_file().get_basename()))
 	if player == null:
 		return null
 	inst.add_child(player)
 	_mmd_info = sidecar
+	_mmd_rig = generator
+	_mmd_root = inst
 	return player
 
 func _find_animation_player(n: Node) -> AnimationPlayer:
@@ -691,7 +720,7 @@ func _is_cycle(clip: StringName) -> bool:
 # ------------------------------------------------------------ state machine
 
 func _process(delta: float) -> void:
-	if not enabled:
+	if not enabled or manual_pose:
 		return
 
 	if _backend == Backend.TEMP:
@@ -1151,6 +1180,43 @@ func get_effect() -> StringName:
 	return _effect_kind
 
 ## Transform applied on top of the model for procedural reactions and lean.
+## A node that rides the model's hand, for held props: a BoneAttachment3D on a
+## skinned rig (so the weapon follows the arm) and a fixed offset otherwise.
+func hand_slot(side: String = "R") -> Node3D:
+	var cached = _hand_slots.get(side)
+	if cached != null and is_instance_valid(cached) and cached.is_inside_tree():
+		return cached as Node3D
+	# A body-relative grip rather than a BoneAttachment3D: bone space is scaled
+	# and rotated differently on every rig (MMD parts, FBX rest poses), which
+	# threw props metres away from the hands. This offset matches the rest pose
+	# of both back-ends, so the prop sits in the hand on every class.
+	var holder := Node3D.new()
+	holder.name = "Hand_" + side
+	(_rig if _rig != null else self).add_child(holder)
+	holder.position = Vector3(0.38 if side == "R" else -0.38, 0.9, -0.02)
+	_hand_slots[side] = holder
+	return holder
+
+
+## Bone index of the wrist for [param side]: from the MMD part map when the
+## model has one, by name afterwards (MMD calls the wrist 手首).
+func _hand_bone(side: String) -> int:
+	if _skeleton == null:
+		return -1
+	if _mmd_rig != null and _mmd_rig._part_bone.has("wrist_" + side):
+		return int(_mmd_rig._part_bone["wrist_" + side])
+	var want_right := side == "R"
+	for i in _skeleton.get_bone_count():
+		var n := _skeleton.get_bone_name(i).to_lower()
+		if not (n.contains("hand") or n.contains("wrist") or n.contains("手首")):
+			continue
+		var is_right := n.contains("_r") or n.contains(".r") or n.ends_with("r") \
+			or n.contains("右") or n.contains("right")
+		if is_right == want_right:
+			return i
+	return -1
+
+
 func get_visual_transform() -> Transform3D:
 	return _rig.transform if _rig != null else Transform3D.IDENTITY
 
@@ -1251,13 +1317,228 @@ func _lerp_pose(a: Dictionary, b: Dictionary, w: float) -> Dictionary:
 		out[part] = (a.get(part, Vector3.ZERO)).lerp(b.get(part, Vector3.ZERO), w)
 	return out
 
-## Tints a skinned rig's materials. The rigid path keeps the source model's own
-## textures, so it has nothing to do here.
+## Tints the current body's materials by multiplying their albedo. White (or a
+## colour with no alpha) restores the model's own look, which is how ending a
+## form puts the base body back. Rigid models bake their own textures, so only
+## the skinned and stand-in bodies tint.
 func set_tint(color: Color) -> void:
-	if _backend != Backend.SKINNED or color == Color.WHITE:
+	if _backend != Backend.SKINNED and _backend != Backend.TEMP:
 		return
-	for mi in get_part_mesh_instances():
-		mi.modulate = color
+	var tint := color if color.a > 0.0 else Color.WHITE
+	var meshes := get_part_mesh_instances()
+	var tinted := false
+	for mi in meshes:
+		if mi.has_meta(&"tint_materials"):
+			tinted = true
+			break
+	if tint == Color.WHITE and not tinted:
+		return
+	for mi in meshes:
+		for material in _tintable_materials(mi):
+			var standard := material as StandardMaterial3D
+			if standard == null:
+				continue
+			if not standard.has_meta(&"base_albedo"):
+				standard.set_meta(&"base_albedo", standard.albedo_color)
+			var base: Color = standard.get_meta(&"base_albedo")
+			standard.albedo_color = Color(base.r * tint.r, base.g * tint.g,
+					base.b * tint.b, base.a)
+
+
+## Per-surface copies of [param mi]'s materials, made once so a tint can be
+## applied and undone without touching the shared imported materials.
+func _tintable_materials(mi: MeshInstance3D) -> Array:
+	if mi.has_meta(&"tint_materials"):
+		return mi.get_meta(&"tint_materials")
+	var out := []
+	# A stand-in body drives its colour through material_override, which wins
+	# over surface overrides, so the tint copy has to go back into the override.
+	if mi.material_override != null:
+		var override_copy := mi.material_override.duplicate() as Material
+		mi.material_override = override_copy
+		out.append(override_copy)
+		mi.set_meta(&"tint_materials", out)
+		return out
+	if mi.mesh == null:
+		return out
+	for surface in mi.mesh.get_surface_count():
+		var source: Material = mi.get_active_material(surface)
+		if source == null:
+			continue
+		var copy := source.duplicate() as Material
+		out.append(copy)
+		mi.set_surface_override_material(surface, copy)
+	mi.set_meta(&"tint_materials", out)
+	return out
+
+# ------------------------------------------------------- transformations
+
+## Swaps in a transformation's body (ClassData.form_models) and back. A form's
+## entry is either a rigged PackedScene or the name of a stand-in recipe in
+## temp_rig.gd (Mettaton NEO, Omega Flowey); a form with neither keeps the base
+## body and reads as ClassData.form_tints. CombatKit calls this whenever
+## [member form] changes; "" restores the class's own body.
+func set_form(form: StringName) -> void:
+	if form == _form:
+		return
+	_form = form
+	if _class_data == null:
+		return
+
+	var forms: Variant = _class_data.get("form_models")
+	var heights: Variant = _class_data.get("form_heights")
+	var tints: Variant = _class_data.get("form_tints")
+	var base_tint: Variant = _class_data.get("model_tint")
+	var tint: Color = base_tint if base_tint is Color else Color.WHITE
+	var body: PackedScene = null
+	var temp_id: StringName = &""
+	var height := _base_height
+	if form != &"":
+		if forms is Dictionary and forms.has(form):
+			var entry: Variant = forms[form]
+			if entry is PackedScene:
+				body = entry
+			elif entry is StringName or entry is String:
+				# A stand-in recipe for a form with no exported body of its own.
+				temp_id = StringName(entry)
+		if heights is Dictionary and heights.has(form):
+			height = float(heights[form])
+		if tints is Dictionary and tints.has(form):
+			tint = tints[form]
+	if body == null and temp_id == &"":
+		# No body of its own: the base body stays, and the change is its tint.
+		body = _base_model
+		temp_id = _base_temp_id
+		height = _base_height
+
+	if body != rigged_model or temp_id != temp_model_id:
+		_batching = true
+		rigged_model = body
+		temp_model_id = temp_id
+		if body == null and temp_id == &"":
+			# Back to a class that renders its own rigid model.
+			model = _class_data.get("model")
+		rigged_height = height
+		_batching = false
+		_configure_backend()
+		enabled = _backend != Backend.NONE
+		if _backend != Backend.NONE:
+			play(&"idle", true)
+	set_tint(tint)
+
+# --------------------------------------------------------- editor support
+
+## Rebuilds the animation tracks from the clips saved in AnimStore and restarts
+## the current clip. The animation editor calls this after every edit.
+func refresh_animation_library() -> void:
+	match _backend:
+		Backend.SKINNED:
+			if _mmd_rig == null or _mmd_root == null or _player == null:
+				return
+			var fresh: AnimationLibrary = _mmd_rig.build_library(_mmd_root)
+			var target: AnimationLibrary = _player.get_animation_library(&"")
+			if target == null:
+				_player.add_animation_library(&"", fresh)
+			else:
+				for clip_name in fresh.get_animation_list():
+					if target.has_animation(clip_name):
+						target.remove_animation(clip_name)
+					target.add_animation(clip_name, fresh.get_animation(clip_name))
+			_player.clear_caches()
+			_skinned_anim = &""
+		Backend.RIGID:
+			_library = PS1Anim.library()
+			var clip_name := StringName(_current.get("name", &"idle"))
+			_current = _library.get(String(clip_name), _library["idle"])
+			_pose = _evaluate(_current, _time)
+			_apply_pose()
+
+
+## Poses the body at exactly [param time] seconds into [param clip] and holds it
+## there. Set [member manual_pose] first: this bypasses the gameplay state
+## machine, so it is the editor's scrubbing path, not something entities call.
+func preview_clip_time(clip: StringName, time: float) -> void:
+	if _backend == Backend.SKINNED:
+		if _player == null:
+			return
+		var anim_name := _clip_name(clip)
+		if anim_name == &"" or not _player.has_animation(String(anim_name)):
+			return
+		var anim: Animation = _player.get_animation(String(anim_name))
+		_player.speed_scale = 1.0
+		_player.play(String(anim_name))
+		_player.seek(clampf(time, 0.0, anim.length), true)
+		_player.pause()
+		_skinned_anim = anim_name
+		_skinned_clip = clip
+	elif _backend == Backend.RIGID:
+		var found: Dictionary = _library.get(String(clip), {})
+		if found.is_empty():
+			return
+		_current = found
+		_previous = found
+		_blend = 1.0
+		_time = time
+		_pose = _evaluate(found, time)
+		_apply_pose()
+
+
+## Poses the body straight from a per-part euler pose, for the immediate
+## feedback the editor needs while a slider is being dragged. Editor only.
+func apply_pose_now(pose: Dictionary) -> void:
+	if _backend == Backend.SKINNED:
+		if _mmd_rig == null or _skeleton == null:
+			return
+		# A playing clip writes its own bone values every frame, which would
+		# overwrite this pose - the editor would show the clip, not the edit.
+		if _player != null and _player.is_playing():
+			_player.stop()
+		var solved: Dictionary = _mmd_rig.solve(pose)
+		for bone in solved:
+			_skeleton.set_bone_pose_rotation(bone, solved[bone])
+	elif _backend == Backend.RIGID:
+		_pose = pose
+		_apply_pose()
+
+
+## Key this rig's edits are saved under in AnimStore.
+func get_rig_key() -> StringName:
+	if _backend == Backend.SKINNED and rigged_model != null:
+		return StringName(rigged_model.resource_path.get_file().get_basename())
+	return AnimStore.RIGID_KEY
+
+
+## Length of [param clip] in seconds, or 0 when this body has no such clip.
+func get_clip_length(clip: StringName) -> float:
+	if _backend == Backend.SKINNED and _player != null:
+		var anim_name := _clip_name(clip)
+		if anim_name != &"" and _player.has_animation(String(anim_name)):
+			return _player.get_animation(String(anim_name)).length
+	elif _backend == Backend.RIGID and _library.has(String(clip)):
+		return float(_library[String(clip)].get("duration", 0.0))
+	return 0.0
+
+
+## Body parts this body can pose, for the animation editor's sliders.
+func get_rig_parts() -> Array:
+	if _backend == Backend.SKINNED:
+		var out := []
+		var parts: Dictionary = _mmd_info.get("parts", {})
+		for part in MmdRig.PARTS:
+			if str(parts.get(part, "")) != "":
+				out.append(part)
+		return out
+	if _backend == Backend.RIGID:
+		return ["head", "torso", "arm_l", "arm_r", "leg_l", "leg_r"]
+	return []
+
+
+## The generated pose for [param clip] at [param time] seconds, before any saved
+## edit. The editor seeds a new key from it.
+func placeholder_pose(clip: StringName, time: float) -> Dictionary:
+	if _backend == Backend.SKINNED and _mmd_rig != null:
+		return _mmd_rig.placeholder_pose(clip, time)
+	return {}
 
 ## Compatibility shim for older call sites.
 func set_snap(_enabled_snap: bool, _strength: float, _jitter: float) -> void:

@@ -1,0 +1,123 @@
+{
+ "source": "PMX.pmx",
+ "bone_count": 7,
+ "min_y": -34.389427185058594,
+ "max_y": 44.7673225402832,
+ "parts": {
+  "root": "Center",
+  "hips": null,
+  "spine": "Center",
+  "spine2": null,
+  "neck": null,
+  "head": "Center",
+  "shoulder_L": null,
+  "shoulder_R": null,
+  "arm_L": "Arm_L",
+  "arm_R": "Arm_R",
+  "elbow_L": "Elbow_L",
+  "elbow_R": "Elbow_R",
+  "wrist_L": null,
+  "wrist_R": null,
+  "thigh_L": null,
+  "thigh_R": null,
+  "knee_L": null,
+  "knee_R": null,
+  "ankle_L": null,
+  "ankle_R": null,
+  "toe_L": null,
+  "toe_R": null
+ },
+ "bones": [
+  {
+   "name": "Center",
+   "jp": "センター",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Arm_L",
+   "jp": "Arm_L",
+   "parent": "Center",
+   "rest": [
+    32.601741790771484,
+    -1.211063027381897,
+    -0.0
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Elbow_L",
+   "jp": "Elbow_L",
+   "parent": "Arm_L",
+   "rest": [
+    32.01832962036133,
+    -10.310580253601074,
+    -0.0
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Hand_L",
+   "jp": "Hand_L",
+   "parent": "Elbow_L",
+   "rest": [
+    29.94586944580078,
+    -18.07391929626465,
+    -0.0
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Arm_R",
+   "jp": "Arm_R",
+   "parent": "Center",
+   "rest": [
+    -32.601741790771484,
+    -1.211063027381897,
+    -0.0
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Elbow_R",
+   "jp": "Elbow_R",
+   "parent": "Arm_R",
+   "rest": [
+    -32.01832962036133,
+    -10.310580253601074,
+    -0.0
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Hand_R",
+   "jp": "Hand_R",
+   "parent": "Elbow_R",
+   "rest": [
+    -29.94586944580078,
+    -18.07391929626465,
+    -0.0
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  }
+ ]
+}

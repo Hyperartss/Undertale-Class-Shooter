@@ -280,6 +280,8 @@ func _role(cd: ClassData) -> String:
 	return "  /  ".join(parts)
 
 func _primary_blurb(cd: ClassData) -> String:
+	if cd.primary_effect_type == &"weapon_wheel":
+		return "weapon wheel (hold M1), %.2fs" % cd.primary_cooldown
 	var pellets := maxi(cd.primary_pellets, 1)
 	var dmg := ("%d x%d" % [int(cd.primary_damage), pellets]) if pellets > 1 else str(int(cd.primary_damage))
 	if cd.primary_is_projectile:

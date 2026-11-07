@@ -1,37 +1,53 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassData" format=3]
 
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Mettaton/Mettaton EX/MettatonEX.glb" id="1_xdabj"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Mettaton/Mettaton NEO/MettatonNEO.glb" id="2_neo"]
 
 [resource]
 script = ExtResource("1")
+rigged_model = ExtResource("1_xdabj")
+rigged_height = 2.05
+form_models = {
+&"neo": ExtResource("2_neo")
+}
+form_heights = {
+&"neo": 2.35
+}
+form_tints = {
+&"neo": Color(0.8, 0.32, 0.42, 1)
+}
+rigged_yaw_degrees = 180.0
+rigged_anim_speed = 1.0
 temp_model_id = &"mettaton"
-max_hp = 95.0
+max_hp = 110.0
 move_speed = 9.5
 jump_velocity = 13.5
-gravity_scale = 1.0
-primary_attack_name = "Arm Blaster"
-primary_damage = 11.0
-primary_cooldown = 0.14
-primary_range = 34.0
-primary_is_projectile = true
+primary_attack_name = &"Chainsaw Dash"
+primary_effect_type = &"chainsaw_dash"
+primary_damage = 30.0
+primary_cooldown = 1.2
+primary_range = 8.0
 primary_projectile_speed = 70.0
-primary_spread_degrees = 2.5
 projectile_color = Color(1, 0.35, 0.7, 1)
 projectile_scale = 0.9
-secondary_name = "Showstopper"
-secondary_cooldown = 4.5
-secondary_duration = 0.2
-secondary_effect_type = "dash"
-secondary_range = 10.0
-secondary_effect_value = 10.0
-special_name = "Ratings Boost"
-special_cooldown = 24.0
-special_duration = 7.0
-special_effect_type = "damage_boost"
-special_effect_value = 1.6
-special_range = 0.0
+secondary_name = &"Healing Spin"
+secondary_duration = 1.6
+secondary_effect_type = &"healing_spin"
+secondary_range = 30.0
+secondary_effect_value = 16.0
+special_name = &"Mettaton NEO"
+special_cooldown = 32.0
+special_duration = 12.0
+special_effect_type = &"neo"
+special_range = 30.0
 class_color = Color(1, 0.35, 0.65, 1)
+class_display_name = &"Mettaton"
+class_description = "The longer he stays alive the better he gets: 10 views per second, and every 300 views is another rating buff. Chainsaw dash to open, spin to heal himself, and go NEO for a tankier, stronger form whose spin becomes an arm blaster and doubles view gain."
+kit = &"mettaton"
+kit_params = {
+"chainsaw_damage": 34.0,
+"chainsaw_distance": 7.0,
+"neo_blast": 14.0
+}
 soul_color = Color(1, 0.9, 0.2, 1)
-universe = &"Undertale"
-class_display_name = "Mettaton"
-class_description = "The star of the show. Rapid-fire arm blaster, a quick dash, and a ratings boost that makes every shot hit harder."

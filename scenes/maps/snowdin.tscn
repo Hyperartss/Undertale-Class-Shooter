@@ -1,4 +1,4 @@
-[gd_scene load_steps=586 format=3 uid="uid://map_snowdin"]
+[gd_scene load_steps=721 format=3 uid="uid://map_snowdin"]
 
 [ext_resource type="PackedScene" path="res://scenes/entities/spawn_point.tscn" id="spawn"]
 
@@ -201,11 +201,102 @@ size = Vector3(2, 9, 92)
 [sub_resource type="BoxShape3D" id="Shape_SnowBank_W"]
 size = Vector3(2, 9, 92)
 
-[sub_resource type="BoxMesh" id="Mesh_ShopInn"]
-size = Vector3(26, 6.0, 16)
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_N_0"]
+size = Vector3(11.3, 6.0, 0.8)
 
-[sub_resource type="BoxShape3D" id="Shape_ShopInn"]
-size = Vector3(26, 6.0, 16)
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_N_0"]
+size = Vector3(11.3, 6.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_N_1"]
+size = Vector3(11.3, 6.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_N_1"]
+size = Vector3(11.3, 6.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_N_Lintel0"]
+size = Vector3(3.4, 2.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_N_Lintel0"]
+size = Vector3(3.4, 2.4, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_S_0"]
+size = Vector3(11.3, 6.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_S_0"]
+size = Vector3(11.3, 6.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_S_1"]
+size = Vector3(11.3, 6.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_S_1"]
+size = Vector3(11.3, 6.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_S_Lintel0"]
+size = Vector3(3.4, 2.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_S_Lintel0"]
+size = Vector3(3.4, 2.4, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_W_0"]
+size = Vector3(0.8, 6.0, 16)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_W_0"]
+size = Vector3(0.8, 6.0, 16)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_E_0"]
+size = Vector3(0.8, 6.0, 16)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_E_0"]
+size = Vector3(0.8, 6.0, 16)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_Roof"]
+size = Vector3(26.4, 0.45, 16.4)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_Roof"]
+size = Vector3(26.4, 0.45, 16.4)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_UpperW"]
+size = Vector3(20.2, 0.3, 14)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_UpperW"]
+size = Vector3(20.2, 0.3, 14)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_UpperN"]
+size = Vector3(3.8, 0.3, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_UpperN"]
+size = Vector3(3.8, 0.3, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopInn_UpperS"]
+size = Vector3(3.8, 0.3, 7.4122)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopInn_UpperS"]
+size = Vector3(3.8, 0.3, 7.4122)
+
+[sub_resource type="PrismMesh" id="Mesh_ShopInn_Stair"]
+left_to_right = 0.0
+size = Vector3(5.8878, 3.0, 3.8)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_ShopInn_Stair"]
+points = PackedVector3Array(-2.9439, -1.5, -1.9, 2.9439, -1.5, -1.9, -2.9439, 1.5, -1.9, -2.9439, -1.5, 1.9, 2.9439, -1.5, 1.9, -2.9439, 1.5, 1.9)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopCounter"]
+size = Vector3(7.0, 1.1, 1.3)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopCounter"]
+size = Vector3(7.0, 1.1, 1.3)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopShelf"]
+size = Vector3(9.0, 2.2, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopShelf"]
+size = Vector3(9.0, 2.2, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopShelf2"]
+size = Vector3(0.8, 2.2, 5.0)
+
+[sub_resource type="BoxShape3D" id="Shape_ShopShelf2"]
+size = Vector3(0.8, 2.2, 5.0)
 
 [sub_resource type="PrismMesh" id="Mesh_ShopInnRamp"]
 left_to_right = 0.0
@@ -329,11 +420,102 @@ size = Vector3(4, 6.0, 6.5)
 [sub_resource type="BoxShape3D" id="Shape_GrillbysLanding"]
 size = Vector3(4, 6.0, 6.5)
 
-[sub_resource type="BoxMesh" id="Mesh_Librarby"]
-size = Vector3(20, 7.0, 15)
+[sub_resource type="BoxMesh" id="Mesh_Librarby_N_0"]
+size = Vector3(8.3, 7.0, 0.8)
 
-[sub_resource type="BoxShape3D" id="Shape_Librarby"]
-size = Vector3(20, 7.0, 15)
+[sub_resource type="BoxShape3D" id="Shape_Librarby_N_0"]
+size = Vector3(8.3, 7.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_N_1"]
+size = Vector3(8.3, 7.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_N_1"]
+size = Vector3(8.3, 7.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_N_Lintel0"]
+size = Vector3(3.4, 3.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_N_Lintel0"]
+size = Vector3(3.4, 3.4, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_S_0"]
+size = Vector3(8.3, 7.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_S_0"]
+size = Vector3(8.3, 7.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_S_1"]
+size = Vector3(8.3, 7.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_S_1"]
+size = Vector3(8.3, 7.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_S_Lintel0"]
+size = Vector3(3.4, 3.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_S_Lintel0"]
+size = Vector3(3.4, 3.4, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_W_0"]
+size = Vector3(0.8, 7.0, 15)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_W_0"]
+size = Vector3(0.8, 7.0, 15)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_E_0"]
+size = Vector3(0.8, 7.0, 15)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_E_0"]
+size = Vector3(0.8, 7.0, 15)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_Roof"]
+size = Vector3(20.4, 0.45, 15.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_Roof"]
+size = Vector3(20.4, 0.45, 15.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_UpperW"]
+size = Vector3(14.2, 0.3, 13)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_UpperW"]
+size = Vector3(14.2, 0.3, 13)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_UpperN"]
+size = Vector3(3.8, 0.3, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_UpperN"]
+size = Vector3(3.8, 0.3, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Librarby_UpperS"]
+size = Vector3(3.8, 0.3, 5.2346)
+
+[sub_resource type="BoxShape3D" id="Shape_Librarby_UpperS"]
+size = Vector3(3.8, 0.3, 5.2346)
+
+[sub_resource type="PrismMesh" id="Mesh_Librarby_Stair"]
+left_to_right = 0.0
+size = Vector3(7.0654, 3.6, 3.8)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_Librarby_Stair"]
+points = PackedVector3Array(-3.5327, -1.8, -1.9, 3.5327, -1.8, -1.9, -3.5327, 1.8, -1.9, -3.5327, -1.8, 1.9, 3.5327, -1.8, 1.9, -3.5327, 1.8, 1.9)
+
+[sub_resource type="BoxMesh" id="Mesh_Bookcase"]
+size = Vector3(0.8, 2.5, 5.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Bookcase"]
+size = Vector3(0.8, 2.5, 5.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Bookcase_2"]
+size = Vector3(0.8, 2.5, 5.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Bookcase_2"]
+size = Vector3(0.8, 2.5, 5.0)
+
+[sub_resource type="BoxMesh" id="Mesh_ReadingTable"]
+size = Vector3(4.0, 0.9, 2.0)
+
+[sub_resource type="BoxShape3D" id="Shape_ReadingTable"]
+size = Vector3(4.0, 0.9, 2.0)
 
 [sub_resource type="PrismMesh" id="Mesh_LibrarbyRamp"]
 left_to_right = 0.0
@@ -348,11 +530,108 @@ size = Vector3(6, 7.0, 3.5)
 [sub_resource type="BoxShape3D" id="Shape_LibrarbyLanding"]
 size = Vector3(6, 7.0, 3.5)
 
-[sub_resource type="BoxMesh" id="Mesh_SkeleHouse"]
-size = Vector3(22, 8.0, 16)
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_N_0"]
+size = Vector3(9.3, 8.0, 0.8)
 
-[sub_resource type="BoxShape3D" id="Shape_SkeleHouse"]
-size = Vector3(22, 8.0, 16)
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_N_0"]
+size = Vector3(9.3, 8.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_N_1"]
+size = Vector3(9.3, 8.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_N_1"]
+size = Vector3(9.3, 8.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_N_Lintel0"]
+size = Vector3(3.4, 4.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_N_Lintel0"]
+size = Vector3(3.4, 4.4, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_S_0"]
+size = Vector3(9.3, 8.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_S_0"]
+size = Vector3(9.3, 8.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_S_1"]
+size = Vector3(9.3, 8.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_S_1"]
+size = Vector3(9.3, 8.0, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_S_Lintel0"]
+size = Vector3(3.4, 4.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_S_Lintel0"]
+size = Vector3(3.4, 4.4, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_W_0"]
+size = Vector3(0.8, 8.0, 16)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_W_0"]
+size = Vector3(0.8, 8.0, 16)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_E_0"]
+size = Vector3(0.8, 8.0, 16)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_E_0"]
+size = Vector3(0.8, 8.0, 16)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_Roof"]
+size = Vector3(22.4, 0.45, 16.4)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_Roof"]
+size = Vector3(22.4, 0.45, 16.4)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_UpperW"]
+size = Vector3(16.2, 0.3, 14)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_UpperW"]
+size = Vector3(16.2, 0.3, 14)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_UpperN"]
+size = Vector3(3.8, 0.3, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_UpperN"]
+size = Vector3(3.8, 0.3, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_SkeleHouse_UpperS"]
+size = Vector3(3.8, 0.3, 5.4496)
+
+[sub_resource type="BoxShape3D" id="Shape_SkeleHouse_UpperS"]
+size = Vector3(3.8, 0.3, 5.4496)
+
+[sub_resource type="PrismMesh" id="Mesh_SkeleHouse_Stair"]
+left_to_right = 0.0
+size = Vector3(7.8504, 4.0, 3.8)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_SkeleHouse_Stair"]
+points = PackedVector3Array(-3.9252, -2.0, -1.9, 3.9252, -2.0, -1.9, -3.9252, 2.0, -1.9, -3.9252, -2.0, 1.9, 3.9252, -2.0, 1.9, -3.9252, 2.0, 1.9)
+
+[sub_resource type="BoxMesh" id="Mesh_Sofa"]
+size = Vector3(4.0, 1.1, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Sofa"]
+size = Vector3(4.0, 1.1, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_KitchenCounter"]
+size = Vector3(5.0, 1.0, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_KitchenCounter"]
+size = Vector3(5.0, 1.0, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Bed"]
+size = Vector3(2.2, 1.0, 3.6)
+
+[sub_resource type="BoxShape3D" id="Shape_Bed"]
+size = Vector3(2.2, 1.0, 3.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Desk"]
+size = Vector3(2.4, 0.9, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Desk"]
+size = Vector3(2.4, 0.9, 1.4)
 
 [sub_resource type="PrismMesh" id="Mesh_SkeleRamp"]
 left_to_right = 0.0
@@ -743,6 +1022,36 @@ size = Vector3(0.8, 1.4, 0.8)
 [sub_resource type="BoxShape3D" id="Shape_Mailbox_2"]
 size = Vector3(0.8, 1.4, 0.8)
 
+[sub_resource type="BoxMesh" id="Mesh_Sled"]
+size = Vector3(4.2, 0.8, 1.6)
+
+[sub_resource type="BoxShape3D" id="Shape_Sled"]
+size = Vector3(4.2, 0.8, 1.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate"]
+size = Vector3(2.2, 1.4, 2.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate"]
+size = Vector3(2.2, 1.4, 2.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate_2"]
+size = Vector3(1.6, 1.0, 1.6)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate_2"]
+size = Vector3(1.6, 1.0, 1.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate_3"]
+size = Vector3(1.4, 2.2, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate_3"]
+size = Vector3(1.4, 2.2, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_MarketStall"]
+size = Vector3(5.0, 2.2, 2.0)
+
+[sub_resource type="BoxShape3D" id="Shape_MarketStall"]
+size = Vector3(5.0, 2.2, 2.0)
+
 [sub_resource type="CylinderMesh" id="Mesh_SnowmanBase"]
 top_radius = 1.1
 bottom_radius = 1.1
@@ -1124,20 +1433,53 @@ rings = 1
 height = 3.4407
 radius = 0.5161
 
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Parapet"]
+size = Vector3(26.4, 0.5, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Parapet_2"]
+size = Vector3(26.4, 0.5, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Parapet_3"]
+size = Vector3(0.25, 0.5, 16.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Parapet_4"]
+size = Vector3(0.25, 0.5, 16.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Rail"]
+size = Vector3(4.0, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Rail_2"]
+size = Vector3(4.0, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_RailW"]
+size = Vector3(0.12, 0.12, 6.3878)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_WinS"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_WinN"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_WinS2"]
+size = Vector3(1.8, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_WinN2"]
+size = Vector3(1.8, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_WinS_2"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_WinN_2"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_WinS2_2"]
+size = Vector3(1.8, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_WinN2_2"]
+size = Vector3(1.8, 1.3, 0.16)
+
 [sub_resource type="BoxMesh" id="Mesh_D_ShopInn_RoofSnow"]
-size = Vector3(26.4, 0.25, 16.4)
-
-[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Eave"]
-size = Vector3(27.2, 0.4, 17.2)
-
-[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Door"]
-size = Vector3(2.2, 3.4, 0.2)
-
-[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Win"]
-size = Vector3(1.8, 1.6, 0.2)
-
-[sub_resource type="BoxMesh" id="Mesh_D_ShopInn_Win_2"]
-size = Vector3(1.8, 1.6, 0.2)
+size = Vector3(26.4, 0.2, 16.4)
 
 [sub_resource type="BoxMesh" id="Mesh_D_Grillbys_RoofSnow"]
 size = Vector3(24.4, 0.25, 18.4)
@@ -1176,35 +1518,101 @@ size = Vector3(0.8, 2.0, 0.8)
 [sub_resource type="BoxMesh" id="Mesh_D_GrillbysSign"]
 size = Vector3(8, 1.4, 0.3)
 
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Parapet"]
+size = Vector3(20.4, 0.5, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Parapet_2"]
+size = Vector3(20.4, 0.5, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Parapet_3"]
+size = Vector3(0.25, 0.5, 15.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Parapet_4"]
+size = Vector3(0.25, 0.5, 15.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Rail"]
+size = Vector3(4.0, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Rail_2"]
+size = Vector3(4.0, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_RailW"]
+size = Vector3(0.12, 0.12, 7.5654)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_WinS"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_WinN"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_WinS2"]
+size = Vector3(1.8, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_WinN2"]
+size = Vector3(1.8, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_WinS_2"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_WinN_2"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_WinS2_2"]
+size = Vector3(1.8, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Librarby_WinN2_2"]
+size = Vector3(1.8, 1.3, 0.16)
+
 [sub_resource type="BoxMesh" id="Mesh_D_Librarby_RoofSnow"]
-size = Vector3(20.4, 0.25, 15.4)
+size = Vector3(20.4, 0.2, 15.4)
 
-[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Eave"]
-size = Vector3(21.2, 0.4, 16.2)
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Parapet"]
+size = Vector3(22.4, 0.5, 0.25)
 
-[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Door"]
-size = Vector3(2.2, 3.4, 0.2)
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Parapet_2"]
+size = Vector3(22.4, 0.5, 0.25)
 
-[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Win"]
-size = Vector3(1.8, 1.6, 0.2)
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Parapet_3"]
+size = Vector3(0.25, 0.5, 16.4)
 
-[sub_resource type="BoxMesh" id="Mesh_D_Librarby_Win_2"]
-size = Vector3(1.8, 1.6, 0.2)
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Parapet_4"]
+size = Vector3(0.25, 0.5, 16.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Rail"]
+size = Vector3(4.0, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Rail_2"]
+size = Vector3(4.0, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_RailW"]
+size = Vector3(0.12, 0.12, 8.3504)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_WinS"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_WinN"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_WinS2"]
+size = Vector3(1.8, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_WinN2"]
+size = Vector3(1.8, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_WinS_2"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_WinN_2"]
+size = Vector3(1.8, 1.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_WinS2_2"]
+size = Vector3(1.8, 1.3, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_WinN2_2"]
+size = Vector3(1.8, 1.3, 0.16)
 
 [sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_RoofSnow"]
-size = Vector3(22.4, 0.25, 16.4)
-
-[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Eave"]
-size = Vector3(23.2, 0.4, 17.2)
-
-[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Door"]
-size = Vector3(2.2, 3.4, 0.2)
-
-[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Win"]
-size = Vector3(1.8, 1.6, 0.2)
-
-[sub_resource type="BoxMesh" id="Mesh_D_SkeleHouse_Win_2"]
-size = Vector3(1.8, 1.6, 0.2)
+size = Vector3(22.4, 0.2, 16.4)
 
 [sub_resource type="SphereMesh" id="Mesh_D_XmasLight"]
 radius = 0.18
@@ -3208,15 +3616,165 @@ material_override = SubResource("Mat_Snow")
 [node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SnowBank_W"]
 shape = SubResource("Shape_SnowBank_W")
 
-[node name="ShopInn" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
-position = Vector3(-47.0, 3.0, -22.0)
+[node name="ShopInn_N_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-54.35, 3.0, -29.6)
 
-[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn"]
-mesh = SubResource("Mesh_ShopInn")
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_N_0"]
+mesh = SubResource("Mesh_ShopInn_N_0")
 material_override = SubResource("Mat_Logs")
 
-[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn"]
-shape = SubResource("Shape_ShopInn")
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_N_0"]
+shape = SubResource("Shape_ShopInn_N_0")
+
+[node name="ShopInn_N_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-39.65, 3.0, -29.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_N_1"]
+mesh = SubResource("Mesh_ShopInn_N_1")
+material_override = SubResource("Mat_Logs")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_N_1"]
+shape = SubResource("Shape_ShopInn_N_1")
+
+[node name="ShopInn_N_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-47.0, 4.8, -29.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_N_Lintel0"]
+mesh = SubResource("Mesh_ShopInn_N_Lintel0")
+material_override = SubResource("Mat_Logs")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_N_Lintel0"]
+shape = SubResource("Shape_ShopInn_N_Lintel0")
+
+[node name="ShopInn_S_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-54.35, 3.0, -14.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_S_0"]
+mesh = SubResource("Mesh_ShopInn_S_0")
+material_override = SubResource("Mat_Logs")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_S_0"]
+shape = SubResource("Shape_ShopInn_S_0")
+
+[node name="ShopInn_S_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-39.65, 3.0, -14.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_S_1"]
+mesh = SubResource("Mesh_ShopInn_S_1")
+material_override = SubResource("Mat_Logs")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_S_1"]
+shape = SubResource("Shape_ShopInn_S_1")
+
+[node name="ShopInn_S_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-47.0, 4.8, -14.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_S_Lintel0"]
+mesh = SubResource("Mesh_ShopInn_S_Lintel0")
+material_override = SubResource("Mat_Logs")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_S_Lintel0"]
+shape = SubResource("Shape_ShopInn_S_Lintel0")
+
+[node name="ShopInn_W_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-59.6, 3.0, -22.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_W_0"]
+mesh = SubResource("Mesh_ShopInn_W_0")
+material_override = SubResource("Mat_Logs")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_W_0"]
+shape = SubResource("Shape_ShopInn_W_0")
+
+[node name="ShopInn_E_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-34.4, 3.0, -22.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_E_0"]
+mesh = SubResource("Mesh_ShopInn_E_0")
+material_override = SubResource("Mat_Logs")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_E_0"]
+shape = SubResource("Shape_ShopInn_E_0")
+
+[node name="ShopInn_Roof" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-47.0, 5.775, -22.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_Roof"]
+mesh = SubResource("Mesh_ShopInn_Roof")
+material_override = SubResource("Mat_Roof")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_Roof"]
+shape = SubResource("Shape_ShopInn_Roof")
+
+[node name="ShopInn_UpperW" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-48.9, 2.85, -22.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_UpperW"]
+mesh = SubResource("Mesh_ShopInn_UpperW")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_UpperW"]
+shape = SubResource("Shape_ShopInn_UpperW")
+
+[node name="ShopInn_UpperN" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-36.9, 2.85, -28.9)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_UpperN"]
+mesh = SubResource("Mesh_ShopInn_UpperN")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_UpperN"]
+shape = SubResource("Shape_ShopInn_UpperN")
+
+[node name="ShopInn_UpperS" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-36.9, 2.85, -18.7061)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_UpperS"]
+mesh = SubResource("Mesh_ShopInn_UpperS")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_UpperS"]
+shape = SubResource("Shape_ShopInn_UpperS")
+
+[node name="ShopInn_Stair" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -36.8, 1.5, -25.3561)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_Stair"]
+mesh = SubResource("Mesh_ShopInn_Stair")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopInn_Stair"]
+shape = SubResource("Shape_ShopInn_Stair")
+
+[node name="ShopCounter" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-54, 0.55, -18.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopCounter"]
+mesh = SubResource("Mesh_ShopCounter")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopCounter"]
+shape = SubResource("Shape_ShopCounter")
+
+[node name="ShopShelf" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-54, 1.1, -28.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopShelf"]
+mesh = SubResource("Mesh_ShopShelf")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopShelf"]
+shape = SubResource("Shape_ShopShelf")
+
+[node name="ShopShelf2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-59.0, 1.1, -22)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ShopShelf2"]
+mesh = SubResource("Mesh_ShopShelf2")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ShopShelf2"]
+shape = SubResource("Shape_ShopShelf2")
 
 [node name="ShopInnRamp" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
 transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -31.8, 3.0, -21.9)
@@ -3418,15 +3976,165 @@ material_override = SubResource("Mat_Brick")
 [node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GrillbysLanding"]
 shape = SubResource("Shape_GrillbysLanding")
 
-[node name="Librarby" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
-position = Vector3(40.0, 3.5, -22.5)
+[node name="Librarby_N_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(34.15, 3.5, -29.6)
 
-[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby"]
-mesh = SubResource("Mesh_Librarby")
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_N_0"]
+mesh = SubResource("Mesh_Librarby_N_0")
 material_override = SubResource("Mat_Wood")
 
-[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby"]
-shape = SubResource("Shape_Librarby")
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_N_0"]
+shape = SubResource("Shape_Librarby_N_0")
+
+[node name="Librarby_N_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(45.85, 3.5, -29.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_N_1"]
+mesh = SubResource("Mesh_Librarby_N_1")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_N_1"]
+shape = SubResource("Shape_Librarby_N_1")
+
+[node name="Librarby_N_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(40.0, 5.3, -29.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_N_Lintel0"]
+mesh = SubResource("Mesh_Librarby_N_Lintel0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_N_Lintel0"]
+shape = SubResource("Shape_Librarby_N_Lintel0")
+
+[node name="Librarby_S_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(34.15, 3.5, -15.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_S_0"]
+mesh = SubResource("Mesh_Librarby_S_0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_S_0"]
+shape = SubResource("Shape_Librarby_S_0")
+
+[node name="Librarby_S_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(45.85, 3.5, -15.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_S_1"]
+mesh = SubResource("Mesh_Librarby_S_1")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_S_1"]
+shape = SubResource("Shape_Librarby_S_1")
+
+[node name="Librarby_S_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(40.0, 5.3, -15.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_S_Lintel0"]
+mesh = SubResource("Mesh_Librarby_S_Lintel0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_S_Lintel0"]
+shape = SubResource("Shape_Librarby_S_Lintel0")
+
+[node name="Librarby_W_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(30.4, 3.5, -22.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_W_0"]
+mesh = SubResource("Mesh_Librarby_W_0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_W_0"]
+shape = SubResource("Shape_Librarby_W_0")
+
+[node name="Librarby_E_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(49.6, 3.5, -22.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_E_0"]
+mesh = SubResource("Mesh_Librarby_E_0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_E_0"]
+shape = SubResource("Shape_Librarby_E_0")
+
+[node name="Librarby_Roof" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(40.0, 6.775, -22.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_Roof"]
+mesh = SubResource("Mesh_Librarby_Roof")
+material_override = SubResource("Mat_Roof")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_Roof"]
+shape = SubResource("Shape_Librarby_Roof")
+
+[node name="Librarby_UpperW" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(38.1, 3.45, -22.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_UpperW"]
+mesh = SubResource("Mesh_Librarby_UpperW")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_UpperW"]
+shape = SubResource("Shape_Librarby_UpperW")
+
+[node name="Librarby_UpperN" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(47.1, 3.45, -28.9)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_UpperN"]
+mesh = SubResource("Mesh_Librarby_UpperN")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_UpperN"]
+shape = SubResource("Shape_Librarby_UpperN")
+
+[node name="Librarby_UpperS" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(47.1, 3.45, -18.6173)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_UpperS"]
+mesh = SubResource("Mesh_Librarby_UpperS")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_UpperS"]
+shape = SubResource("Shape_Librarby_UpperS")
+
+[node name="Librarby_Stair" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 47.2, 1.8, -24.7673)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Librarby_Stair"]
+mesh = SubResource("Mesh_Librarby_Stair")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Librarby_Stair"]
+shape = SubResource("Shape_Librarby_Stair")
+
+[node name="Bookcase" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(34, 1.25, -27.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Bookcase"]
+mesh = SubResource("Mesh_Bookcase")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Bookcase"]
+shape = SubResource("Shape_Bookcase")
+
+[node name="Bookcase_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(42, 1.25, -27.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Bookcase_2"]
+mesh = SubResource("Mesh_Bookcase_2")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Bookcase_2"]
+shape = SubResource("Shape_Bookcase_2")
+
+[node name="ReadingTable" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(38, 0.45, -22)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/ReadingTable"]
+mesh = SubResource("Mesh_ReadingTable")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/ReadingTable"]
+shape = SubResource("Shape_ReadingTable")
 
 [node name="LibrarbyRamp" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
 transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 54.0, 3.5, -21.0)
@@ -3448,15 +4156,175 @@ material_override = SubResource("Mat_Wood")
 [node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/LibrarbyLanding"]
 shape = SubResource("Shape_LibrarbyLanding")
 
-[node name="SkeleHouse" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
-position = Vector3(-37.0, 4.0, 23.0)
+[node name="SkeleHouse_N_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-43.35, 4.0, 15.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse"]
-mesh = SubResource("Mesh_SkeleHouse")
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_N_0"]
+mesh = SubResource("Mesh_SkeleHouse_N_0")
 material_override = SubResource("Mat_Wood")
 
-[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse"]
-shape = SubResource("Shape_SkeleHouse")
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_N_0"]
+shape = SubResource("Shape_SkeleHouse_N_0")
+
+[node name="SkeleHouse_N_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-30.65, 4.0, 15.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_N_1"]
+mesh = SubResource("Mesh_SkeleHouse_N_1")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_N_1"]
+shape = SubResource("Shape_SkeleHouse_N_1")
+
+[node name="SkeleHouse_N_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-37.0, 5.8, 15.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_N_Lintel0"]
+mesh = SubResource("Mesh_SkeleHouse_N_Lintel0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_N_Lintel0"]
+shape = SubResource("Shape_SkeleHouse_N_Lintel0")
+
+[node name="SkeleHouse_S_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-43.35, 4.0, 30.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_S_0"]
+mesh = SubResource("Mesh_SkeleHouse_S_0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_S_0"]
+shape = SubResource("Shape_SkeleHouse_S_0")
+
+[node name="SkeleHouse_S_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-30.65, 4.0, 30.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_S_1"]
+mesh = SubResource("Mesh_SkeleHouse_S_1")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_S_1"]
+shape = SubResource("Shape_SkeleHouse_S_1")
+
+[node name="SkeleHouse_S_Lintel0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-37.0, 5.8, 30.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_S_Lintel0"]
+mesh = SubResource("Mesh_SkeleHouse_S_Lintel0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_S_Lintel0"]
+shape = SubResource("Shape_SkeleHouse_S_Lintel0")
+
+[node name="SkeleHouse_W_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-47.6, 4.0, 23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_W_0"]
+mesh = SubResource("Mesh_SkeleHouse_W_0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_W_0"]
+shape = SubResource("Shape_SkeleHouse_W_0")
+
+[node name="SkeleHouse_E_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-26.4, 4.0, 23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_E_0"]
+mesh = SubResource("Mesh_SkeleHouse_E_0")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_E_0"]
+shape = SubResource("Shape_SkeleHouse_E_0")
+
+[node name="SkeleHouse_Roof" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-37.0, 7.775, 23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_Roof"]
+mesh = SubResource("Mesh_SkeleHouse_Roof")
+material_override = SubResource("Mat_Roof")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_Roof"]
+shape = SubResource("Shape_SkeleHouse_Roof")
+
+[node name="SkeleHouse_UpperW" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-38.9, 3.85, 23.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_UpperW"]
+mesh = SubResource("Mesh_SkeleHouse_UpperW")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_UpperW"]
+shape = SubResource("Shape_SkeleHouse_UpperW")
+
+[node name="SkeleHouse_UpperN" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-28.9, 3.85, 16.1)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_UpperN"]
+mesh = SubResource("Mesh_SkeleHouse_UpperN")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_UpperN"]
+shape = SubResource("Shape_SkeleHouse_UpperN")
+
+[node name="SkeleHouse_UpperS" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-28.9, 3.85, 27.2752)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_UpperS"]
+mesh = SubResource("Mesh_SkeleHouse_UpperS")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_UpperS"]
+shape = SubResource("Shape_SkeleHouse_UpperS")
+
+[node name="SkeleHouse_Stair" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -28.8, 2.0, 20.6252)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_Stair"]
+mesh = SubResource("Mesh_SkeleHouse_Stair")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SkeleHouse_Stair"]
+shape = SubResource("Shape_SkeleHouse_Stair")
+
+[node name="Sofa" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-42, 0.55, 25)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Sofa"]
+mesh = SubResource("Mesh_Sofa")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Sofa"]
+shape = SubResource("Shape_Sofa")
+
+[node name="KitchenCounter" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-31, 0.5, 29)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/KitchenCounter"]
+mesh = SubResource("Mesh_KitchenCounter")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/KitchenCounter"]
+shape = SubResource("Shape_KitchenCounter")
+
+[node name="Bed" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-45, 0.5, 28)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Bed"]
+mesh = SubResource("Mesh_Bed")
+material_override = SubResource("Mat_Roof")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Bed"]
+shape = SubResource("Shape_Bed")
+
+[node name="Desk" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-42, 0.45, 20)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Desk"]
+mesh = SubResource("Mesh_Desk")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Desk"]
+shape = SubResource("Shape_Desk")
 
 [node name="SkeleRamp" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -24.2, 4.0, 21.5)
@@ -3878,6 +4746,56 @@ material_override = SubResource("Mat_Metal")
 [node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Mailbox_2"]
 shape = SubResource("Shape_Mailbox_2")
 
+[node name="Sled" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(0, 0.4, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Sled"]
+mesh = SubResource("Mesh_Sled")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Sled"]
+shape = SubResource("Shape_Sled")
+
+[node name="Crate" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-22, 0.7, 4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Crate"]
+mesh = SubResource("Mesh_Crate")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate"]
+shape = SubResource("Shape_Crate")
+
+[node name="Crate_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(20, 0.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Crate_2"]
+mesh = SubResource("Mesh_Crate_2")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate_2"]
+shape = SubResource("Shape_Crate_2")
+
+[node name="Crate_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(26, 1.1, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Crate_3"]
+mesh = SubResource("Mesh_Crate_3")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate_3"]
+shape = SubResource("Shape_Crate_3")
+
+[node name="MarketStall" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-6, 1.1, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/MarketStall"]
+mesh = SubResource("Mesh_MarketStall")
+material_override = SubResource("Mat_Logs")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/MarketStall"]
+shape = SubResource("Shape_MarketStall")
+
 [node name="SnowmanBase" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
 position = Vector3(16, 0.9, -40)
 
@@ -4290,34 +5208,100 @@ shape = SubResource("Shape_PineTrunk_25")
 
 [node name="Decor" type="Node3D" parent="."]
 
+[node name="D_ShopInn_Parapet" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-47.0, 6.25, -30.2)
+mesh = SubResource("Mesh_D_ShopInn_Parapet")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_ShopInn_Parapet_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-47.0, 6.25, -13.8)
+mesh = SubResource("Mesh_D_ShopInn_Parapet_2")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_ShopInn_Parapet_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-60.2, 6.25, -22.0)
+mesh = SubResource("Mesh_D_ShopInn_Parapet_3")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_ShopInn_Parapet_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-33.8, 6.25, -22.0)
+mesh = SubResource("Mesh_D_ShopInn_Parapet_4")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_ShopInn_Rail" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-36.8, 3.8, -28.8)
+mesh = SubResource("Mesh_D_ShopInn_Rail")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_ShopInn_Rail_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-36.8, 3.8, -22.4122)
+mesh = SubResource("Mesh_D_ShopInn_Rail_2")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_ShopInn_RailW" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-38.8, 3.8, -25.6061)
+mesh = SubResource("Mesh_D_ShopInn_RailW")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_ShopInn_WinS" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-54.6471, 2.0, -13.9)
+mesh = SubResource("Mesh_D_ShopInn_WinS")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_ShopInn_WinN" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-54.6471, 2.0, -30.1)
+mesh = SubResource("Mesh_D_ShopInn_WinN")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_ShopInn_WinS2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-54.6471, 4.2, -13.9)
+mesh = SubResource("Mesh_D_ShopInn_WinS2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_ShopInn_WinN2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-54.6471, 4.2, -30.1)
+mesh = SubResource("Mesh_D_ShopInn_WinN2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_ShopInn_WinS_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-39.3529, 2.0, -13.9)
+mesh = SubResource("Mesh_D_ShopInn_WinS_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_ShopInn_WinN_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-39.3529, 2.0, -30.1)
+mesh = SubResource("Mesh_D_ShopInn_WinN_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_ShopInn_WinS2_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-39.3529, 4.2, -13.9)
+mesh = SubResource("Mesh_D_ShopInn_WinS2_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_ShopInn_WinN2_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-39.3529, 4.2, -30.1)
+mesh = SubResource("Mesh_D_ShopInn_WinN2_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
 [node name="D_ShopInn_RoofSnow" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-47.0, 6.12, -22.0)
+position = Vector3(-47, 6.1, -22)
 mesh = SubResource("Mesh_D_ShopInn_RoofSnow")
 material_override = SubResource("Mat_SnowCap")
-cast_shadow = 0
-
-[node name="D_ShopInn_Eave" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-47.0, 5.8, -22.0)
-mesh = SubResource("Mesh_D_ShopInn_Eave")
-material_override = SubResource("Mat_Roof")
-cast_shadow = 0
-
-[node name="D_ShopInn_Door" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-47.0, 1.7, -13.9)
-mesh = SubResource("Mesh_D_ShopInn_Door")
-material_override = SubResource("Mat_Door")
-cast_shadow = 0
-
-[node name="D_ShopInn_Win" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-55.125, 3.3, -13.9)
-mesh = SubResource("Mesh_D_ShopInn_Win")
-material_override = SubResource("Mat_Window")
-cast_shadow = 0
-
-[node name="D_ShopInn_Win_2" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-38.875, 3.3, -13.9)
-mesh = SubResource("Mesh_D_ShopInn_Win_2")
-material_override = SubResource("Mat_Window")
 cast_shadow = 0
 
 [node name="D_Grillbys_RoofSnow" type="MeshInstance3D" parent="Decor"]
@@ -4362,64 +5346,196 @@ mesh = SubResource("Mesh_D_GrillbysSign")
 material_override = SubResource("Mat_Fire")
 cast_shadow = 0
 
+[node name="D_Librarby_Parapet" type="MeshInstance3D" parent="Decor"]
+position = Vector3(40.0, 7.25, -30.2)
+mesh = SubResource("Mesh_D_Librarby_Parapet")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_Librarby_Parapet_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(40.0, 7.25, -14.8)
+mesh = SubResource("Mesh_D_Librarby_Parapet_2")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_Librarby_Parapet_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(29.8, 7.25, -22.5)
+mesh = SubResource("Mesh_D_Librarby_Parapet_3")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_Librarby_Parapet_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(50.2, 7.25, -22.5)
+mesh = SubResource("Mesh_D_Librarby_Parapet_4")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_Librarby_Rail" type="MeshInstance3D" parent="Decor"]
+position = Vector3(47.2, 4.4, -28.8)
+mesh = SubResource("Mesh_D_Librarby_Rail")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_Librarby_Rail_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(47.2, 4.4, -21.2346)
+mesh = SubResource("Mesh_D_Librarby_Rail_2")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_Librarby_RailW" type="MeshInstance3D" parent="Decor"]
+position = Vector3(45.2, 4.4, -25.0173)
+mesh = SubResource("Mesh_D_Librarby_RailW")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_Librarby_WinS" type="MeshInstance3D" parent="Decor"]
+position = Vector3(34.1176, 2.0, -14.9)
+mesh = SubResource("Mesh_D_Librarby_WinS")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_Librarby_WinN" type="MeshInstance3D" parent="Decor"]
+position = Vector3(34.1176, 2.0, -30.1)
+mesh = SubResource("Mesh_D_Librarby_WinN")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_Librarby_WinS2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(34.1176, 4.8, -14.9)
+mesh = SubResource("Mesh_D_Librarby_WinS2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_Librarby_WinN2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(34.1176, 4.8, -30.1)
+mesh = SubResource("Mesh_D_Librarby_WinN2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_Librarby_WinS_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(45.8824, 2.0, -14.9)
+mesh = SubResource("Mesh_D_Librarby_WinS_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_Librarby_WinN_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(45.8824, 2.0, -30.1)
+mesh = SubResource("Mesh_D_Librarby_WinN_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_Librarby_WinS2_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(45.8824, 4.8, -14.9)
+mesh = SubResource("Mesh_D_Librarby_WinS2_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_Librarby_WinN2_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(45.8824, 4.8, -30.1)
+mesh = SubResource("Mesh_D_Librarby_WinN2_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
 [node name="D_Librarby_RoofSnow" type="MeshInstance3D" parent="Decor"]
-position = Vector3(40.0, 7.12, -22.5)
+position = Vector3(40, 7.1, -22.5)
 mesh = SubResource("Mesh_D_Librarby_RoofSnow")
 material_override = SubResource("Mat_SnowCap")
 cast_shadow = 0
 
-[node name="D_Librarby_Eave" type="MeshInstance3D" parent="Decor"]
-position = Vector3(40.0, 6.8, -22.5)
-mesh = SubResource("Mesh_D_Librarby_Eave")
-material_override = SubResource("Mat_Roof")
+[node name="D_SkeleHouse_Parapet" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-37.0, 8.25, 14.8)
+mesh = SubResource("Mesh_D_SkeleHouse_Parapet")
+material_override = SubResource("Mat_Wood")
 cast_shadow = 0
 
-[node name="D_Librarby_Door" type="MeshInstance3D" parent="Decor"]
-position = Vector3(40.0, 1.7, -14.9)
-mesh = SubResource("Mesh_D_Librarby_Door")
-material_override = SubResource("Mat_Door")
+[node name="D_SkeleHouse_Parapet_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-37.0, 8.25, 31.2)
+mesh = SubResource("Mesh_D_SkeleHouse_Parapet_2")
+material_override = SubResource("Mat_Wood")
 cast_shadow = 0
 
-[node name="D_Librarby_Win" type="MeshInstance3D" parent="Decor"]
-position = Vector3(33.75, 3.85, -14.9)
-mesh = SubResource("Mesh_D_Librarby_Win")
+[node name="D_SkeleHouse_Parapet_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-48.2, 8.25, 23.0)
+mesh = SubResource("Mesh_D_SkeleHouse_Parapet_3")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_Parapet_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-25.8, 8.25, 23.0)
+mesh = SubResource("Mesh_D_SkeleHouse_Parapet_4")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_Rail" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-28.8, 4.8, 16.2)
+mesh = SubResource("Mesh_D_SkeleHouse_Rail")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_Rail_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-28.8, 4.8, 24.5504)
+mesh = SubResource("Mesh_D_SkeleHouse_Rail_2")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_RailW" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-30.8, 4.8, 20.3752)
+mesh = SubResource("Mesh_D_SkeleHouse_RailW")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_WinS" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-43.4706, 2.0, 31.1)
+mesh = SubResource("Mesh_D_SkeleHouse_WinS")
 material_override = SubResource("Mat_Window")
 cast_shadow = 0
 
-[node name="D_Librarby_Win_2" type="MeshInstance3D" parent="Decor"]
-position = Vector3(46.25, 3.85, -14.9)
-mesh = SubResource("Mesh_D_Librarby_Win_2")
+[node name="D_SkeleHouse_WinN" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-43.4706, 2.0, 14.9)
+mesh = SubResource("Mesh_D_SkeleHouse_WinN")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_WinS2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-43.4706, 5.2, 31.1)
+mesh = SubResource("Mesh_D_SkeleHouse_WinS2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_WinN2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-43.4706, 5.2, 14.9)
+mesh = SubResource("Mesh_D_SkeleHouse_WinN2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_WinS_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-30.5294, 2.0, 31.1)
+mesh = SubResource("Mesh_D_SkeleHouse_WinS_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_WinN_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-30.5294, 2.0, 14.9)
+mesh = SubResource("Mesh_D_SkeleHouse_WinN_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_WinS2_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-30.5294, 5.2, 31.1)
+mesh = SubResource("Mesh_D_SkeleHouse_WinS2_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_SkeleHouse_WinN2_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-30.5294, 5.2, 14.9)
+mesh = SubResource("Mesh_D_SkeleHouse_WinN2_2")
 material_override = SubResource("Mat_Window")
 cast_shadow = 0
 
 [node name="D_SkeleHouse_RoofSnow" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-37.0, 8.12, 23.0)
+position = Vector3(-37, 8.1, 23)
 mesh = SubResource("Mesh_D_SkeleHouse_RoofSnow")
 material_override = SubResource("Mat_SnowCap")
-cast_shadow = 0
-
-[node name="D_SkeleHouse_Eave" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-37.0, 7.8, 23.0)
-mesh = SubResource("Mesh_D_SkeleHouse_Eave")
-material_override = SubResource("Mat_Roof")
-cast_shadow = 0
-
-[node name="D_SkeleHouse_Door" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-37.0, 1.7, 14.9)
-mesh = SubResource("Mesh_D_SkeleHouse_Door")
-material_override = SubResource("Mat_Door")
-cast_shadow = 0
-
-[node name="D_SkeleHouse_Win" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-43.875, 4.4, 14.9)
-mesh = SubResource("Mesh_D_SkeleHouse_Win")
-material_override = SubResource("Mat_Window")
-cast_shadow = 0
-
-[node name="D_SkeleHouse_Win_2" type="MeshInstance3D" parent="Decor"]
-position = Vector3(-30.125, 4.4, 14.9)
-mesh = SubResource("Mesh_D_SkeleHouse_Win_2")
-material_override = SubResource("Mat_Window")
 cast_shadow = 0
 
 [node name="D_XmasLight" type="MeshInstance3D" parent="Decor"]
@@ -6246,11 +7362,17 @@ light_energy = 0.3
 shadow_enabled = true
 directional_shadow_max_distance = 80.0
 
-[node name="ShopInn_Glow" type="OmniLight3D" parent="Lighting"]
-position = Vector3(-47.0, 2.5, -11.5)
-light_color = Color(1, 0.7, 0.4, 1)
+[node name="ShopInn_UpperLight" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-47.0, 4.6, -22.0)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.0
+omni_range = 14.3
+
+[node name="ShopInn_Light" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-47.0, 4.8, -22.0)
+light_color = Color(1, 0.75, 0.45, 1)
 light_energy = 1.4
-omni_range = 9
+omni_range = 15.6
 
 [node name="GrillbyFire" type="OmniLight3D" parent="Lighting"]
 position = Vector3(0, 2.4, -28.8)
@@ -6264,17 +7386,29 @@ light_color = Color(1, 0.75, 0.45, 1)
 light_energy = 1.6
 omni_range = 16
 
-[node name="Librarby_Glow" type="OmniLight3D" parent="Lighting"]
-position = Vector3(40.0, 2.5, -12.5)
-light_color = Color(1, 0.7, 0.4, 1)
-light_energy = 1.4
-omni_range = 9
+[node name="Librarby_UpperLight" type="OmniLight3D" parent="Lighting"]
+position = Vector3(40.0, 5.2, -22.5)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.0
+omni_range = 11.0
 
-[node name="SkeleHouse_Glow" type="OmniLight3D" parent="Lighting"]
-position = Vector3(-37.0, 2.5, 12.5)
-light_color = Color(1, 0.7, 0.4, 1)
+[node name="Librarby_Light" type="OmniLight3D" parent="Lighting"]
+position = Vector3(40.0, 5.8, -22.5)
+light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.4
-omni_range = 9
+omni_range = 12.0
+
+[node name="SkeleHouse_UpperLight" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-37.0, 5.6, 23.0)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.0
+omni_range = 12.1
+
+[node name="SkeleHouse_Light" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-37.0, 6.8, 23.0)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.4
+omni_range = 13.2
 
 [node name="TreeGlow" type="OmniLight3D" parent="Lighting"]
 position = Vector3(0, 6, 22)
@@ -6351,121 +7485,169 @@ omni_range = 16
 [node name="SpawnPoints" type="Node3D" parent="."]
 
 [node name="Spawn1" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(0.0933, 0.0, 0.9956, 0.0, 1.0, 0.0, -0.9956, 0.0, 0.0933, -64, 0.05, -6)
+transform = Transform3D(0.4211, 0.0, 0.907, 0.0, 1.0, 0.0, -0.907, 0.0, 0.4211, -56, 0.05, -26)
 
 [node name="Spawn2" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(-0.0933, 0.0, -0.9956, 0.0, 1.0, 0.0, 0.9956, 0.0, -0.0933, 64, 0.05, 6)
+transform = Transform3D(0.3271, 0.0, 0.945, 0.0, 1.0, 0.0, -0.945, 0.0, 0.3271, -52, 3.05, -18)
 
 [node name="Spawn3" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(0.5843, 0.0, 0.8115, 0.0, 1.0, 0.0, -0.8115, 0.0, 0.5843, -50, 0.05, -36)
+transform = Transform3D(0.5087, 0.0, -0.8609, 0.0, 1.0, 0.0, 0.8609, 0.0, 0.5087, 44, 0.05, -26)
 
 [node name="Spawn4" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(-0.5843, 0.0, -0.8115, 0.0, 1.0, 0.0, 0.8115, 0.0, -0.5843, 50, 0.05, 36)
+transform = Transform3D(0.4856, 0.0, -0.8742, 0.0, 1.0, 0.0, 0.8742, 0.0, 0.4856, 36, 3.65, -20)
 
 [node name="Spawn5" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(-0.7849, 0.0, 0.6196, 0.0, 1.0, 0.0, -0.6196, 0.0, -0.7849, -30, 0.05, 38)
+transform = Transform3D(-0.4138, 0.0, 0.9104, 0.0, 1.0, 0.0, -0.9104, 0.0, -0.4138, -44, 0.05, 20)
 
 [node name="Spawn6" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(0.7849, 0.0, -0.6196, 0.0, 1.0, 0.0, 0.6196, 0.0, 0.7849, 30, 0.05, -38)
+transform = Transform3D(-0.6, 0.0, 0.8, 0.0, 1.0, 0.0, -0.8, 0.0, -0.6, -32, 4.05, 24)
 
 [node name="Spawn7" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0, 0.05, -38)
+transform = Transform3D(0.0933, 0.0, 0.9956, 0.0, 1.0, 0.0, -0.9956, 0.0, 0.0933, -64, 0.05, -6)
 
 [node name="Spawn8" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0, 0.05, 38)
+transform = Transform3D(-0.0933, 0.0, -0.9956, 0.0, 1.0, 0.0, 0.9956, 0.0, -0.0933, 64, 0.05, 6)
 
 [node name="Spawn9" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(0.2747, 0.0, 0.9615, 0.0, 1.0, 0.0, -0.9615, 0.0, 0.2747, -14, 0.05, -4)
+transform = Transform3D(0.5843, 0.0, 0.8115, 0.0, 1.0, 0.0, -0.8115, 0.0, 0.5843, -50, 0.05, -36)
 
 [node name="Spawn10" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(-0.2747, 0.0, -0.9615, 0.0, 1.0, 0.0, 0.9615, 0.0, -0.2747, 14, 0.05, 4)
+transform = Transform3D(-0.5843, 0.0, -0.8115, 0.0, 1.0, 0.0, 0.8115, 0.0, -0.5843, 50, 0.05, 36)
 
 [node name="Spawn11" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(-0.1483, 0.0, 0.9889, 0.0, 1.0, 0.0, -0.9889, 0.0, -0.1483, -40, 0.05, 6)
+transform = Transform3D(-0.7849, 0.0, 0.6196, 0.0, 1.0, 0.0, -0.6196, 0.0, -0.7849, -30, 0.05, 38)
 
 [node name="Spawn12" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(0.1483, 0.0, -0.9889, 0.0, 1.0, 0.0, 0.9889, 0.0, 0.1483, 40, 0.05, -6)
+transform = Transform3D(0.7849, 0.0, -0.6196, 0.0, 1.0, 0.0, 0.6196, 0.0, 0.7849, 30, 0.05, -38)
 
 [node name="Spawn13" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(0.4244, 0.0, -0.9055, 0.0, 1.0, 0.0, 0.9055, 0.0, 0.4244, 64, 0.05, -30)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0, 0.05, -38)
 
 [node name="Spawn14" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(-0.4244, 0.0, 0.9055, 0.0, 1.0, 0.0, -0.9055, 0.0, -0.4244, -64, 0.05, 30)
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0, 0.05, 38)
 
 [node name="Spawn15" parent="SpawnPoints" instance=ExtResource("spawn")]
-transform = Transform3D(0.9878, 0.0, 0.156, 0.0, 1.0, 0.0, -0.156, 0.0, 0.9878, -3, 0.05, -19)
+transform = Transform3D(0.2747, 0.0, 0.9615, 0.0, 1.0, 0.0, -0.9615, 0.0, 0.2747, -14, 0.05, -4)
 
 [node name="Spawn16" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.2747, 0.0, -0.9615, 0.0, 1.0, 0.0, 0.9615, 0.0, -0.2747, 14, 0.05, 4)
+
+[node name="Spawn17" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.1483, 0.0, 0.9889, 0.0, 1.0, 0.0, -0.9889, 0.0, -0.1483, -40, 0.05, 6)
+
+[node name="Spawn18" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.1483, 0.0, -0.9889, 0.0, 1.0, 0.0, 0.9889, 0.0, 0.1483, 40, 0.05, -6)
+
+[node name="Spawn19" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.4244, 0.0, -0.9055, 0.0, 1.0, 0.0, 0.9055, 0.0, 0.4244, 64, 0.05, -30)
+
+[node name="Spawn20" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(-0.4244, 0.0, 0.9055, 0.0, 1.0, 0.0, -0.9055, 0.0, -0.4244, -64, 0.05, 30)
+
+[node name="Spawn21" parent="SpawnPoints" instance=ExtResource("spawn")]
+transform = Transform3D(0.9878, 0.0, 0.156, 0.0, 1.0, 0.0, -0.156, 0.0, 0.9878, -3, 0.05, -19)
+
+[node name="Spawn22" parent="SpawnPoints" instance=ExtResource("spawn")]
 transform = Transform3D(-0.8944, 0.0, -0.4472, 0.0, 1.0, 0.0, 0.4472, 0.0, -0.8944, 12, 0.05, 24)
 
 [node name="Items" type="Node3D" parent="."]
 
 [node name="Item1" type="Area3D" parent="Items"]
-position = Vector3(0, 0.0, -21.5)
+position = Vector3(-50, 0.0, -26)
 script = ExtResource("pickup")
-kind = "pie"
+kind = "candy"
 
 [node name="Item2" type="Area3D" parent="Items"]
-position = Vector3(34, 6.0, 22)
+position = Vector3(-52, 3.0, -20)
 script = ExtResource("pickup")
 kind = "nice_cream"
 
 [node name="Item3" type="Area3D" parent="Items"]
-position = Vector3(-50, 0.0, 0)
+position = Vector3(0, 0.0, -21.5)
 script = ExtResource("pickup")
-kind = "candy"
+kind = "pie"
 
 [node name="Item4" type="Area3D" parent="Items"]
-position = Vector3(-20, 0.0, -6)
+position = Vector3(46, 0.0, -19)
 script = ExtResource("pickup")
 kind = "candy"
 
 [node name="Item5" type="Area3D" parent="Items"]
-position = Vector3(20, 0.0, 6)
+position = Vector3(44, 3.6, -20)
 script = ExtResource("pickup")
-kind = "candy"
+kind = "nice_cream"
 
 [node name="Item6" type="Area3D" parent="Items"]
-position = Vector3(50, 0.0, 0)
+position = Vector3(-37, 0.0, 20)
 script = ExtResource("pickup")
-kind = "candy"
+kind = "pie"
 
 [node name="Item7" type="Area3D" parent="Items"]
-position = Vector3(7, 0.0, 10)
+position = Vector3(-42, 4.0, 28)
 script = ExtResource("pickup")
 kind = "candy"
 
 [node name="Item8" type="Area3D" parent="Items"]
-position = Vector3(-7, 0.0, -10)
+position = Vector3(34, 6.0, 22)
 script = ExtResource("pickup")
-kind = "candy"
+kind = "nice_cream"
 
 [node name="Item9" type="Area3D" parent="Items"]
-position = Vector3(-60, 0.0, 30)
+position = Vector3(-50, 0.0, 0)
 script = ExtResource("pickup")
 kind = "candy"
 
 [node name="Item10" type="Area3D" parent="Items"]
-position = Vector3(60, 0.0, -30)
+position = Vector3(-20, 0.0, -6)
 script = ExtResource("pickup")
 kind = "candy"
 
 [node name="Item11" type="Area3D" parent="Items"]
-position = Vector3(-47, 6.0, -22)
+position = Vector3(20, 0.0, 6)
 script = ExtResource("pickup")
 kind = "candy"
 
 [node name="Item12" type="Area3D" parent="Items"]
-position = Vector3(-37, 8.0, 23)
+position = Vector3(50, 0.0, 0)
 script = ExtResource("pickup")
 kind = "candy"
 
 [node name="Item13" type="Area3D" parent="Items"]
+position = Vector3(7, 0.0, 10)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item14" type="Area3D" parent="Items"]
+position = Vector3(-7, 0.0, -10)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item15" type="Area3D" parent="Items"]
+position = Vector3(-60, 0.0, 30)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item16" type="Area3D" parent="Items"]
+position = Vector3(60, 0.0, -30)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item17" type="Area3D" parent="Items"]
+position = Vector3(-47, 6.0, -22)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item18" type="Area3D" parent="Items"]
+position = Vector3(-37, 8.0, 23)
+script = ExtResource("pickup")
+kind = "candy"
+
+[node name="Item19" type="Area3D" parent="Items"]
 position = Vector3(40, 7.0, -22)
 script = ExtResource("pickup")
 kind = "nice_cream"
 
-[node name="Item14" type="Area3D" parent="Items"]
+[node name="Item20" type="Area3D" parent="Items"]
 position = Vector3(-56, 1.6, 0)
 script = ExtResource("pickup")
 kind = "nice_cream"

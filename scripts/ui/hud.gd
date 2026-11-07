@@ -36,6 +36,15 @@ var _hit_alpha: float = 0.0
 var _hit_kill: bool = false
 var _message_box: PanelContainer = null
 var _message_label: Label = null
+## Skill check bar (Chara's 9999, Undyne's spear flurry).
+var _skill_panel: PanelContainer = null
+var _skill_label: Label = null
+var _skill_bar: Control = null
+var _sc_pos: float = 0.0
+var _sc_zone: float = 0.5
+var _sc_width: float = 0.2
+var _sc_hit: int = 0
+var _sc_hits: int = 0
 var _message_text: String = ""
 var _message_chars: float = 0.0
 var _message_hold: float = 0.0
@@ -201,6 +210,26 @@ void fragment() {
 	_message_label = UTStyle.label("", 22, UTStyle.WHITE)
 	_message_box.add_child(_message_label)
 
+	# --- skill check bar (drawn while a QTE is active)
+	_skill_panel = UTStyle.panel(UTStyle.HP_YELLOW, 4, 10)
+	_skill_panel.name = "SkillCheck"
+	_skill_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_skill_panel.offset_left = -260
+	_skill_panel.offset_right = 260
+	_skill_panel.offset_top = -300
+	_skill_panel.offset_bottom = -215
+	_skill_panel.visible = false
+	root.add_child(_skill_panel)
+	var sc_col := VBoxContainer.new()
+	_skill_panel.add_child(sc_col)
+	_skill_label = UTStyle.label("PRESS SPACE!", 20, UTStyle.HP_YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
+	sc_col.add_child(_skill_label)
+	_skill_bar = Control.new()
+	_skill_bar.custom_minimum_size = Vector2(480, 44)
+	_skill_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skill_bar.draw.connect(_draw_skill_bar)
+	sc_col.add_child(_skill_bar)
+
 	# --- scoreboard (TAB)
 	_scoreboard = UTStyle.panel(UTStyle.WHITE, 4, 18)
 	_scoreboard.name = "Scoreboard"
@@ -347,6 +376,8 @@ func _on_status_effect(effect_type: StringName, value: float, _duration: float) 
 
 func _process(delta: float) -> void:
 	var p = _player
+	if p == null or not is_instance_valid(p):
+		_skill_panel.visible = false
 	if p != null and is_instance_valid(p):
 		# shield + buffs
 		shield_bar.visible = p.shield_amount > 0.0
@@ -360,7 +391,27 @@ func _process(delta: float) -> void:
 			buffs.append("SPD x%.1f %ds" % [p.speed_multiplier, ceil(p.speed_boost_timer)])
 		if p.invuln_timer > 0.0 and not p.is_dead:
 			buffs.append("* (You feel protected.)")
+		if p.has_method("get_kit_status"):
+			var kit_text: String = p.get_kit_status()
+			if kit_text != "":
+				buffs.append(kit_text)
 		_status.text = "   ".join(buffs)
+
+		# Skill check bar: read straight off the player's state.
+		var sc: Dictionary = p.skill_check
+		var sc_active: bool = bool(sc.get("active", false)) and not p.is_dead
+		_skill_panel.visible = sc_active
+		if sc_active:
+			_sc_pos = float(sc.get("pos", 0.0))
+			_sc_zone = float(sc.get("zone", 0.5))
+			_sc_width = float(sc.get("width", 0.2))
+			_sc_hit = int(sc.get("hit", 0))
+			_sc_hits = int(sc.get("hits", 1))
+			_skill_label.text = "PRESS SPACE!  (%d/%d)" % [_sc_hit + 1, _sc_hits]
+			_skill_bar.queue_redraw()
+		else:
+			_skill_panel.visible = false
+
 		# low HP heartbeat
 		var frac: float = p.current_hp / maxf(p.max_hp, 1.0)
 		if frac < 0.3 and not p.is_dead:
@@ -411,6 +462,16 @@ func _draw_crosshair() -> void:
 	_crosshair.draw_rect(Rect2(-g - l, -1, l, 2), c)
 	_crosshair.draw_rect(Rect2(g, -1, l, 2), c)
 	_crosshair.draw_rect(Rect2(-1, -1, 2, 2), c)
+
+func _draw_skill_bar() -> void:
+	var w: float = _skill_bar.size.x
+	var h: float = _skill_bar.size.y
+	_skill_bar.draw_rect(Rect2(0, 0, w, h), Color(0, 0, 0, 1))
+	_skill_bar.draw_rect(Rect2(2, 2, w - 4, h - 4), Color(0.1, 0.1, 0.1, 1))
+	var zone_x: float = (_sc_zone - _sc_width * 0.5) * w
+	_skill_bar.draw_rect(Rect2(zone_x, 4, _sc_width * w, h - 8), Color(0.2, 0.9, 0.3, 0.85))
+	var cx: float = clampf(_sc_pos, 0.0, 1.0) * w
+	_skill_bar.draw_rect(Rect2(cx - 3, 0, 6, h), Color(1, 1, 1, 1))
 
 func _draw_hitmarker() -> void:
 	if _hit_alpha <= 0.0:

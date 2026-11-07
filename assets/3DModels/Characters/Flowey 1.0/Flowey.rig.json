@@ -1,0 +1,318 @@
+{
+ "source": "Flowey.pmx",
+ "bone_count": 22,
+ "min_y": -0.036000002175569534,
+ "max_y": 5.3819899559021,
+ "parts": {
+  "root": null,
+  "hips": null,
+  "spine": "upper body",
+  "spine2": "upper body2",
+  "neck": "neck",
+  "head": "head",
+  "shoulder_L": null,
+  "shoulder_R": null,
+  "arm_L": null,
+  "arm_R": null,
+  "elbow_L": null,
+  "elbow_R": null,
+  "wrist_L": null,
+  "wrist_R": null,
+  "thigh_L": null,
+  "thigh_R": null,
+  "knee_L": null,
+  "knee_R": null,
+  "ankle_L": null,
+  "ankle_R": null,
+  "toe_L": null,
+  "toe_R": null
+ },
+ "bones": [
+  {
+   "name": "master",
+   "jp": "全ての親",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "upper body",
+   "jp": "上半身",
+   "parent": "master",
+   "rest": [
+    0.0,
+    0.12399999797344208,
+    0.006995923817157745
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "upper body1",
+   "jp": "上半身1",
+   "parent": "upper body",
+   "rest": [
+    0.0,
+    0.7120000123977661,
+    0.022995926439762115
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "upper body2",
+   "jp": "上半身2",
+   "parent": "upper body1",
+   "rest": [
+    0.0,
+    1.3040000200271606,
+    -0.05300407111644745
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "upper body3",
+   "jp": "上半身3",
+   "parent": "upper body2",
+   "rest": [
+    0.0,
+    1.9199999570846558,
+    -0.23700407147407532
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "upper body4",
+   "jp": "上半身4",
+   "parent": "upper body3",
+   "rest": [
+    0.0,
+    2.563999891281128,
+    -0.413004070520401
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "neck",
+   "jp": "首",
+   "parent": "upper body4",
+   "rest": [
+    0.0,
+    3.059999942779541,
+    -0.44500404596328735
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "neck2",
+   "jp": "首2",
+   "parent": "neck",
+   "rest": [
+    0.0,
+    3.447999954223633,
+    -0.33300408720970154
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "head",
+   "jp": "頭",
+   "parent": "neck2",
+   "rest": [
+    0.0,
+    3.700000047683716,
+    0.04299589991569519
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "頭先",
+   "jp": "頭先",
+   "parent": "head",
+   "rest": [
+    0.0,
+    3.700000047683716,
+    0.2629959285259247
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "petal1_L",
+   "jp": "左花弁1",
+   "parent": "head",
+   "rest": [
+    0.5640000104904175,
+    4.495999813079834,
+    0.33499592542648315
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左花弁1先",
+   "jp": "左花弁1先",
+   "parent": "petal1_L",
+   "rest": [
+    0.9400001168251038,
+    5.28000020980835,
+    0.5549959540367126
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "petal2_L",
+   "jp": "左花弁2",
+   "parent": "head",
+   "rest": [
+    1.1399999856948853,
+    3.7320001125335693,
+    0.3749959170818329
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左花弁2先",
+   "jp": "左花弁2先",
+   "parent": "petal2_L",
+   "rest": [
+    2.0399999618530273,
+    3.7320001125335693,
+    0.5069959163665771
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "petal3_L",
+   "jp": "左花弁3",
+   "parent": "head",
+   "rest": [
+    0.5680000185966492,
+    2.9679999351501465,
+    0.3789959251880646
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左花弁3先",
+   "jp": "左花弁3先",
+   "parent": "petal3_L",
+   "rest": [
+    1.0800000429153442,
+    2.315999984741211,
+    0.5549959540367126
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "petal1_R",
+   "jp": "右花弁1",
+   "parent": "head",
+   "rest": [
+    -0.5640000104904175,
+    4.495999813079834,
+    0.33499589562416077
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左花弁1先_1",
+   "jp": "右花弁1先",
+   "parent": "petal1_R",
+   "rest": [
+    -0.9400001168251038,
+    5.28000020980835,
+    0.5549959540367126
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "petal2_R",
+   "jp": "右花弁2",
+   "parent": "head",
+   "rest": [
+    -1.1399999856948853,
+    3.7320001125335693,
+    0.3749958872795105
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左花弁2先_1",
+   "jp": "右花弁2先",
+   "parent": "petal2_R",
+   "rest": [
+    -2.0399999618530273,
+    3.7320001125335693,
+    0.5069959163665771
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "petal3_R",
+   "jp": "右花弁3",
+   "parent": "head",
+   "rest": [
+    -0.5680000185966492,
+    2.9679999351501465,
+    0.3789958953857422
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左花弁3先_1",
+   "jp": "右花弁3先",
+   "parent": "petal3_R",
+   "rest": [
+    -1.0800000429153442,
+    2.315999984741211,
+    0.5549959540367126
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  }
+ ]
+}

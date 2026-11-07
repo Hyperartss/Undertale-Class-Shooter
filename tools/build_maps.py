@@ -430,6 +430,67 @@ def environment(bg, ambient, ambient_energy, fog_color, fog_density, glow=0.6, s
     return "\n".join(lines)
 
 
+def enterable_building(m, name, x0, x1, z0, z1, h, wall, roof, trim, door_side=1,
+                       door="Mat_Door", floor_mat=None, accent="Mat_Window",
+                       floors=1, floor_y=3.2, light="Color(1, 0.8, 0.5, 1)", windows=True,
+                       south_open=False):
+    """A building you can walk through, with a walkable roof and optionally an
+    upper floor reached by an internal ramp. Doors go through both the front
+    and back walls so it is a loop rather than a dead end.
+
+    door_side: 1/-1 puts doors in the +Z/-Z walls, 2/-2 in the +X/-X walls.
+    """
+    if floor_mat is None:
+        floor_mat = wall
+    w, d = x1 - x0, z1 - z0
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    t = 0.8
+    gap = 3.4
+    ns_gap = [(cx, gap)] if abs(door_side) == 1 else []
+    ew_gap = [(cz, gap)] if abs(door_side) == 2 else []
+    m.wall_x(name + "_N", z0 + t / 2, x0, x1, h, t, wall, gaps=ns_gap, lintel=3.6)
+    if not south_open:
+        m.wall_x(name + "_S", z1 - t / 2, x0, x1, h, t, wall, gaps=ns_gap, lintel=3.6)
+    m.wall_z(name + "_W", x0 + t / 2, z0, z1, h, t, wall, gaps=ew_gap, lintel=3.6)
+    m.wall_z(name + "_E", x1 - t / 2, z0, z1, h, t, wall, gaps=ew_gap, lintel=3.6)
+
+    # Roof slab: solid, walkable, and a ceiling for the rooms below.
+    m.block(name + "_Roof", x0 - 0.2, x1 + 0.2, z0 - 0.2, z1 + 0.2, h - 0.45, h, roof)
+    for px, pz, sw, sd in [(cx, z0 - 0.2, w + 0.4, 0.25), (cx, z1 + 0.2, w + 0.4, 0.25),
+                           (x0 - 0.2, cz, 0.25, d + 0.4), (x1 + 0.2, cz, 0.25, d + 0.4)]:
+        m.d_box(name + "_Parapet", (sw, 0.5, sd), (px, h + 0.25, pz), trim)
+
+    # A second floor with a long stairwell cut into it. The ramp sits entirely
+    # under the open cut, so there is headroom all the way up.
+    if floors >= 2 and h - floor_y >= 2.2 and d > 9.0:
+        fy = floor_y
+        run = min(d - 3.2, fy / math.tan(math.radians(27)))
+        hx0 = x1 - 4.8
+        hx1 = x1 - 0.8
+        hz0 = z0 + 1.2
+        hz1 = hz0 + run + 0.5
+        m.block(name + "_UpperW", x0 + 1, hx0, z0 + 1, z1 - 1, fy - 0.3, fy, floor_mat)
+        m.block(name + "_UpperN", hx0, x1 - 1, z0 + 1, hz0, fy - 0.3, fy, floor_mat)
+        m.block(name + "_UpperS", hx0, x1 - 1, hz1, z1 - 1, fy - 0.3, fy, floor_mat)
+        m.ramp(name + "_Stair", ((hx0 + hx1) / 2, 0, hz1), 0, run, fy, hx1 - hx0 - 0.2, trim)
+        for rz in (hz0, hz1):
+            m.d_box(name + "_Rail", (hx1 - hx0, 0.12, 0.12), ((hx0 + hx1) / 2, fy + 0.8, rz), trim)
+        m.d_box(name + "_RailW", (0.12, 0.12, hz1 - hz0), (hx0, fy + 0.8, (hz0 + hz1) / 2), trim)
+        m.omni(name + "_UpperLight", (cx, min(h - 1.0, fy + 1.6), cz), light, 1.0, max(w, d) * 0.55)
+
+    # Windows (decorative, emissive) on both long faces.
+    if windows:
+        for wx in (cx - w / 3.4, cx + w / 3.4):
+            if not south_open:
+                m.d_box(name + "_WinS", (1.8, 1.4, 0.16), (wx, 2.0, z1 + 0.1), accent)
+            m.d_box(name + "_WinN", (1.8, 1.4, 0.16), (wx, 2.0, z0 - 0.1), accent)
+            if floors >= 2:
+                if not south_open:
+                    m.d_box(name + "_WinS2", (1.8, 1.3, 0.16), (wx, floor_y + 1.2, z1 + 0.1), accent)
+                m.d_box(name + "_WinN2", (1.8, 1.3, 0.16), (wx, floor_y + 1.2, z0 - 0.1), accent)
+    m.omni(name + "_Light", (cx, h - 1.2, cz), light, 1.4, max(w, d) * 0.6)
+
+
 # ============================================================== THE RUINS
 
 
@@ -500,7 +561,9 @@ def build_ruins():
     for sx in (-1, 1):
         for sz in (-1, 1):
             cx, cz = 40 * sx, 40 * sz
-            m.block("Tower", cx - 5, cx + 5, cz - 5, cz + 5, 0, WH, "Mat_Trim")
+            enterable_building(m, "Tower", cx - 5, cx + 5, cz - 5, cz + 5, WH, "Mat_Trim", "Mat_Trim",
+                               "Mat_Floor", door_side=(2 if sx < 0 else -2), door="Mat_Doorway",
+                               floor_mat="Mat_Floor", accent="Mat_Window", light="Color(0.8, 0.55, 1, 1)")
             # bridge: ring corner (24.5,24.5) -> tower corner (35,35)
             bx, bz = 29.75 * sx, 29.75 * sz
             m.box("Bridge", (3.4, 0.8, 19.0), (bx, WH - 0.4, bz), "Mat_Floor",
@@ -508,6 +571,8 @@ def build_ruins():
             m.box("Parapet", (10.4, 0.9, 0.5), (cx, WH + 0.45, cz + 4.95 * sz), "Mat_Wall")
             m.box("Parapet", (0.5, 0.9, 10.4), (cx + 4.95 * sx, WH + 0.45, cz), "Mat_Wall")
             m.pickup("candy", cx, cz, WH)
+            m.pickup("candy", cx, cz)
+            m.spawn(cx - 2, cz + 2)
             # jump pad from the floor beside the tower straight up on top
             m.pad((cx - 9 * sx, 0, cz), (cx, WH, cz - 1 * sz), apex=2.5)
             m.omni("TowerGlow", (cx, WH + 3, cz), "Color(0.8, 0.55, 1, 1)", 1.2, 14)
@@ -546,13 +611,21 @@ def build_ruins():
     for x, z, rot in [(-H + 0.1, -30, 90), (H - 0.1, 30, 90), (-30, -H + 0.1, 0), (30, H - 0.1, 0)]:
         m.d_box("Switch", (0.8, 1.0, 0.15), (x, 1.6, z), "Mat_Switch", rot=(0, rot, 0))
 
-    # Toriel's house front on the north wall.
-    m.d_box("HouseFront", (18, 9, 0.5), (0, 4.5, -H + 0.3), "Mat_Trim")
-    m.d_prism("HouseRoof", (20, 4, 1.2), (0, 11, -H + 0.6), "Mat_Wall")
-    m.d_box("HouseDoor", (3, 5, 0.2), (0, 2.5, -H + 0.6), "Mat_Doorway")
-    for wx in (-6, 6):
-        m.d_box("HouseWindow", (3, 2.4, 0.2), (wx, 5, -H + 0.6), "Mat_Window")
-    m.omni("HouseLight", (0, 4, -H + 4), "Color(1, 0.75, 0.45, 1)", 2.0, 16)
+    # Toriel's house: a real interior behind the courtyard, with a second
+    # floor and a roof deck, rather than a painted facade on the outer wall.
+    enterable_building(m, "TorielHouse", -12, 12, -50, -34, 8.0, "Mat_Wall", "Mat_Trim",
+                       "Mat_Floor", door_side=1, door="Mat_Doorway", floor_mat="Mat_Floor",
+                       accent="Mat_Window", floors=2, floor_y=3.8, light="Color(1, 0.75, 0.45, 1)")
+    m.d_box("HouseRug", (13, 0.05, 8), (0, 0.04, -42), "Mat_Canopy")
+    m.box("HouseTable", (3.0, 0.9, 2.0), (-6, 0.45, -44), "Mat_Floor")
+    m.box("HouseShelf", (4.0, 2.2, 0.7), (6, 1.1, -49), "Mat_Floor")
+    m.box("HouseSofa", (3.2, 1.1, 1.2), (7, 0.55, -38), "Mat_Trim")
+    m.pickup("pie", 0, -42)
+    m.pickup("candy", 6, -46, 3.8)
+    m.spawn(-6, -42)
+    m.spawn(6, -46, 3.85)
+    m.spawn(0, -42, 8.05)
+    m.pad((0, 0, -19), (0, 8.0, -42), apex=2.5, color="Color(0.8, 0.55, 1, 1)")
     # Ivy on the outer walls.
     for i in range(40):
         side = i % 4
@@ -577,7 +650,7 @@ def build_ruins():
     for x, z in [(-15, -6), (15, 6), (6, -15), (-6, 15), (0, -R), (0, R), (-34, 0), (34, 0)]:
         m.pickup("candy", x, z, WH if abs(z) == R else 0.0)
 
-    for x, z in [(-46, -51), (46, 51), (-51, 46), (51, -46), (-50, -10), (50, 10), (10, -50), (-10, 50),
+    for x, z in [(-46, -51), (46, 51), (-51, 46), (51, -46), (-50, -10), (50, 10), (18, -48), (-10, 50),
                  (-30, -18), (30, 18), (-18, 30), (18, -30), (-17, -4), (17, 4), (4, -17), (-4, 17)]:
         m.spawn(x, z)
 
@@ -659,7 +732,17 @@ def build_snowdin():
 
     # ---- North side of Main Street (doors face +Z toward the road, z=-8..8)
     # Shop + Inn (one long log building), roof deck at 6.
-    snowdin_building(m, "ShopInn", -60, -34, -30, -14, 6.0, "Mat_Logs", "Mat_Roof", 1)
+    enterable_building(m, "ShopInn", -60, -34, -30, -14, 6.0, "Mat_Logs", "Mat_Roof", "Mat_Wood",
+                       door_side=1, door="Mat_Door", floor_mat="Mat_Wood", accent="Mat_Window",
+                       floors=2, floor_y=3.0, light="Color(1, 0.75, 0.45, 1)")
+    m.d_box("ShopInn_RoofSnow", (26.4, 0.2, 16.4), (-47, 6.1, -22), "Mat_SnowCap")
+    m.box("ShopCounter", (7.0, 1.1, 1.3), (-54, 0.55, -18.5), "Mat_Wood")
+    m.box("ShopShelf", (9.0, 2.2, 0.8), (-54, 1.1, -28.8), "Mat_Wood")
+    m.box("ShopShelf2", (0.8, 2.2, 5.0), (-59.0, 1.1, -22), "Mat_Wood")
+    m.pickup("candy", -50, -26)
+    m.pickup("nice_cream", -52, -20, 3.0)
+    m.spawn(-56, -26)
+    m.spawn(-52, -18, 3.05)
     m.ramp("ShopInnRamp", (-31.8, 0, -16.4), 0, 11.0, 6.0, 3.6, "Mat_Wood")  # climbs toward -Z
     m.block("ShopInnLanding", -34, -29.6, -30, -27.4, 0, 6.0, "Mat_Logs")
 
@@ -685,15 +768,36 @@ def build_snowdin():
     m.pickup("pie", 0, -21.5)
 
     # Library ("Librarby"), solid, roof deck at 7, reached by a ramp from the east.
-    snowdin_building(m, "Librarby", 30, 50, -30, -15, 7.0, "Mat_Wood", "Mat_Roof", 1)
+    enterable_building(m, "Librarby", 30, 50, -30, -15, 7.0, "Mat_Wood", "Mat_Roof", "Mat_Wood",
+                       door_side=1, door="Mat_Door", floor_mat="Mat_Wood", accent="Mat_Window",
+                       floors=2, floor_y=3.6, light="Color(1, 0.8, 0.5, 1)")
+    m.d_box("Librarby_RoofSnow", (20.4, 0.2, 15.4), (40, 7.1, -22.5), "Mat_SnowCap")
+    for bx in (34, 42):
+        m.box("Bookcase", (0.8, 2.5, 5.0), (bx, 1.25, -27.0), "Mat_Wood")
+    m.box("ReadingTable", (4.0, 0.9, 2.0), (38, 0.45, -22), "Mat_Wood")
+    m.pickup("candy", 46, -19)
+    m.pickup("nice_cream", 44, -20, 3.6)
+    m.spawn(44, -26)
+    m.spawn(36, -20, 3.65)
     m.ramp("LibrarbyRamp", (54, 0, -15.0), 0, 12.0, 7.0, 3.6, "Mat_Wood")
     m.block("LibrarbyLanding", 50, 56, -30, -26.5, 0, 7.0, "Mat_Wood")
 
     # ---- South side (doors face -Z)
     # Sans & Papyrus's house: tall, two-tone, lights strung on the eaves.
-    snowdin_building(m, "SkeleHouse", -48, -26, 15, 31, 8.0, "Mat_Wood", "Mat_Roof", -1)
+    enterable_building(m, "SkeleHouse", -48, -26, 15, 31, 8.0, "Mat_Wood", "Mat_Roof", "Mat_Wood",
+                       door_side=-1, door="Mat_Door", floor_mat="Mat_Wood", accent="Mat_Window",
+                       floors=2, floor_y=4.0, light="Color(1, 0.8, 0.5, 1)")
+    m.d_box("SkeleHouse_RoofSnow", (22.4, 0.2, 16.4), (-37, 8.1, 23), "Mat_SnowCap")
     for i in range(12):
         m.d_sphere("XmasLight", 0.18, (-47.5 + i * 1.95, 7.5, 14.6), "Mat_Lights")
+    m.box("Sofa", (4.0, 1.1, 1.4), (-42, 0.55, 25), "Mat_Wood")
+    m.box("KitchenCounter", (5.0, 1.0, 1.2), (-31, 0.5, 29), "Mat_Wood")
+    m.box("Bed", (2.2, 1.0, 3.6), (-45, 0.5, 28), "Mat_Roof")
+    m.box("Desk", (2.4, 0.9, 1.4), (-42, 0.45, 20), "Mat_Wood")
+    m.pickup("pie", -37, 20)
+    m.pickup("candy", -42, 28, 4.0)
+    m.spawn(-44, 20)
+    m.spawn(-32, 24, 4.05)
     m.ramp("SkeleRamp", (-24.2, 0, 14.5), 180, 14.0, 8.0, 3.6, "Mat_Wood")   # climbs toward +Z
     m.block("SkeleLanding", -26, -22, 28.5, 33, 0, 8.0, "Mat_Wood")
     # Papyrus's shed
@@ -741,6 +845,12 @@ def build_snowdin():
         m.d_sphere("DriftTop", r * 0.9, (x, 1.25, z), "Mat_SnowCap", squash=0.25)
     for mx, mz in [(-38, 12), (-34, 12)]:
         m.box("Mailbox", (0.8, 1.4, 0.8), (mx, 0.7, mz), "Mat_Metal")
+    # Street clutter: a broken sled and stacked crates break the long sightline.
+    m.box("Sled", (4.2, 0.8, 1.6), (0, 0.4, 0), "Mat_Wood")
+    m.box("Crate", (2.2, 1.4, 2.2), (-22, 0.7, 4), "Mat_Wood")
+    m.box("Crate", (1.6, 1.0, 1.6), (20, 0.5, -4), "Mat_Wood")
+    m.box("Crate", (1.4, 2.2, 1.4), (26, 1.1, 5), "Mat_Wood")
+    m.box("MarketStall", (5.0, 2.2, 2.0), (-6, 1.1, 5), "Mat_Logs")
 
     # Snowman (Papyrus would approve).
     m.cyl("SnowmanBase", 1.1, 1.8, (16, 0.9, -40), "Mat_Snowman")
@@ -861,6 +971,17 @@ def build_waterfall():
     # Undyne's lookout: a spur at 11 over the south-west.
     m.block("Lookout", -X, -44, 30, Z, 0, 11.0, "Mat_Cliff")
     m.block("LookoutStep", -44, -36, 38, Z, 0, 5.5, "Mat_Rock")
+    # A watch room on top of the lookout: an interior high spot with a door
+    # back onto the open deck.
+    m.wall_x("WatchRoom_N", 36, -58, -46, 4.0, 0.8, "Mat_Wood", y0=11.0)
+    m.wall_x("WatchRoom_S", 48, -58, -46, 4.0, 0.8, "Mat_Wood", y0=11.0)
+    m.wall_z("WatchRoom_W", -58, 36, 48, 4.0, 0.8, "Mat_Wood", y0=11.0)
+    m.wall_z("WatchRoom_E", -46, 36, 48, 4.0, 0.8, "Mat_Wood", gaps=[(42, 3.0)], y0=11.0, lintel=2.8)
+    m.block("WatchRoom_Roof", -58.2, -45.8, 35.8, 48.2, 14.55, 15.0, "Mat_Rock")
+    m.box("WatchDesk", (2.6, 0.9, 1.4), (-55, 11.45, 39), "Mat_Wood")
+    m.pickup("nice_cream", -52, 44, 11.0)
+    m.spawn(-52, 40, 11.05)
+    m.omni("WatchGlow", (-52, 13.2, 42), "Color(0.5, 0.8, 1, 1)", 1.4, 9)
     # first flight: ground -> the step (5.5), climbing toward -X
     m.ramp("LookoutRamp1", (-26, 0, 46), 90, 10.0, 5.5, 4.0, "Mat_Rock")
     # second flight on top of the step, hugging the cliff face and climbing
@@ -886,20 +1007,30 @@ def build_waterfall():
         m.omni("CrystalGlow", (x, 1.5, z), "Color(0.45, 0.75, 1, 1)", 1.2, 8)
 
     # ---- East bank: Napstablook's houses, a grass maze, mushrooms.
-    m.block("BlookHouse", 34, 46, -44, -32, 0, 5.0, "Mat_Wood")
-    m.d_box("BlookEave", (13, 0.4, 13), (40, 4.8, -38), "Mat_Rock")
-    m.d_box("BlookDoor", (2, 3, 0.2), (40, 1.5, -31.9), "Mat_Dark")
-    m.block("BlookHouse2", 48, 58, -44, -34, 0, 5.0, "Mat_Wood")
-    m.d_box("BlookEave2", (11, 0.4, 11), (53, 4.8, -39), "Mat_Rock")
-    m.d_box("BlookDoor2", (2, 3, 0.2), (53, 1.5, -33.9), "Mat_Dark")
+    enterable_building(m, "BlookHouse", 34, 46, -44, -32, 5.0, "Mat_Wood", "Mat_Rock", "Mat_Wood",
+                       door_side=1, door="Mat_Dark", floor_mat="Mat_Wood", accent="Mat_Echo",
+                       windows=False, light="Color(0.6, 0.7, 1, 1)")
+    m.d_box("BlookRug", (6, 0.04, 6), (40, 0.04, -38), "Mat_Echo")
+    m.box("BlookTable", (3.0, 0.9, 2.0), (38, 0.45, -41), "Mat_Wood")
+    m.box("BlookBed", (2.0, 0.8, 3.0), (44, 0.4, -40), "Mat_Wood")
+    enterable_building(m, "BlookHouse2", 48, 58, -44, -34, 5.0, "Mat_Wood", "Mat_Rock", "Mat_Wood",
+                       door_side=1, door="Mat_Dark", floor_mat="Mat_Wood", accent="Mat_Echo",
+                       windows=False, light="Color(0.6, 0.7, 1, 1)")
+    m.box("BlookShelf", (0.7, 2.0, 4.0), (57, 1.0, -39), "Mat_Wood")
     m.ramp("BlookRamp", (40, 0, -24), 0, 8.0, 5.0, 3.6, "Mat_Wood")
     m.box("BlookBridge", (2.4, 0.4, 4.0), (47, 4.8, -39), "Mat_Wood")
     m.pickup("nice_cream", 40, -38, 5.0)
     m.pickup("candy", 53, -39, 5.0)
+    m.pickup("candy", 40, -38)
+    m.pickup("nice_cream", 53, -39)
+    m.spawn(37, -38)
+    m.spawn(51, -40)
+    m.spawn(40, -38, 5.05)
+    m.spawn(53, -39, 5.05)
 
     # Tall-grass maze: low hedges you can see over but must walk around.
-    hedges = [(14, -14, 10, 1.2), (24, -6, 1.2, 10), (14, 6, 10, 1.2), (34, 14, 1.2, 12), (20, 24, 12, 1.2),
-              (44, -6, 1.2, 10), (48, 22, 10, 1.2), (28, 38, 1.2, 10)]
+    hedges = [(14, -14, 10, 1.2), (24, -6, 1.2, 10), (14, 6, 10, 1.2), (34, 14, 1.2, 6), (20, 24, 12, 1.2),
+              (44, -6, 1.2, 10), (28, 38, 1.2, 10)]
     for x, z, w, d in hedges:
         m.box("Hedge", (w, 1.8, d), (x, 0.9, z), "Mat_Grass")
     rng = random.Random(21)
@@ -926,6 +1057,25 @@ def build_waterfall():
     m.ramp("EastTableRamp", (38.5, 0, 10), 270, 7.5, 4.0, 4.0, "Mat_Rock")
     m.pickup("candy", 54, 10, 4.0)
 
+    # Crystal Chapel: a two-storey interior hall cut into the east bank, with
+    # a roof deck and a lower ceiling so it reads as a cave, not a field.
+    enterable_building(m, "CrystalChapel", 30, 50, 22, 40, 8.0, "Mat_Cliff", "Mat_Rock", "Mat_Floor",
+                       door_side=-2, door="Mat_Dark", floor_mat="Mat_Floor", accent="Mat_Crystal",
+                       floors=2, floor_y=3.8, light="Color(0.45, 0.8, 1, 1)")
+    for cx, cz in [(34, 25), (46, 25), (34, 37), (46, 37)]:
+        m.cyl("ChapelCrystal", 0.8, 2.6, (cx, 1.3, cz), "Mat_Crystal", segments=6)
+        m.omni("ChapelGlow", (cx, 2.0, cz), "Color(0.45, 0.8, 1, 1)", 1.0, 7)
+    m.box("ChapelAltar", (3.0, 1.2, 2.0), (40, 0.6, 36), "Mat_Rock")
+    m.pickup("pie", 36, 36)
+    m.pickup("candy", 44, 26, 3.8)
+    m.spawn(34, 30)
+    m.spawn(34, 34)
+    m.spawn(40, 26, 3.85)
+    m.pad((56, 0, 32), (40, 8.0, 32), apex=2.5, color="Color(0.4, 0.85, 1, 1)")
+    m.block("CaveOverhangE", 28, 58, 20, 44, 12.0, 13.0, "Mat_Cliff")
+    for sx, sz in [(32, 24), (44, 38), (36, 42)]:
+        m.d_prism("Stalactite", (0.8, 2.2, 0.8), (sx, 11.0, sz), "Mat_Rock", rot=(180, 0, 0))
+
     # Ceiling of crystals: stars in the dark far overhead.
     for i in range(110):
         x, z = rng.uniform(-X, X), rng.uniform(-Z, Z)
@@ -945,7 +1095,7 @@ def build_waterfall():
     m.pickup("nice_cream", -46, -20, 3.0)
 
     for x, z in [(-52, -2), (52, -2), (-24, 48), (24, 48), (-24, -50), (24, -50), (-10, 12), (10, -12),
-                 (-46, 20), (46, 30), (30, -18), (-28, -24), (16, 34), (-14, -36), (52, -48), (-52, 26)]:
+                 (-46, 20), (46, 20), (30, -18), (-28, -24), (16, 34), (-14, -36), (52, -48), (-52, 26)]:
         m.spawn(x, z)
 
     m.sun = ((-70, 20, 0), "Color(0.45, 0.6, 1, 1)", 0.35, True)
@@ -1016,8 +1166,18 @@ def build_new_home():
     m.wall_z("House_E", hx1 - 0.5, hz0 + 1, hz1 - 1, hh, 1.0, "Mat_Stone", gaps=door, lintel=3.8)
     # interior: a hallway wall with two doorways splitting it in half
     m.wall_x("House_Hall", 0, hx0 + 1, hx1 - 1, 4.6, 0.6, "Mat_Stone", gaps=[(-6, 3.0), (6, 3.0)])
-    m.wall_z("House_Mid", 0, hz0 + 1, -0.3, 4.6, 0.6, "Mat_Stone", gaps=[(-5, 2.6)])
+    m.wall_z("House_Mid", 0, hz0 + 1, -0.3, 2.7, 0.6, "Mat_Stone", gaps=[(-5, 2.6)])
     m.block("House_Roof", hx0, hx1, hz0, hz1, hh - 0.6, hh, "Mat_Roof")
+    # Mezzanine over the north half, reached by an internal ramp through the
+    # hall doorway. This gives the house a real upper floor to fight on.
+    m.block("House_Mezz", -13, 13, -8, -1, 2.7, 3.0, "Mat_Wood")
+    m.ramp("House_MezzRamp", (6, 0, 6), 0, 7.0, 3.0, 3.0, "Mat_Wood")
+    for rx0, rx1 in [(-13, 4), (8, 13)]:
+        m.d_box("MezzRail", (rx1 - rx0, 0.12, 0.12), ((rx0 + rx1) / 2, 3.8, -1), "Mat_Wood")
+    m.box("MezzTable", (2.4, 0.9, 1.4), (-6, 3.45, -5), "Mat_Wood")
+    m.box("MezzShelf", (4.0, 2.0, 0.6), (8, 4.0, -8.3), "Mat_Wood")
+    m.pickup("candy", -9, -4, 3.0)
+    m.spawn(-8, -4, 3.05)
     m.d_box("House_Floor", (26, 0.05, 16), (0, 0.03, 0), "Mat_Wood")
     m.box("Table", (3.0, 0.9, 1.8), (-7, 0.45, -4.5), "Mat_Wood")
     m.box("Bookcase", (4.0, 2.4, 0.8), (8, 1.2, -7.6), "Mat_Wood")
@@ -1064,7 +1224,18 @@ def build_new_home():
 
     # ---- South street: grey houses with roofs to fight over.
     for i, x0 in enumerate([-58, -36, 18, 40]):
-        grey_house(m, "StreetHouse%d" % i, x0, x0 + 18, 32, 50, 6.0, -1)
+        if i in (0, 3):
+            enterable_building(m, "StreetHouse%d" % i, x0, x0 + 18, 32, 50, 6.0,
+                               "Mat_Stone", "Mat_Roof", "Mat_Stone", door_side=-1, door="Mat_Dark",
+                               floor_mat="Mat_Wood", accent="Mat_Window", floors=2, floor_y=3.0,
+                               light="Color(0.95, 0.95, 0.9, 1)")
+            m.box("HouseTable", (3.0, 0.9, 1.6), (x0 + 4, 0.45, 41), "Mat_Wood")
+            m.box("HouseBed", (2.2, 0.9, 3.4), (x0 + 13, 0.45, 45), "Mat_Wood")
+            m.pickup("candy", x0 + 4, 43, 3.0)
+            m.spawn(x0 + 4, 36)
+            m.spawn(x0 + 13, 42, 3.05)
+        else:
+            grey_house(m, "StreetHouse%d" % i, x0, x0 + 18, 32, 50, 6.0, -1)
     m.box("StreetBridgeW", (4.4, 0.5, 3.0), (-38.2, 5.75, 41), "Mat_Wood")
     m.box("StreetBridgeE", (4.4, 0.5, 3.0), (38.2, 5.75, 41), "Mat_Wood")
     m.ramp("StreetRampW", (-16.0, 0, 30.0), 180, 10.0, 6.0, 3.6, "Mat_Stone")
@@ -1082,6 +1253,22 @@ def build_new_home():
         m.omni("StreetLampLight", (x, 4.0, 24), "Color(0.95, 0.95, 0.9, 1)", 1.2, 14)
     for x, z in [(-30, 26), (30, 26), (-8, 28), (8, 28)]:
         m.box("Bench", (3.0, 0.9, 1.0), (x, 0.45, z), "Mat_Wood")
+    for x, z in [(-4, 22), (4, 22)]:
+        m.box("MarketStall", (3.0, 2.0, 2.0), (x, 1.0, z), "Mat_Wood")
+    for x, z in [(-20, 26), (20, 26)]:
+        m.box("Rubble", (2.4, 1.0, 1.8), (x, 0.5, z), "Mat_Stone")
+
+    # ---- Archive: a two-storey interior on the east side of the street.
+    enterable_building(m, "Archive", 38, 54, -26, -14, 6.0, "Mat_Stone", "Mat_Roof", "Mat_Stone",
+                       door_side=1, door="Mat_Dark", floor_mat="Mat_Wood", accent="Mat_Window",
+                       floors=2, floor_y=3.0, light="Color(0.95, 0.95, 0.9, 1)")
+    m.box("ArchiveShelf", (0.8, 2.6, 6.0), (42, 1.3, -22), "Mat_Wood")
+    m.box("ArchiveDesk", (4.0, 0.9, 2.0), (46, 0.45, -17), "Mat_Wood")
+    m.pickup("nice_cream", 46, -24)
+    m.pickup("candy", 46, -23, 3.0)
+    m.spawn(44, -24)
+    m.spawn(44, -22, 3.05)
+    m.pad((44, 0, -8), (44, 6.0, -20), apex=2.0, color="Color(0.95, 0.95, 0.9, 1)")
 
     # ---- East and west courtyards: dead trees, planters, cover walls.
     for sx in (-1, 1):
@@ -1126,7 +1313,7 @@ def build_judgement_hall():
     pillars, side aisles under balconies, stained-glass windows throwing
     sunset light across the floor, and end halls with ramps up to the
     balconies so the fight runs in loops instead of one long sightline."""
-    m = Map("judgement_hall", "Judgement Hall", "judgement", (-78, -12, -28), (78, 22, 28))
+    m = Map("judgement_hall", "Judgement Hall", "judgement", (-78, -12, -36), (78, 22, 48))
     m.material("Mat_Tiles", texture="tiles.png", tiles=0.25, rough=0.35)
     m.material("Mat_Wall", texture="wall.png", tiles=0.25)
     m.material("Mat_Pillar", texture="pillar.png", tiles=0.4)
@@ -1142,9 +1329,12 @@ def build_judgement_hall():
     W = 26      # half width (outer walls at +-W)
     B = 7.0     # balcony height
     m.block("Floor", -E, E, -W, W, -1, 0, "Mat_Tiles")
-    m.block("Wall_N", -E - 2, E + 2, -W - 2, -W, 0, 20, "Mat_Wall")
+    m.wall_x("Wall_N", -W, -E - 2, E + 2, 20, 2, "Mat_Wall",
+              gaps=[(-32, 4.0), (0, 4.0), (32, 4.0)], lintel=4.2)
     # South wall with window openings above the balcony (glass is decor).
-    m.block("Wall_S_Low", -E - 2, E + 2, W, W + 2, 0, B + 2, "Mat_Wall")
+    m.block("Wall_S_LowW", -E - 2, -4, W, W + 2, 0, B + 2, "Mat_Wall")
+    m.block("Wall_S_LowE", 4, E + 2, W, W + 2, 0, B + 2, "Mat_Wall")
+    m.block("Wall_S_Lintel", -4, 4, W, W + 2, 6, B + 2, "Mat_Wall")
     m.block("Wall_S_High", -E - 2, E + 2, W, W + 2, B + 12, 22, "Mat_Wall")
     for x in range(-E, E + 1, 12):
         m.block("WinMullion", x - 1.2, x + 1.2, W, W + 2, B + 2, B + 12, "Mat_Wall")
@@ -1173,6 +1363,18 @@ def build_judgement_hall():
         # Back aisle cover: alcove walls.
         for x in range(-X + 10, X, 20):
             m.box("AisleWall", (1.0, 3.0, 5.0), (x, 1.5, s * 21.0), "Mat_Wall")
+
+    # Side chapels behind the north wall: three rooms with doors onto the
+    # nave, giving the hall interior side routes instead of one long lane.
+    for cx in (-32, 0, 32):
+        enterable_building(m, "Chapel%d" % (cx + 40), cx - 12, cx + 12, -34, -26, 5.0,
+                           "Mat_Wall", "Mat_Trim", "Mat_Trim", door_side=1, door="Mat_Dark",
+                           floor_mat="Mat_Tiles", accent="Mat_Glass", floors=1,
+                           light="Color(1, 0.75, 0.4, 1)", windows=False, south_open=True)
+        m.box("ChapelAltar", (3.0, 1.0, 1.6), (cx, 0.5, -32), "Mat_Trim")
+        m.d_box("ChapelPew", (4.0, 0.8, 1.2), (cx, 0.4, -29), "Mat_Trim")
+        m.pickup("candy", cx - 5, -30)
+    m.block("ChapelGround", -48, 48, -36, -26, -1, 0, "Mat_Tiles")
 
     # End halls: ramps to the balconies.  x in [X, E] and [-E, -X].
     for sx in (-1, 1):
@@ -1215,12 +1417,30 @@ def build_judgement_hall():
     for sx in (-1, 1):
         m.pickup("nice_cream", sx * 68, 0)
 
+    # South courtyard: the hall opens onto a sunset terrace through the main
+    # door, so the map has an exterior as well as its long interior nave.
+    m.block("CourtyardFloor", -30, 30, W, 46, -1, 0, "Mat_Tiles")
+    m.block("CourtWall_W", -32, -30, W, 48, 0, 6, "Mat_Wall")
+    m.block("CourtWall_E", 30, 32, W, 48, 0, 6, "Mat_Wall")
+    m.block("CourtWall_S", -32, 32, 46, 48, 0, 6, "Mat_Wall")
+    for tx in (-20, 20):
+        m.cyl("CourtPillar", 1.0, 6.0, (tx, 3.0, 39), "Mat_Pillar", segments=10)
+    for tx in (-12, 12):
+        m.box("CourtPlanter", (5.0, 1.2, 2.0), (tx, 0.6, 33), "Mat_Trim")
+    m.pickup("nice_cream", 0, 43)
+    m.pad((0, 0, 32), (0, B, 18), apex=2.5, color="Color(1, 0.8, 0.4, 1)")
+
     for x, z in [(-70, 0), (70, 0), (-45, -18), (45, 18), (-45, 18), (45, -18), (-20, -8), (20, 8),
                  (-35, 20), (35, -20), (0, -16), (0, 16), (-56, -20), (56, 20), (-15, 21), (15, -21)]:
         m.spawn(x, z)
     # Two spawns up on the balconies.
     m.spawn(-20, -19, y=B + 0.05)
     m.spawn(20, 19, y=B + 0.05)
+    for cx in (-32, 0, 32):
+        m.spawn(cx - 5, -30)
+    m.spawn(-20, 42)
+    m.spawn(20, 42)
+    m.spawn(0, 45)
 
     m.sun = ((-25, -20, 0), "Color(1, 0.72, 0.38, 1)", 1.4, True)
     m.weather = "dust"

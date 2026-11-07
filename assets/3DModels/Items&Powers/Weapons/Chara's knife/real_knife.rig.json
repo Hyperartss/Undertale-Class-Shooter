@@ -1,0 +1,45 @@
+{
+ "source": "real knife.pmx",
+ "bone_count": 1,
+ "min_y": -0.020168982446193695,
+ "max_y": 0.10841906815767288,
+ "parts": {
+  "root": "センター",
+  "hips": null,
+  "spine": null,
+  "spine2": null,
+  "neck": null,
+  "head": null,
+  "shoulder_L": null,
+  "shoulder_R": null,
+  "arm_L": null,
+  "arm_R": null,
+  "elbow_L": null,
+  "elbow_R": null,
+  "wrist_L": null,
+  "wrist_R": null,
+  "thigh_L": null,
+  "thigh_R": null,
+  "knee_L": null,
+  "knee_R": null,
+  "ankle_L": null,
+  "ankle_R": null,
+  "toe_L": null,
+  "toe_R": null
+ },
+ "bones": [
+  {
+   "name": "センター",
+   "jp": "センター",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.04634376987814903,
+    0.002594677032902837
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  }
+ ]
+}

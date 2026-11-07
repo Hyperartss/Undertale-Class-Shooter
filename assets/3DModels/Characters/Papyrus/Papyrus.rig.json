@@ -1,0 +1,1827 @@
+{
+ "source": "Papyrus.pmx",
+ "bone_count": 133,
+ "min_y": -0.014069999568164349,
+ "max_y": 23.035511016845703,
+ "parts": {
+  "root": "center",
+  "hips": "lower body",
+  "spine": "upper body",
+  "spine2": "upper body2",
+  "neck": "neck",
+  "head": "head",
+  "shoulder_L": "shoulder_L",
+  "shoulder_R": "shoulder_R",
+  "arm_L": "arm_L",
+  "arm_R": "arm_R",
+  "elbow_L": "elbow_L",
+  "elbow_R": "elbow_R",
+  "wrist_L": "wrist_L",
+  "wrist_R": "wrist_R",
+  "thigh_L": "leg_L",
+  "thigh_R": "leg_R",
+  "knee_L": "knee_L",
+  "knee_R": "knee_R",
+  "ankle_L": "ankle_L",
+  "ankle_R": "ankle_R",
+  "toe_L": "toe_L",
+  "toe_R": "toe_R"
+ },
+ "bones": [
+  {
+   "name": "master",
+   "jp": "全ての親",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "center",
+   "jp": "センター",
+   "parent": "master",
+   "rest": [
+    0.0,
+    8.0,
+    -0.0
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "groove",
+   "jp": "グルーブ",
+   "parent": "center",
+   "rest": [
+    0.0,
+    8.199999809265137,
+    -0.0
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "waist",
+   "jp": "腰",
+   "parent": "groove",
+   "rest": [
+    0.0,
+    11.67199993133545,
+    -0.25360000133514404
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "センター先",
+   "jp": "センター先",
+   "parent": "center",
+   "rest": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "upper body",
+   "jp": "上半身",
+   "parent": "waist",
+   "rest": [
+    0.0,
+    12.800000190734863,
+    -0.3199999928474426
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "upper body2",
+   "jp": "上半身2",
+   "parent": "upper body",
+   "rest": [
+    0.0,
+    14.039999961853027,
+    -0.4000000059604645
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "neck",
+   "jp": "首",
+   "parent": "upper body2",
+   "rest": [
+    0.0,
+    18.959999084472656,
+    -0.8399999737739563
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "head",
+   "jp": "頭",
+   "parent": "neck",
+   "rest": [
+    0.0,
+    19.98076057434082,
+    -0.7599999904632568
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "頭先",
+   "jp": "頭先",
+   "parent": "head",
+   "rest": [
+    0.0,
+    22.82076072692871,
+    -0.7599999904632568
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "lower body",
+   "jp": "下半身",
+   "parent": "waist",
+   "rest": [
+    0.0,
+    12.680000305175781,
+    -0.3199999928474426
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "下半身先",
+   "jp": "下半身先",
+   "parent": "lower body",
+   "rest": [
+    0.0,
+    11.239999771118164,
+    -0.4000000059604645
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "shoulderP_L",
+   "jp": "左肩P",
+   "parent": "upper body2",
+   "rest": [
+    0.3199999928474426,
+    18.34119987487793,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "shoulder_L",
+   "jp": "左肩",
+   "parent": "shoulderP_L",
+   "rest": [
+    0.3199999928474426,
+    18.34119987487793,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左肩C",
+   "jp": "左肩C",
+   "parent": "shoulder_L",
+   "rest": [
+    2.713977098464966,
+    18.0,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": {
+    "from": "shoulderP_L",
+    "weight": -1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "arm_L",
+   "jp": "左腕",
+   "parent": "左肩C",
+   "rest": [
+    2.713977098464966,
+    18.0,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "arm twist_L",
+   "jp": "左腕捩",
+   "parent": "arm_L",
+   "rest": [
+    4.463326930999756,
+    16.532119750976562,
+    -0.26557090878486633
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左腕捩1",
+   "jp": "左腕捩1",
+   "parent": "arm_L",
+   "rest": [
+    3.013420343399048,
+    17.748737335205078,
+    -0.24437706172466278
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "arm twist_L",
+    "weight": 0.25
+   },
+   "ik": false
+  },
+  {
+   "name": "左腕捩2",
+   "jp": "左腕捩2",
+   "parent": "arm_L",
+   "rest": [
+    3.894832134246826,
+    17.009145736694336,
+    -0.2572610080242157
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "arm twist_L",
+    "weight": 0.5
+   },
+   "ik": false
+  },
+  {
+   "name": "左腕捩3",
+   "jp": "左腕捩3",
+   "parent": "arm_L",
+   "rest": [
+    4.776243686676025,
+    16.26955223083496,
+    -0.2701449394226074
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "arm twist_L",
+    "weight": 0.75
+   },
+   "ik": false
+  },
+  {
+   "name": "elbow_L",
+   "jp": "左ひじ",
+   "parent": "arm twist_L",
+   "rest": [
+    5.6295599937438965,
+    15.553535461425781,
+    -0.24000000953674316
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "wrist twist_L",
+   "jp": "左手捩",
+   "parent": "elbow_L",
+   "rest": [
+    7.339221000671387,
+    14.048890113830566,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左手捩1",
+   "jp": "左手捩1",
+   "parent": "elbow_L",
+   "rest": [
+    6.088097095489502,
+    15.149984359741211,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "wrist twist_L",
+    "weight": 0.25
+   },
+   "ik": false
+  },
+  {
+   "name": "左手捩2",
+   "jp": "左手捩2",
+   "parent": "elbow_L",
+   "rest": [
+    6.847157955169678,
+    14.481945991516113,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "wrist twist_L",
+    "weight": 0.5
+   },
+   "ik": false
+  },
+  {
+   "name": "左手捩3",
+   "jp": "左手捩3",
+   "parent": "elbow_L",
+   "rest": [
+    7.606218338012695,
+    13.813908576965332,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "wrist twist_L",
+    "weight": 0.75
+   },
+   "ik": false
+  },
+  {
+   "name": "wrist_L",
+   "jp": "左手首",
+   "parent": "wrist twist_L",
+   "rest": [
+    8.478994369506836,
+    13.045791625976562,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "dummy_L",
+   "jp": "左ダミー",
+   "parent": "wrist_L",
+   "rest": [
+    8.78101634979248,
+    12.425100326538086,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左手首先",
+   "jp": "左手首先",
+   "parent": "wrist_L",
+   "rest": [
+    9.061188697814941,
+    12.557272911071777,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "shoulderP_R",
+   "jp": "右肩P",
+   "parent": "upper body2",
+   "rest": [
+    -0.3199999928474426,
+    18.34119987487793,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "shoulder_R",
+   "jp": "右肩",
+   "parent": "shoulderP_R",
+   "rest": [
+    -0.3199999928474426,
+    18.34119987487793,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "右肩C",
+   "jp": "右肩C",
+   "parent": "shoulder_R",
+   "rest": [
+    -2.713977098464966,
+    18.0,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": {
+    "from": "shoulderP_R",
+    "weight": -1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "arm_R",
+   "jp": "右腕",
+   "parent": "右肩C",
+   "rest": [
+    -2.713977098464966,
+    18.0,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "arm twist_R",
+   "jp": "右腕捩",
+   "parent": "arm_R",
+   "rest": [
+    -4.463326930999756,
+    16.532119750976562,
+    -0.26557090878486633
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "右腕捩1",
+   "jp": "右腕捩1",
+   "parent": "arm_R",
+   "rest": [
+    -3.0134201049804688,
+    17.748737335205078,
+    -0.24437706172466278
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "arm twist_R",
+    "weight": 0.25
+   },
+   "ik": false
+  },
+  {
+   "name": "右腕捩2",
+   "jp": "右腕捩2",
+   "parent": "arm_R",
+   "rest": [
+    -3.894831895828247,
+    17.009145736694336,
+    -0.2572610080242157
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "arm twist_R",
+    "weight": 0.5
+   },
+   "ik": false
+  },
+  {
+   "name": "右腕捩3",
+   "jp": "右腕捩3",
+   "parent": "arm_R",
+   "rest": [
+    -4.776243686676025,
+    16.269554138183594,
+    -0.2701449394226074
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "arm twist_R",
+    "weight": 0.75
+   },
+   "ik": false
+  },
+  {
+   "name": "elbow_R",
+   "jp": "右ひじ",
+   "parent": "arm twist_R",
+   "rest": [
+    -5.6295599937438965,
+    15.553536415100098,
+    -0.24000000953674316
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "wrist twist_R",
+   "jp": "右手捩",
+   "parent": "elbow_R",
+   "rest": [
+    -7.339221000671387,
+    14.048890113830566,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "右手捩1",
+   "jp": "右手捩1",
+   "parent": "elbow_R",
+   "rest": [
+    -6.088097095489502,
+    15.149985313415527,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "wrist twist_R",
+    "weight": 0.25
+   },
+   "ik": false
+  },
+  {
+   "name": "右手捩2",
+   "jp": "右手捩2",
+   "parent": "elbow_R",
+   "rest": [
+    -6.847157955169678,
+    14.48194694519043,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "wrist twist_R",
+    "weight": 0.5
+   },
+   "ik": false
+  },
+  {
+   "name": "右手捩3",
+   "jp": "右手捩3",
+   "parent": "elbow_R",
+   "rest": [
+    -7.606218338012695,
+    13.813909530639648,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "wrist twist_R",
+    "weight": 0.75
+   },
+   "ik": false
+  },
+  {
+   "name": "wrist_R",
+   "jp": "右手首",
+   "parent": "wrist twist_R",
+   "rest": [
+    -8.478994369506836,
+    13.045792579650879,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "dummy_R",
+   "jp": "右ダミー",
+   "parent": "wrist_R",
+   "rest": [
+    -8.78101634979248,
+    12.425101280212402,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "右手首先",
+   "jp": "右手首先",
+   "parent": "wrist_R",
+   "rest": [
+    -9.061188697814941,
+    12.557273864746094,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "腰キャンセル左",
+   "jp": "腰キャンセル左",
+   "parent": "lower body",
+   "rest": [
+    1.7200000286102295,
+    11.0,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": {
+    "from": "waist",
+    "weight": -1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "leg_L",
+   "jp": "左足",
+   "parent": "腰キャンセル左",
+   "rest": [
+    1.7200000286102295,
+    11.0,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "knee_L",
+   "jp": "左ひざ",
+   "parent": "leg_L",
+   "rest": [
+    1.7200000286102295,
+    6.519999980926514,
+    -0.19895899295806885
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "ankle_L",
+   "jp": "左足首",
+   "parent": "knee_L",
+   "rest": [
+    1.61416494846344,
+    1.6333980560302734,
+    -0.4399999976158142
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "toe_L",
+   "jp": "左つま先",
+   "parent": "ankle_L",
+   "rest": [
+    1.7200000286102295,
+    0.7200003266334534,
+    2.319999933242798
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "腰キャンセル右",
+   "jp": "腰キャンセル右",
+   "parent": "lower body",
+   "rest": [
+    -1.7200000286102295,
+    11.0,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": {
+    "from": "waist",
+    "weight": -1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "leg_R",
+   "jp": "右足",
+   "parent": "腰キャンセル右",
+   "rest": [
+    -1.7200000286102295,
+    11.0,
+    -0.23999999463558197
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "knee_R",
+   "jp": "右ひざ",
+   "parent": "leg_R",
+   "rest": [
+    -1.7200000286102295,
+    6.519999980926514,
+    -0.19895899295806885
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "ankle_R",
+   "jp": "右足首",
+   "parent": "knee_R",
+   "rest": [
+    -1.61416494846344,
+    1.6333980560302734,
+    -0.4399999976158142
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "toe_R",
+   "jp": "右つま先",
+   "parent": "ankle_R",
+   "rest": [
+    -1.7200000286102295,
+    0.7200003266334534,
+    2.319999933242798
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "leg IKP_L",
+   "jp": "左足IK親",
+   "parent": "master",
+   "rest": [
+    1.61416494846344,
+    0.0,
+    -0.4399999976158142
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "leg IK_L",
+   "jp": "左足ＩＫ",
+   "parent": "leg IKP_L",
+   "rest": [
+    1.61416494846344,
+    1.6333980560302734,
+    -0.4399999976158142
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": true
+  },
+  {
+   "name": "左足ＩＫ先",
+   "jp": "左足ＩＫ先",
+   "parent": "leg IK_L",
+   "rest": [
+    1.61416494846344,
+    1.6333980560302734,
+    -1.7999999523162842
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "toe IK_L",
+   "jp": "左つま先ＩＫ",
+   "parent": "leg IK_L",
+   "rest": [
+    1.7200000286102295,
+    0.7200003266334534,
+    2.319999933242798
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": true
+  },
+  {
+   "name": "左つま先ＩＫ先",
+   "jp": "左つま先ＩＫ先",
+   "parent": "toe IK_L",
+   "rest": [
+    1.7200000286102295,
+    -0.5199996829032898,
+    2.319999933242798
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "leg IKP_R",
+   "jp": "右足IK親",
+   "parent": "master",
+   "rest": [
+    -1.61416494846344,
+    0.0,
+    -0.4399999976158142
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "leg IK_R",
+   "jp": "右足ＩＫ",
+   "parent": "leg IKP_R",
+   "rest": [
+    -1.61416494846344,
+    1.6333980560302734,
+    -0.4399999976158142
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": true
+  },
+  {
+   "name": "右足ＩＫ先",
+   "jp": "右足ＩＫ先",
+   "parent": "leg IK_R",
+   "rest": [
+    -1.61416494846344,
+    1.6333980560302734,
+    -1.7999999523162842
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "toe IK_R",
+   "jp": "右つま先ＩＫ",
+   "parent": "leg IK_R",
+   "rest": [
+    -1.7200000286102295,
+    0.7200003266334534,
+    2.319999933242798
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": true
+  },
+  {
+   "name": "右つま先ＩＫ先",
+   "jp": "右つま先ＩＫ先",
+   "parent": "toe IK_R",
+   "rest": [
+    -1.7200000286102295,
+    -0.5199996829032898,
+    2.319999933242798
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "thumb0_L",
+   "jp": "左親指０",
+   "parent": "wrist_L",
+   "rest": [
+    8.633821487426758,
+    12.832539558410645,
+    -0.002705320715904236
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "thumb1_L",
+   "jp": "左親指１",
+   "parent": "thumb0_L",
+   "rest": [
+    8.711235046386719,
+    12.725914001464844,
+    0.11594201624393463
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "thumb2_L",
+   "jp": "左親指２",
+   "parent": "thumb1_L",
+   "rest": [
+    8.937324523925781,
+    12.441612243652344,
+    0.3550723195075989
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左親指先",
+   "jp": "左親指先",
+   "parent": "thumb2_L",
+   "rest": [
+    9.122101783752441,
+    12.2108793258667,
+    0.5652170181274414
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "fore1_L",
+   "jp": "左人指１",
+   "parent": "wrist_L",
+   "rest": [
+    9.389349937438965,
+    12.199295997619629,
+    -0.11999999731779099
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "fore2_L",
+   "jp": "左人指２",
+   "parent": "fore1_L",
+   "rest": [
+    9.76726245880127,
+    11.882189750671387,
+    -0.08029027283191681
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "fore3_L",
+   "jp": "左人指３",
+   "parent": "fore2_L",
+   "rest": [
+    10.026385307312012,
+    11.664759635925293,
+    -0.036812011152505875
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左人指先",
+   "jp": "左人指先",
+   "parent": "fore3_L",
+   "rest": [
+    10.210235595703125,
+    11.510490417480469,
+    0.0031879879534244537
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "middle1_L",
+   "jp": "左中指１",
+   "parent": "wrist_L",
+   "rest": [
+    9.422880172729492,
+    12.171160697937012,
+    -0.4000000059604645
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "middle2_L",
+   "jp": "左中指２",
+   "parent": "middle1_L",
+   "rest": [
+    9.8518648147583,
+    11.811200141906738,
+    -0.4000000059604645
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "middle3_L",
+   "jp": "左中指３",
+   "parent": "middle2_L",
+   "rest": [
+    10.127641677856445,
+    11.579795837402344,
+    -0.4000000059604645
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左中指先",
+   "jp": "左中指先",
+   "parent": "middle3_L",
+   "rest": [
+    10.342133522033691,
+    11.399815559387207,
+    -0.4000000059604645
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "third1_L",
+   "jp": "左薬指１",
+   "parent": "wrist_L",
+   "rest": [
+    9.406448364257812,
+    12.184948921203613,
+    -0.6515942215919495
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "third2_L",
+   "jp": "左薬指２",
+   "parent": "third1_L",
+   "rest": [
+    9.774593353271484,
+    11.876038551330566,
+    -0.709565281867981
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "third3_L",
+   "jp": "左薬指３",
+   "parent": "third2_L",
+   "rest": [
+    10.029058456420898,
+    11.662517547607422,
+    -0.7472466230392456
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左薬指先",
+   "jp": "左薬指先",
+   "parent": "third3_L",
+   "rest": [
+    10.218677520751953,
+    11.503408432006836,
+    -0.7791308164596558
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "little1_L",
+   "jp": "左小指１",
+   "parent": "wrist_L",
+   "rest": [
+    9.331621170043945,
+    12.247736930847168,
+    -0.9260870814323425
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "little2_L",
+   "jp": "左小指２",
+   "parent": "little1_L",
+   "rest": [
+    9.65869140625,
+    11.973292350769043,
+    -0.973913311958313
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "little3_L",
+   "jp": "左小指３",
+   "parent": "little2_L",
+   "rest": [
+    9.873183250427246,
+    11.793312072753906,
+    -1.0173920392990112
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "左小指先",
+   "jp": "左小指先",
+   "parent": "little3_L",
+   "rest": [
+    10.040379524230957,
+    11.653017044067383,
+    -1.0608700513839722
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "thumb0_R",
+   "jp": "右親指０",
+   "parent": "wrist_R",
+   "rest": [
+    -8.633822441101074,
+    12.832540512084961,
+    -0.002705320715904236
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "thumb1_R",
+   "jp": "右親指１",
+   "parent": "thumb0_R",
+   "rest": [
+    -8.711236000061035,
+    12.72591495513916,
+    0.11594201624393463
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "thumb2_R",
+   "jp": "右親指２",
+   "parent": "thumb1_R",
+   "rest": [
+    -8.937325477600098,
+    12.44161319732666,
+    0.3550723195075989
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "右親指先",
+   "jp": "右親指先",
+   "parent": "thumb2_R",
+   "rest": [
+    -9.122102737426758,
+    12.210880279541016,
+    0.5652170181274414
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "fore1_R",
+   "jp": "右人指１",
+   "parent": "wrist_R",
+   "rest": [
+    -9.389349937438965,
+    12.199297904968262,
+    -0.11999999731779099
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "fore2_R",
+   "jp": "右人指２",
+   "parent": "fore1_R",
+   "rest": [
+    -9.76726245880127,
+    11.88219165802002,
+    -0.08029027283191681
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "fore3_R",
+   "jp": "右人指３",
+   "parent": "fore2_R",
+   "rest": [
+    -10.026385307312012,
+    11.664761543273926,
+    -0.036812011152505875
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "右人指先",
+   "jp": "右人指先",
+   "parent": "fore3_R",
+   "rest": [
+    -10.210235595703125,
+    11.510492324829102,
+    0.0031879879534244537
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "middle1_R",
+   "jp": "右中指１",
+   "parent": "wrist_R",
+   "rest": [
+    -9.422880172729492,
+    12.171162605285645,
+    -0.4000000059604645
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "middle2_R",
+   "jp": "右中指２",
+   "parent": "middle1_R",
+   "rest": [
+    -9.8518648147583,
+    11.811202049255371,
+    -0.4000000059604645
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "middle3_R",
+   "jp": "右中指３",
+   "parent": "middle2_R",
+   "rest": [
+    -10.127641677856445,
+    11.579797744750977,
+    -0.4000000059604645
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "右中指先",
+   "jp": "右中指先",
+   "parent": "middle3_R",
+   "rest": [
+    -10.342133522033691,
+    11.39981746673584,
+    -0.4000000059604645
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "third1_R",
+   "jp": "右薬指１",
+   "parent": "wrist_R",
+   "rest": [
+    -9.406448364257812,
+    12.18494987487793,
+    -0.6515942215919495
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "third2_R",
+   "jp": "右薬指２",
+   "parent": "third1_R",
+   "rest": [
+    -9.774593353271484,
+    11.876039505004883,
+    -0.709565281867981
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "third3_R",
+   "jp": "右薬指３",
+   "parent": "third2_R",
+   "rest": [
+    -10.029058456420898,
+    11.662518501281738,
+    -0.7472466230392456
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "右薬指先",
+   "jp": "右薬指先",
+   "parent": "third3_R",
+   "rest": [
+    -10.218677520751953,
+    11.503409385681152,
+    -0.7791308164596558
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "little1_R",
+   "jp": "右小指１",
+   "parent": "wrist_R",
+   "rest": [
+    -9.331621170043945,
+    12.247737884521484,
+    -0.9260870814323425
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "little2_R",
+   "jp": "右小指２",
+   "parent": "little1_R",
+   "rest": [
+    -9.65869140625,
+    11.97329330444336,
+    -0.973913311958313
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "little3_R",
+   "jp": "右小指３",
+   "parent": "little2_R",
+   "rest": [
+    -9.873183250427246,
+    11.793313026428223,
+    -1.0173920392990112
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "右小指先",
+   "jp": "右小指先",
+   "parent": "little3_R",
+   "rest": [
+    -10.040379524230957,
+    11.6530179977417,
+    -1.0608700513839722
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "leg_RD",
+   "jp": "右足D",
+   "parent": "腰キャンセル右",
+   "rest": [
+    -1.7200000286102295,
+    11.0,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "leg_R",
+    "weight": 1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "knee_RD",
+   "jp": "右ひざD",
+   "parent": "leg_RD",
+   "rest": [
+    -1.7200000286102295,
+    6.519999980926514,
+    -0.19895899295806885
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "knee_R",
+    "weight": 1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "ankle_RD",
+   "jp": "右足首D",
+   "parent": "knee_RD",
+   "rest": [
+    -1.61416494846344,
+    1.6333980560302734,
+    -0.4399999976158142
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "ankle_R",
+    "weight": 1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "toe2_R",
+   "jp": "右足先EX",
+   "parent": "ankle_RD",
+   "rest": [
+    -1.6847217082977295,
+    1.0244662761688232,
+    1.4000000953674316
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "leg_LD",
+   "jp": "左足D",
+   "parent": "腰キャンセル左",
+   "rest": [
+    1.7200000286102295,
+    11.0,
+    -0.23999999463558197
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "leg_L",
+    "weight": 1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "knee_LD",
+   "jp": "左ひざD",
+   "parent": "leg_LD",
+   "rest": [
+    1.7200000286102295,
+    6.519999980926514,
+    -0.19895899295806885
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "knee_L",
+    "weight": 1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "ankle_LD",
+   "jp": "左足首D",
+   "parent": "knee_LD",
+   "rest": [
+    1.61416494846344,
+    1.6333980560302734,
+    -0.4399999976158142
+   ],
+   "deforms": true,
+   "inherit": {
+    "from": "ankle_L",
+    "weight": 1.0
+   },
+   "ik": false
+  },
+  {
+   "name": "toe2_L",
+   "jp": "左足先EX",
+   "parent": "ankle_LD",
+   "rest": [
+    1.6847217082977295,
+    1.0244662761688232,
+    1.4000000953674316
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_0_1",
+   "jp": "ケープ_0_1",
+   "parent": "upper body2",
+   "rest": [
+    2.421363115310669,
+    17.73253059387207,
+    -1.4186029434204102
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_0_2",
+   "jp": "ケープ_0_2",
+   "parent": "upper body2",
+   "rest": [
+    1.7121620178222656,
+    17.73253059387207,
+    -2.3423330783843994
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_0_3",
+   "jp": "ケープ_0_3",
+   "parent": "upper body2",
+   "rest": [
+    -1.0584120246903694e-07,
+    17.73253059387207,
+    -2.7249538898468018
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_0_4",
+   "jp": "ケープ_0_4",
+   "parent": "upper body2",
+   "rest": [
+    -1.712162971496582,
+    17.73253059387207,
+    -2.3423330783843994
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_0_5",
+   "jp": "ケープ_0_5",
+   "parent": "upper body2",
+   "rest": [
+    -2.4213640689849854,
+    17.73253059387207,
+    -1.4186029434204102
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_1_1",
+   "jp": "ケープ_1_1",
+   "parent": "cape_0_1",
+   "rest": [
+    2.8432350158691406,
+    16.85141944885254,
+    -1.9091559648513794
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_1_2",
+   "jp": "ケープ_1_2",
+   "parent": "cape_0_2",
+   "rest": [
+    2.010469913482666,
+    16.85141944885254,
+    -2.871372938156128
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_1_3",
+   "jp": "ケープ_1_3",
+   "parent": "cape_0_3",
+   "rest": [
+    -1.2428169782197074e-07,
+    16.85141944885254,
+    -3.2699360847473145
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_1_4",
+   "jp": "ケープ_1_4",
+   "parent": "cape_0_4",
+   "rest": [
+    -2.010469913482666,
+    16.85141944885254,
+    -2.8713719844818115
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_1_5",
+   "jp": "ケープ_1_5",
+   "parent": "cape_0_5",
+   "rest": [
+    -2.8432350158691406,
+    16.85141944885254,
+    -1.9091559648513794
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_2_1",
+   "jp": "ケープ_2_1",
+   "parent": "cape_1_1",
+   "rest": [
+    3.2780869007110596,
+    15.97031021118164,
+    -2.4038960933685303
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_2_2",
+   "jp": "ケープ_2_2",
+   "parent": "cape_1_2",
+   "rest": [
+    2.3179569244384766,
+    15.97031021118164,
+    -3.4578890800476074
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_2_3",
+   "jp": "ケープ_2_3",
+   "parent": "cape_1_3",
+   "rest": [
+    -1.4328969655252877e-07,
+    15.97031021118164,
+    -3.894465923309326
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_2_4",
+   "jp": "ケープ_2_4",
+   "parent": "cape_1_4",
+   "rest": [
+    -2.3179569244384766,
+    15.97031021118164,
+    -3.457887887954712
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "cape_2_5",
+   "jp": "ケープ_2_5",
+   "parent": "cape_1_5",
+   "rest": [
+    -3.278085947036743,
+    15.97031021118164,
+    -2.4038960933685303
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Skirt_3_2",
+   "jp": "スカート_3_2",
+   "parent": "cape_2_1",
+   "rest": [
+    3.7502479553222656,
+    15.089197158813477,
+    -2.9070098400115967
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Skirt_3_3",
+   "jp": "スカート_3_3",
+   "parent": "cape_2_2",
+   "rest": [
+    2.651825428009033,
+    15.089197158813477,
+    -4.0705413818359375
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Skirt_3_4",
+   "jp": "スカート_3_4",
+   "parent": "cape_2_3",
+   "rest": [
+    -1.639285471810581e-07,
+    15.089197158813477,
+    -4.552491188049316
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Skirt_3_5",
+   "jp": "スカート_3_5",
+   "parent": "cape_2_4",
+   "rest": [
+    -2.6518259048461914,
+    15.089197158813477,
+    -4.070540428161621
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "Skirt_3_6",
+   "jp": "スカート_3_6",
+   "parent": "cape_2_5",
+   "rest": [
+    -3.7502479553222656,
+    15.089197158813477,
+    -2.9070098400115967
+   ],
+   "deforms": false,
+   "inherit": null,
+   "ik": false
+  },
+  {
+   "name": "mouth",
+   "jp": "口",
+   "parent": "head",
+   "rest": [
+    0.0,
+    19.799999237060547,
+    0.5600000023841858
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  }
+ ]
+}

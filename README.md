@@ -75,12 +75,20 @@ difficulty, kill and time limit) -> fighter select -> match -> results.
 │   ├── ps1_model.gd              # Mesh -> 6-part rigid rig baker (class_name)
 │   ├── ps1_anim.gd               # Code-defined clips (class_name)
 │   ├── character_animator.gd     # Rigid + skinned + temp playback (class_name)
+│   ├── anim_store.gd             # Saved clip edits (resources/anim/clips.json)
+│   ├── mmd_rig.gd                # Generated clips for converted PMX rigs
 │   └── temp_rig.gd               # Procedural stand-in bodies
 ├── tools/
 │   ├── build_maps.py             # Generates scenes/maps/*.tscn
+│   ├── pmx_to_glb.py             # PMX -> skinned GLB + .rig.json sidecar
+│   ├── fbx_to_glb.gd             # Rigged FBX -> GLB + sidecar (Godot exporter)
 │   ├── make_map_textures.py      # Pixel textures for the maps
 │   ├── capture_shots.tscn        # Screenshot + map preview renderer
+│   ├── anim_editor.tscn          # Blender-style animation editor
+│   ├── anim_timeline.gd          # Its dope sheet widget
+│   ├── anim_gizmo.gd             # Its orbit / zoom gizmo widget
 │   └── build_arena.py            # Regenerates the classic arena
+├── addons/anim_editor/           # Adds the Animation tab to the Godot editor
 ├── tests/                        # Headless harnesses, see Tests below
 └── assets/
     ├── 3DModels/Characters/      # Low-poly character meshes
@@ -106,26 +114,31 @@ difficulty, kill and time limit) -> fighter select -> match -> results.
 
 | Fighter | HP | Spd | M1 | M2 | Q | Model |
 |---|---|---|---|---|---|---|
-| Chara | 150 | 10 | Slash Combo (35 melee) | Dash Slash (cuts for 50) | Determination (x1.5 dmg) | MMD |
-| Sans | 70 | 9 | Gaster Blaster (15, fast) | Shortcut (teleport) | Megalovania Beam (80/s, steerable) | rigged GLB |
-| Papyrus | 110 | 7 | Bone Attack (60) | Bone Zone (20/s) | Special Attack (150 shot) | temp |
-| Frisk | 100 | 8 | Stick Swing (12 melee) | Heal Pulse (+40) | Protective Shield (100) | MMD |
-| Toriel | 140 | 8 | Fire Magic (3 x 12 fan) | Mother's Mercy (+45) | Ring of Fire (30/s zone) | temp |
-| Undyne | 125 | 9.5 | Spear Toss (20, very fast) | Charge (dash, cuts for 35) | Spear of Justice (9 x 22 fan) | temp |
-| Asgore | 210 | 6.8 | Trident (42 melee, long reach) | Fire Wave (5 x 18 fan) | King's Guard (130 shield) | temp |
-| Mettaton | 95 | 9.5 | Arm Blaster (11, rapid) | Showstopper (dash) | Ratings Boost (x1.6 dmg) | temp |
-| Flowey | 75 | 8.5 | Friendliness Pellets (5 x 7 fan) | Burrow (teleport) | Vine Trap (32/s zone) | temp |
-| Asriel | 130 | 9 | Star Blazing (17) | Shocker Breaker (28/s zone) | Chaos Saber (90/s beam) | temp |
+| Sans | 1 | 9.5 | Bone (applies KARMA) | Teleport | Gaster Blaster | `Armature.glb` |
+| Papyrus | 130 | 7.8 | Melee Bone | Range Bone (pierces) | Blue SOUL | `Papyrus.glb` |
+| Chara | 120 | 9.8 | Melee Knife | Save & Load | 9999 (skill check) | `Chara.glb` |
+| Frisk | 110 | 8.2 | Weapon wheel (hold M1) | Armor wheel (hold M2) | LV 20 (Real Knife) | `Frisk.glb` |
+| Toriel | 135 | 8 | Fireball (burn) | Fire Wall | Fire Tunnel | `Toriel.glb` |
+| Undyne | 125 | 9.5 | Spear | Spear Spikes | Flurry of Spears (skill check) | `Undyne.glb`, `UndyneUndying.glb` for UNDYING |
+| Asgore | 190 | 7 | Trident Melee (burn) | Break | Trident Spin (reflects) | `Asgore.glb` |
+| Mettaton | 110 | 9.5 | Chainsaw Dash | Healing Spin | Mettaton NEO | `MettatonEX.glb`, `MettatonNEO.glb` for NEO |
+| Flowey | 90 | 8.5 | Vine Stun | Spike Floor | Omega Flowey (7 SOULs, Q wheel) | `Flowey.glb`, `OmegaFlowey.glb` for OMEGA |
+| Asriel | 125 | 9 | Sword Swipe | Blaster (fixed line) | Falling Stars | `GodAsriel.glb` |
 
-"temp" = a procedural stand-in body (see *Stand-in models* below). Swap in a
-real model by setting `rigged_model` (or `model`) on the fighter's `.tres`; the
-stand-in is only used when there is none or the file is missing.
+Every body is a skinned GLB under `assets/3DModels/Characters`: PMX sources go
+through `tools/pmx_to_glb.py`, rigged FBX sources through `tools/fbx_to_glb.gd`
+(which re-exports them as GLB with their texture embedded). Both write the
+`<model>.rig.json` sidecar the animator poses from. Height comes from
+`rigged_height` on the fighter's `.tres`. Swap in another model by setting
+`rigged_model` (or `model`); the procedural stand-in (see *Stand-in models*
+below) is only used when there is none or the file is missing.
 
-Ability effect types any slot can use: `dash`, `dash_slash`, `teleport`,
-`heal_pulse`, `bone_zone`, `damage_boost`, `speed_boost`, `charged_beam`,
-`high_damage_shot`, `protective_shield`, `projectile_burst`. Per-fighter
+Kits and their passives live in `scripts/CombatKit.gd`. Every ability is cast
+through `CombatKit.cast(entity, slot, aim, point, target)`, so players and bots
+run the same code. Generic effect types (`dash`, `teleport`, `bone_zone`,
+`charged_beam`, `projectile_burst`, ...) still work in any slot. Per-fighter
 looks: `projectile_color`, `projectile_scale`, `primary_pellets`, `zone_color`,
-`burst_count`, `burst_fan_degrees`.
+`burst_count`, `burst_fan_degrees`, plus `kit` and `kit_params` on the `.tres`.
 
 ## Controls
 
@@ -133,9 +146,11 @@ looks: `projectile_color`, `projectile_scale`, `primary_pellets`, `zone_color`,
 |--------|----------|---------|
 | Move | WASD | Left Stick |
 | Jump | Space | A / South |
-| Primary Attack (hold for auto-fire) | Mouse 1 | RB / R1 |
-| Secondary Ability | Mouse 2 | LB / L1 |
-| Special Ability | Q | Y / Triangle |
+| Dodge (Sans, hold to keep dodging) | Shift | B / East |
+| Primary Attack (hold for auto-fire; hold as Frisk for the weapon wheel) | Mouse 1 | RB / R1 |
+| Secondary Ability (hold as Frisk for the armour wheel) | Mouse 2 | LB / L1 |
+| Special Ability (hold as Omega Flowey for the SOUL wheel) | Q | Y / Triangle |
+| Skill check (when prompted) | Space | A / South |
 | Scoreboard (hold) | Tab | Back / Select |
 | Toggle Camera (1st/3rd person) | C | - |
 | Pause | Escape | Start |
@@ -148,6 +163,14 @@ back. On *Prepare for battle*, Left/Right (or click / right-click) changes a rul
 - Gravity is 26 m/s^2 (project setting), so jumps are snappy 2-4 m hops.
 - Ground movement is quick to start and stop; in the air you keep momentum
   and can steer, so jump pads and dashes carry you (Quake-ish).
+- Sans blinks while the dodge button is held; stamina drains fast and tired
+  blinks are slower and shorter, but never stop. He also teleports once
+  automatically when hit, on a cooldown.
+- Abilities with several options open a wheel while you hold the button:
+  Frisk's M1 (weapons) and M2 (armour), and Omega Flowey's Q (SOUL attacks).
+  The cursor appears while a wheel is open: move it over a wedge and release
+  to take that option (1-4 also works). A quick tap uses whatever is already
+  equipped.
 - Melee is a short cone in front of you (no hitting through walls).
 - Shots stop at walls. Ranged shots fly from your chest toward the crosshair.
 - After spawning you flicker for 2 s and can't be hurt (Undertale's mercy
@@ -160,13 +183,17 @@ back. On *Prepare for battle*, Left/Right (or click / right-click) changes a rul
 Generated by `tools/build_maps.py` (textures by `tools/make_map_textures.py`),
 listed in `scripts/map_list.gd`, scenes in `scenes/maps/`.
 
+Layouts borrow from Quake and Half-Life 1/2 deathmatch: short sightlines
+broken by cover, interiors that open onto exteriors, stairs to real upper
+floors, and roofs you can cross.
+
 | Map | Size | Layout |
 |---|---|---|
-| The Ruins | 112 x 112 m | Courtyard with Toriel's tree on a dais, a walkable 6 m wall-top ring, four corner towers bridged to it, pillared cloister outside |
-| Snowdin Town | 140 x 92 m | Main Street at night: Grillby's (walk in; pie behind the bar), roofs on ramps and bridges, gift tree plaza, frozen pond, banner, pine forest, falling snow |
-| Waterfall | 120 x 108 m | River channel you can drop into, three boardwalks, rock shelves up to Undyne's lookout by the falls, tall-grass hedges, echo flowers, glowing mushrooms |
-| New Home | 128 x 112 m | Asgore's house (walk through it, fight on its roof), golden flower throne garden under the Barrier with a wall-top deck, grey street of rooftops, terraces |
-| Judgement Hall | 152 x 52 m | Golden nave and pillars, side aisles under balconies, stained-glass windows throwing sunset shadows, end halls with ramps up |
+| The Ruins | 112 x 112 m | Quake-style courtyard with Toriel's tree on a dais, a walkable 6 m wall-top ring, four enterable corner towers bridged to it, a two-storey Toriel house, and a pillared cloister outside |
+| Snowdin Town | 140 x 92 m | HLDM Main Street at night: enterable Grillby's/ShopInn, Librarby and SkeleHouse with second floors, rooftop ramps and bridges, gift-tree plaza, frozen pond, banner, pine forest, falling snow |
+| Waterfall | 120 x 108 m | HLDM cavern: river channel you can drop into, three boardwalks, enterable Blook houses, Undyne's lookout watch room, a two-storey Crystal Chapel, tall-grass hedges, echo flowers, glowing mushrooms |
+| New Home | 128 x 112 m | Quake city block: Asgore's house with an internal mezzanine, two enterable street houses, a two-storey archive, golden flower throne garden, grey street of rooftops and terraces |
+| Judgement Hall | 152 x 84 m | Quake cathedral: golden nave and pillars, three north side chapels, balcony aisles, stained-glass windows throwing sunset shadows, end halls with ramps, and a walled south courtyard |
 
 Every map has 16+ spawn points, jump pads to the high ground, and healing
 items that respawn: **Monster Candy** (+25, 12 s), **Nice Cream** (+50, 20 s),
@@ -202,10 +229,9 @@ from the class's `ClassData`:
 
 | Back-end | Used by | How it works |
 | --- | --- | --- |
-| **Rigid** | Chara, Frisk | The mesh is baked into six part meshes; each hangs off a `Node3D` pivot that is rotated from code-defined keyframe clips |
-| **Skinned** | Sans | A rigged `PackedScene` (Skeleton3D + AnimationPlayer) is instantiated, and its own clips are mapped onto the game's clip names |
-
-| **Temp** | Papyrus, Toriel, Undyne, Asgore, Mettaton, Flowey, Asriel (and a fallback for the others) | A stand-in figure built from primitives in `scripts/anim/temp_rig.gd`, animated procedurally (walk/run from speed, jump/fall, attack/cast/dash/hurt one-shots, death fall) |
+| **Rigid** | any class with a `PS1Model` (none right now) | The mesh is baked into six part meshes; each hangs off a `Node3D` pivot that is rotated from code-defined keyframe clips |
+| **Skinned** | every fighter | A rigged `PackedScene` (Skeleton3D + AnimationPlayer) is instantiated. Sans's and Chara's/Frisk's GLBs ship clips, mapped onto the game's clip names through `clip_map`; the converted PMX bodies ship none, so `scripts/anim/mmd_rig.gd` generates the same clip set from code |
+| **Temp** | fallback only | A stand-in figure built from primitives in `scripts/anim/temp_rig.gd`, animated procedurally (walk/run from speed, jump/fall, attack/cast/dash/hurt one-shots, death fall) |
 
 `CombatEntity._setup_animator()` only calls `animator.configure(class_data)`.
 
@@ -213,13 +239,16 @@ from the class's `ClassData`:
 
 `ClassData.temp_model_id` names a recipe in `temp_rig.gd` (`papyrus`,
 `toriel`, `undyne`, `asgore`, `mettaton`, `flowey`, `asriel`, plus `sans`,
-`frisk`, `chara` as fallbacks if their model files go missing). Each recipe is
+`frisk`, `chara` as fallbacks if their model files go missing). Two more,
+`mettaton_neo` and `omega_flowey`, are only used as transformation bodies (see
+*Transformations* below). Each recipe is
 a few dozen boxes/cylinders/spheres on six joints - recognisable silhouettes
 (scarf, robe and Delta Rune, fins and ponytail, mane and cape, petals) in a
-PS1 low-poly style. They're placeholders: set `rigged_model` and the real
-model takes over.
-`rigged_model` wins when both are set; a class with neither simply renders no
-body (Papyrus), without errors.
+PS1 low-poly style. With every fighter on a converted PMX body they are only a
+fallback, so a missing GLB still gives a playable, animated body instead of an
+error.
+`rigged_model` wins when both are set; a class with neither renders no body,
+without errors.
 
 ```
 scripts/anim/ps1_model.gd               Bakes a mesh into a 6-part rigid rig
@@ -280,9 +309,85 @@ The class resource maps game clips to those animations:
 
 `rigged_height` scales the rig using the **posed bone span** (not the mesh AABB,
 which is the larger bind pose); feet land on the entity origin. `rigged_yaw_degrees`
-aligns the model's forward with Godot's -Z. `rigged_anim_speed` multiplies every
-clip's playback rate (default `2.0`; the imported clips are authored slowly).
+aligns the model's forward with Godot's -Z (180 for every converted PMX model).
+`rigged_anim_speed` multiplies every clip's playback rate (`2.0` for the
+imported Sans clips, `1.0` for the generated ones, which are authored at speed).
 To add a clip, export it in the GLB and add an entry to `clip_map`.
+
+### Transformations
+
+`ClassData.form_models` maps a form name (`undying`, `neo`, ...) to a second
+body; `form_heights` gives that body's height in metres and `form_tints` its
+tint. The value is either a rigged `PackedScene` or the name of a stand-in
+recipe in `temp_rig.gd`. `CombatKit._start_form()` / `_end_form()` call
+`CharacterAnimator.set_form()`, which swaps the body and puts the base one back
+when the form lapses (respawn clears it too). Undyne's `undying` uses
+`UndyneUndying.glb`, Mettaton NEO uses `MettatonNEO.glb` and Omega Flowey uses
+`OmegaFlowey.glb`. The `mettaton_neo` and `omega_flowey` stand-in recipes in
+`temp_rig.gd` remain as fallbacks for a fighter with no form body at all.
+
+### Animation editor
+
+`tools/anim_editor.tscn` is an in-engine animation editor shaped like Blender's
+dope sheet. Run it standalone:
+
+```sh
+godot --path . res://tools/anim_editor.tscn
+```
+
+Inside Godot it is a top-level **Animation** screen at the top of the editor,
+next to 2D / 3D / Script (the `addons/anim_editor` plugin, enabled in
+`project.godot`), so the tool runs in the editor window rather than a separate
+one. The scene still runs standalone - open `tools/anim_editor.tscn` and press
+F6 - which is handy for testing. Nothing from the plugin ships in an exported
+game.
+
+The stage is on the right, the transform panel on the left and the dope sheet
+along the bottom: one channel per body part, a key diamond in every channel at
+each key time, a frame ruler and the playhead. Pick a body (every fighter, plus
+each form body) and a clip, then:
+
+| Input | Does |
+| --- | --- |
+| Drag a diamond | Retime that key |
+| Drag the ruler or the empty track | Scrub the playhead |
+| Wheel / middle-drag | Zoom around the cursor / pan |
+| Space | Play / pause |
+| Left / Right (Shift: 10) | Step one frame |
+| Up / Down | Previous / next channel |
+| I | Insert a key at the playhead |
+| X or Delete | Delete the selected key |
+| Home | Fit the whole clip in the dope sheet |
+
+In the 3D preview:
+
+| Input | Does |
+| --- | --- |
+| Left/right drag | Orbit the camera around the body |
+| Wheel | Zoom in and out |
+| Middle-drag | Pan the view |
+| Click an axis on the corner gizmo | Look from that side (-X/+X, top/bottom, front/back) |
+| F | Reset the view to frame the body's front |
+
+Inside the editor, `Ctrl+S` belongs to Godot, so the shortcuts above only
+fire while focus is inside the tool - save with the **Save** button.
+
+
+The X/Y/Z fields rotate the selected part in degrees, coloured by axis. With
+**Auto-Key** on, editing a part on a frame that has no key writes one there;
+**Snap** keeps everything on the 24 fps frame grid. The preview interpolates
+with the same smoothstep curve the game uses, so what the viewport shows is what
+plays.
+
+Save writes the clip to `resources/anim/clips.json`
+(`scripts/anim/anim_store.gd`), and both back-ends read that file when they
+build clips - so the game plays the edited version, and a clip you never touch
+keeps its placeholder animation. "Revert" drops one clip's edit, "Reload"
+re-reads the file.
+
+The converted PMX bodies get their clips from `scripts/anim/mmd_rig.gd`
+(`idle`, `walk`, `run`, `fall`, `attack_melee`, `attack_ranged`, `attack_heavy`,
+`cast`, `dash`), so every fighter has placeholder animation from day one.
 
 Idle is the rig's default pose: the AnimationPlayer's `autoplay` is set to it,
 it is applied before the model's first frame, and `stop()` is never called (that
@@ -302,10 +407,16 @@ static tilt).
 
 | Class | Primary | Secondary | Special |
 | --- | --- | --- | --- |
-| Chara | Slash Combo -> `attack_melee` | Dash Slash -> `dash` | Determination -> `cast` |
-| Sans | Gaster Blaster -> `attack_ranged` | Shortcut (teleport) -> `dash` | Megalovania Beam -> `cast` |
-| Frisk | Stick Swing -> `attack_melee` | Heal Pulse -> `cast` | Protective Shield -> `cast` |
-| Papyrus | (no model yet) | | |
+| Chara | Melee Knife -> `attack_melee` | Save & Load -> `cast` | 9999 -> `cast` |
+| Sans | Bone -> `attack_ranged` | Teleport -> `dash` | Gaster Blaster -> `cast` |
+| Frisk | Weapons -> `attack_melee` | Armor -> `cast` | LV 20 -> `cast` |
+| Papyrus | Melee Bone -> `attack_melee` | Range Bone -> `attack_ranged` | Blue SOUL -> `cast` |
+| Mettaton | Chainsaw Dash -> `dash` | Healing Spin -> `cast` | NEO -> `cast` |
+| Asgore | Trident -> `attack_melee` | Break -> `cast` | Trident Spin -> `attack_heavy` |
+| Toriel | Fireball -> `attack_ranged` | Fire Wall -> `attack_heavy` | Fire Tunnel -> `attack_heavy` |
+| Undyne | Spear -> `attack_ranged` | Spear Spikes -> `attack_melee` | Flurry -> `cast` |
+| Flowey | Vine -> `attack_ranged` | Spike Floor -> `attack_heavy` | Omega -> `cast` |
+| Asriel | Sword Swipe -> `attack_melee` | Blaster -> `cast` | Falling Stars -> `attack_heavy` |
 
 **Take-off and landing** are driven by the grounded/airborne transition: leaving
 the floor plays `jump`, a brief pause plays `land`, and only then does `fall` or
@@ -364,10 +475,11 @@ recipe from `scripts/anim/temp_rig.gd`.
 
 **4. Bots need nothing.** They pick abilities by effect type, not by name.
 
-**5. (Optional) New ability types.** Add a branch to `Player._run_effect()`
-and `Bot._bot_run_effect()` (plus `Bot._effect_fits()` so bots know when to use
-it). Shared bodies live in `CombatEntity` (`fire_burst`, `place_zone`,
-`start_dash`, `melee_sweep`...).
+**5. (Optional) New ability types.** Add a branch to `CombatKit._resolve()` and
+an entry to `CombatKit.bot_fits()` so bots know when to use it. Shared bodies
+live in `CombatEntity` (`fire_burst`, `place_zone`, `start_dash`,
+`melee_sweep`...). Passive mechanics hook in through `CombatKit.tick()`,
+`before_damage()` and `on_kill()`.
 
 > **Note:** `GameManager.get_class_data()` falls back to the first registered
 > class if the name isn't found, so a typo in step 3 silently picks Chara
@@ -402,7 +514,7 @@ Assets (see `assets/PLACEHOLDERS.md`) - the game runs without these:
       (a system monospace font is used until then)
 - [ ] Sounds and music (`assets/sounds/`, `assets/sounds/music/`). Menu blips,
       hits and heals are synthesised square waves until real files exist.
-- [ ] Real models for Papyrus, Toriel, Undyne, Asgore, Mettaton, Flowey, Asriel
+- [x] Models for Mettaton NEO and Omega Flowey
 - [ ] Viewmodels for first person
 
 Gameplay:

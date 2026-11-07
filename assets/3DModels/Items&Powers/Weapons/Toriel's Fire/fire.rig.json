@@ -1,0 +1,45 @@
+{
+ "source": "fire.pmx",
+ "bone_count": 1,
+ "min_y": 1.5418592691421509,
+ "max_y": 1.861854910850525,
+ "parts": {
+  "root": "center",
+  "hips": null,
+  "spine": null,
+  "spine2": null,
+  "neck": null,
+  "head": null,
+  "shoulder_L": null,
+  "shoulder_R": null,
+  "arm_L": null,
+  "arm_R": null,
+  "elbow_L": null,
+  "elbow_R": null,
+  "wrist_L": null,
+  "wrist_R": null,
+  "thigh_L": null,
+  "thigh_R": null,
+  "knee_L": null,
+  "knee_R": null,
+  "ankle_L": null,
+  "ankle_R": null,
+  "toe_L": null,
+  "toe_R": null
+ },
+ "bones": [
+  {
+   "name": "center",
+   "jp": "センター",
+   "parent": null,
+   "rest": [
+    0.0,
+    1.6423158645629883,
+    -0.0
+   ],
+   "deforms": true,
+   "inherit": null,
+   "ik": false
+  }
+ ]
+}

@@ -263,7 +263,14 @@ def unique_names(bones):
     return names
 
 
-def convert(pmx_path, out_path, max_tex=2048):
+def convert(pmx_path, out_path, max_tex=2048, static=None, scale=None):
+    # Items (a spear, a bone, a knife) are single-bone props: PMX_STATIC=1 drops
+    # the skin so they import as plain meshes, and PMX_SCALE bakes MMD's ~8cm
+    # units into real-world metres.
+    if static is None:
+        static = os.environ.get("PMX_STATIC", "") == "1"
+    if scale is None:
+        scale = float(os.environ.get("PMX_SCALE", "1") or "1")
     m = parse_pmx(pmx_path)
     base = os.path.dirname(os.path.abspath(pmx_path))
 
@@ -290,12 +297,12 @@ def convert(pmx_path, out_path, max_tex=2048):
         m["faces"] = remap[m["faces"]].astype(np.uint32)
 
     # PMX (left-handed, faces -Z) -> glTF (right-handed, faces +Z): negate Z.
-    pos = m["pos"].copy()
+    pos = m["pos"].copy() * scale
     pos[:, 2] *= -1
     nrm = m["nrm"].copy()
     nrm[:, 2] *= -1
     bones = m["bones"]
-    bone_pos = np.array([b["pos"] for b in bones], np.float32)
+    bone_pos = np.array([b["pos"] for b in bones], np.float32) * scale
     bone_pos[:, 2] *= -1
 
     # Winding: choose whichever order agrees with the (flipped) vertex normals.
@@ -402,6 +409,10 @@ def convert(pmx_path, out_path, max_tex=2048):
         return tex_cache[idx]
 
     primitives = []
+    attrs = {"POSITION": acc_pos, "NORMAL": acc_nrm, "TEXCOORD_0": acc_uv}
+    if not static:
+        attrs["JOINTS_0"] = acc_j
+        attrs["WEIGHTS_0"] = acc_w
     cursor = 0
     for mi, mat in enumerate(m["materials"]):
         count = mat["count"]
@@ -436,8 +447,7 @@ def convert(pmx_path, out_path, max_tex=2048):
             gm["alphaCutoff"] = 0.5
         gltf_mats.append(gm)
         primitives.append({
-            "attributes": {"POSITION": acc_pos, "NORMAL": acc_nrm, "TEXCOORD_0": acc_uv,
-                           "JOINTS_0": acc_j, "WEIGHTS_0": acc_w},
+            "attributes": attrs,
             "indices": acc_idx,
             "material": len(gltf_mats) - 1,
         })
@@ -451,7 +461,7 @@ def convert(pmx_path, out_path, max_tex=2048):
         parent_node = 0 if b["parent"] < 0 else b["parent"] + 1
         nodes[parent_node].setdefault("children", []).append(i + 1)
     mesh_node = len(nodes)
-    nodes.append({"name": "Body", "mesh": 0, "skin": 0})
+    nodes.append({"name": "Body", "mesh": 0} if static else {"name": "Body", "mesh": 0, "skin": 0})
 
     gltf = {
         "asset": {"version": "2.0", "generator": "pmx_to_glb.py"},
@@ -459,8 +469,8 @@ def convert(pmx_path, out_path, max_tex=2048):
         "scenes": [{"nodes": [0, mesh_node]}],
         "nodes": nodes,
         "meshes": [{"name": m["name_en"] or m["name"] or "Body", "primitives": primitives}],
-        "skins": [{"name": "Skin", "inverseBindMatrices": acc_ibm,
-                   "joints": list(range(1, n_bones + 1)), "skeleton": 0}],
+        **({} if static else {"skins": [{"name": "Skin", "inverseBindMatrices": acc_ibm,
+                   "joints": list(range(1, n_bones + 1)), "skeleton": 0}]}),
         "materials": gltf_mats,
         "accessors": accessors,
         "bufferViews": views,

@@ -1,39 +1,57 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassData" format=3]
 
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Flowey 1.0/Flowey.glb" id="1_euywy"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Omega Flowey/OmegaFlowey.glb" id="2_omega"]
 
 [resource]
 script = ExtResource("1")
+rigged_model = ExtResource("1_euywy")
+rigged_height = 0.85
+form_models = {
+&"omega": ExtResource("2_omega")
+}
+form_heights = {
+&"omega": 6.4
+}
+form_tints = {
+&"omega": Color(1, 0.82, 0.35, 1)
+}
+rigged_yaw_degrees = 180.0
+rigged_anim_speed = 1.0
 temp_model_id = &"flowey"
-max_hp = 75.0
+max_hp = 90.0
 move_speed = 8.5
 jump_velocity = 12.5
 gravity_scale = 0.9
-primary_attack_name = "Friendliness Pellets"
-primary_damage = 7.0
+primary_attack_name = &"Vine Stun"
+primary_effect_type = &"vine"
+primary_damage = 11.0
 primary_cooldown = 0.55
 primary_range = 30.0
 primary_is_projectile = true
-primary_projectile_speed = 40.0
-primary_spread_degrees = 14.0
-primary_pellets = 5
-projectile_color = Color(1, 1, 1, 1)
-projectile_scale = 0.8
-secondary_name = "Burrow"
-secondary_cooldown = 6.0
-secondary_duration = 0.1
-secondary_effect_type = "teleport"
-secondary_range = 14.0
-secondary_effect_value = 0.0
-special_name = "Vine Trap"
-special_cooldown = 20.0
-special_duration = 4.0
-special_effect_type = "bone_zone"
-special_effect_value = 32.0
-special_range = 6.5
+primary_projectile_speed = 42.0
+projectile_color = Color(0.5, 1, 0.4, 1)
+projectile_scale = 1.1
 zone_color = Color(0.3, 0.85, 0.3, 1)
+secondary_name = &"Spike Floor"
+secondary_cooldown = 7.0
+secondary_duration = 2.5
+secondary_effect_type = &"spike_floor"
+secondary_range = 12.0
+secondary_effect_value = 22.0
+special_name = &"Omega Flowey"
+special_cooldown = 20.0
+special_duration = 0.0
+special_effect_type = &"omega"
+special_range = 0.0
 class_color = Color(1, 0.85, 0.15, 1)
+class_display_name = &"Flowey"
+class_description = "Small and fragile, and every kill absorbs a SOUL. Vines root the target, spikes erupt from the floor, and at seven SOULs the ultimate turns him into Omega Flowey: a huge, tanky form whose Q becomes a wheel of SOUL attacks. Enough damage, or the timer, turns him back."
+kit = &"flowey"
+kit_params = {
+"omega_break": 300.0,
+"omega_time": 25.0,
+"souls_needed": 7.0
+}
 soul_color = Color(1, 0.95, 0.35, 1)
-universe = &"Undertale"
-class_display_name = "Flowey"
-class_description = "Your best friend. Small and fragile, but sprays friendliness pellets, burrows away, and traps you in vines."

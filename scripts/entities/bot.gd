@@ -408,7 +408,10 @@ func _try_fire(delta: float) -> void:
 	if attack_timer < interval or not can_use_primary():
 		return
 	var dist: float = global_position.distance_to(target.global_position)
-	if class_data.primary_is_projectile:
+	if class_data.primary_effect_type == &"weapon_wheel":
+		if not CombatKit.bot_fits(self, class_data.primary_effect_type, class_data.primary_range, dist, true):
+			return
+	elif class_data.primary_is_projectile:
 		if dist > class_data.primary_range:
 			return
 	elif dist > class_data.primary_range + 1.0:
@@ -417,12 +420,13 @@ func _try_fire(delta: float) -> void:
 	_bot_use_primary()
 
 func _bot_use_primary() -> void:
-	if class_data.primary_is_projectile:
-		_bot_fire_projectile()
-	else:
-		_bot_melee_attack()
+	# Melee bots whiff sometimes too, more on easy.
+	if not class_data.primary_is_projectile and randf() < clampf(_aim_error() / 25.0, 0.0, 0.4):
+		return
+	var dir := _jitter(aim_dir, _aim_error())
+	CombatKit.cast(self, &"primary", dir, _bot_aim_point(), target)
 	if animator != null:
-		animator.play_once(_clip_for_effect(&"", true))
+		animator.play_once(_clip_for_effect(class_data.primary_effect_type, true))
 	start_primary_cooldown()
 	if class_data.primary_sound:
 		AudioManager.play_sound_on_entity(class_data.primary_sound, self)
@@ -467,34 +471,16 @@ func _special_fits(dist: float) -> bool:
 	return _effect_fits(class_data.special_effect_type, class_data.special_range, dist)
 
 func _effect_fits(effect: StringName, reach: float, dist: float) -> bool:
-	var hurt := current_hp < max_hp * 0.5
-	var under_fire := Time.get_ticks_msec() - _attacked_at < 1500
-	match effect:
-		&"dash_slash":
-			return dist > 3.0 and dist < reach + 2.0
-		&"dash":
-			return (not class_data.primary_is_projectile and dist > 4.0 and dist < reach + 4.0) or (hurt and under_fire)
-		&"teleport":
-			return dist < 6.0 or (hurt and under_fire)
-		&"heal_pulse":
-			return current_hp < max_hp * 0.65
-		&"protective_shield":
-			return hurt or (under_fire and current_hp < max_hp * 0.8)
-		&"bone_zone":
-			return dist < 14.0
-		&"damage_boost", &"speed_boost":
-			return dist < 18.0
-		&"charged_beam":
-			return dist < reach * 0.8 and _on_target()
-		&"high_damage_shot":
-			return dist < reach and _on_target()
-		&"projectile_burst":
-			return dist < minf(reach, 22.0) and _on_target()
-	return false
+	return CombatKit.bot_fits(self, effect, reach, dist, _on_target())
+
+## Where a bot aims world-space abilities.
+func _bot_aim_point() -> Vector3:
+	if target != null and is_instance_valid(target) and not target.is_dead:
+		return target.global_position + Vector3.UP * 1.1
+	return global_position + aim_dir * 12.0
 
 func _bot_use_secondary() -> void:
-	_bot_run_effect(class_data.secondary_effect_type, class_data.secondary_effect_value,
-			class_data.secondary_duration, class_data.secondary_range)
+	CombatKit.cast(self, &"secondary", aim_dir, _bot_aim_point(), target)
 	if animator != null:
 		animator.play_once(_clip_for_effect(class_data.secondary_effect_type, false))
 	start_secondary_cooldown()
@@ -502,8 +488,7 @@ func _bot_use_secondary() -> void:
 		AudioManager.play_sound_on_entity(class_data.secondary_sound, self)
 
 func _bot_use_special() -> void:
-	_bot_run_effect(class_data.special_effect_type, class_data.special_effect_value,
-			class_data.special_duration, class_data.special_range)
+	CombatKit.cast(self, &"special", aim_dir, _bot_aim_point(), target)
 	if animator != null:
 		animator.play_once(_clip_for_effect(class_data.special_effect_type, false))
 	start_special_cooldown()

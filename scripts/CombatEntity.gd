@@ -53,6 +53,38 @@ var speed_boost_timer: float = 0.0
 ## Spawn protection left, seconds.
 var invuln_timer: float = 0.0
 
+## Kit state and mechanics. See scripts/CombatKit.gd for what drives these.
+var kit_state: Dictionary = {}
+## Current transformation: undying, spin, healspin, neo, omega, lv20.
+var form: StringName = &""
+var form_timer: float = 0.0
+## Chara's snowball counter and Flowey's SOUL count.
+var snowball_lv: int = 0
+var souls: int = 0
+## Mettaton's views and the number of 500-view rating buffs.
+var views: float = 0.0
+var views_buff: int = 0
+## Damage taken while Omega Flowey (the form breaks after enough).
+var omega_damage: float = 0.0
+## Chara's SAVE point.
+var save_position: Vector3 = Vector3.ZERO
+var has_save: bool = false
+## Toriel's fire and Sans's karma: damage over time.
+var burn_timer: float = 0.0
+var burn_dps: float = 0.0
+var burn_source = null
+var karma_timer: float = 0.0
+var karma_dps: float = 0.0
+var karma_source = null
+## Flowey's vines / Papyrus's blue SOUL.
+var root_timer: float = 0.0
+var blue_timer: float = 0.0
+## Asgore's Break.
+var break_timer: float = 0.0
+var broken_slot: StringName = &""
+## The local player's active skill check (Chara's 9999, Undyne's flurry).
+var skill_check: Dictionary = {}
+
 ## Movement state shared by player and bot.
 var launch_timer: float = 0.0        # > 0 right after a jump pad: no ground snap
 var dash_timer: float = 0.0
@@ -98,6 +130,7 @@ func initialize(class_data, is_local: bool) -> void:
 	_setup_hitbox()
 	_setup_animator()
 	invuln_timer = SPAWN_PROTECTION
+	CombatKit.init_state(self)
 
 	if is_local:
 		_setup_local_player()
@@ -142,6 +175,74 @@ func _setup_animator() -> void:
 	if animator == null:
 		return
 	animator.configure(class_data)
+	refresh_held_items()
+
+## ------------------------------------------------------------ held items
+# A weapon or charm in the fighter's hands. Real models where the class ships
+# one (Chara's knife, Papyrus's bone, Undyne's spear, Frisk's Real Knife), and
+# procedural stand-ins for everything in Frisk's wheel.
+
+var _held: Dictionary = {}          # "R"/"L" -> HeldItem
+var _held_form: StringName = &"__unset"
+var _held_weapon: int = -1
+var _held_armor: int = -1
+
+## Equips both hands for the current class, form and wheel picks.
+func refresh_held_items() -> void:
+	if animator == null or class_data == null or not is_inside_tree():
+		return
+	_equip_hand("R", _held_spec_main())
+	_equip_hand("L", _held_spec_off())
+
+## Re-equips only when the form or a wheel pick actually changed.
+func _sync_held_items() -> void:
+	if animator == null or class_data == null:
+		return
+	var w := int(kit_state.get("weapon_index", 0))
+	var a := int(kit_state.get("armor_index", 0))
+	if form == _held_form and w == _held_weapon and a == _held_armor:
+		return
+	_held_form = form
+	_held_weapon = w
+	_held_armor = a
+	refresh_held_items()
+
+func _equip_hand(side: String, spec: Dictionary) -> void:
+	# Untyped: a hand slot from a previous body may already be freed, and
+	# assigning a freed instance to a typed variable is an error in GDScript.
+	var item = _held.get(side)
+	if item == null or not is_instance_valid(item):
+		item = HeldItem.new()
+		item.name = "Held_" + side
+		animator.hand_slot(side).add_child(item)
+		item.anchor = self
+		item.side = side
+		_held[side] = item
+	item.equip(spec.get("model"), spec.get("style", &""), float(spec.get("length", 0.0)))
+
+func _held_spec_main() -> Dictionary:
+	var kit := StringName(class_data.get("kit"))
+	if kit == &"frisk":
+		if form == &"lv20":
+			return {"model": class_data.melee_model, "length": class_data.melee_model_length}
+		var weapons: Array = kit_state.get("weapons", [])
+		var i := clampi(int(kit_state.get("weapon_index", 0)), 0, maxi(weapons.size() - 1, 0))
+		if i < weapons.size():
+			return {"style": StringName(weapons[i].get("style", ""))}
+		return {}
+	if class_data.melee_model != null:
+		return {"model": class_data.melee_model, "length": class_data.melee_model_length}
+	return {"style": class_data.melee_style}
+
+func _held_spec_off() -> Dictionary:
+	if StringName(class_data.get("kit")) != &"frisk" or form == &"lv20":
+		return {}
+	var armors: Array = kit_state.get("armors", [])
+	var i := clampi(int(kit_state.get("armor_index", 0)), 0, maxi(armors.size() - 1, 0))
+	if i >= armors.size():
+		return {}
+	var key := String(armors[i]).to_lower().replace(" ", "_")
+	return {"style": StringName("armor_" + key)}
 
 ## Feeds locomotion state to the animator. Called every physics frame.
 func _update_animator(_delta: float) -> void:
@@ -166,11 +267,17 @@ func _clip_for_effect(effect_type: StringName, is_primary: bool) -> StringName:
 	if is_primary:
 		return &"attack_ranged" if class_data.primary_is_projectile else &"attack_melee"
 	match effect_type:
-		&"dash", &"teleport", &"dash_slash":
+		&"dash", &"teleport", &"dash_slash", &"chainsaw_dash":
 			return &"dash"
-		&"bone_zone", &"high_damage_shot", &"projectile_burst":
+		&"bone_zone", &"high_damage_shot", &"projectile_burst", &"spike_floor", &"fire_wall", &"fire_tunnel", &"trident_spin", &"falling_stars":
 			return &"attack_heavy"
-		&"heal_pulse", &"charged_beam", &"damage_boost", &"protective_shield", &"speed_boost":
+		&"bone_melee", &"knife", &"trident", &"sword_swipe", &"spear_spikes", &"weapon_wheel":
+			return &"attack_melee"
+		# A piercing bone is still a shot: Papyrus's two attacks read as two
+		# different clips now that he has a body.
+		&"bone_shot", &"spear", &"vine", &"fireball", &"neo_blaster", &"bone_shot_pierce":
+			return &"attack_ranged"
+		&"heal_pulse", &"charged_beam", &"damage_boost", &"protective_shield", &"speed_boost", &"blue_soul", &"judgement", &"save_load", &"armor_wheel", &"lv20", &"break", &"healing_spin", &"neo", &"omega", &"blaster_fixed", &"gaster_blaster", &"spear_flurry":
 			return &"cast"
 		_:
 			return &"attack_ranged" if class_data.primary_is_projectile else &"attack_melee"
@@ -195,6 +302,9 @@ func _physics_process(delta: float) -> void:
 		if dash_timer <= 0.0:
 			dash_damage = 0.0
 			_melee_hits.clear()
+	_update_skill_check(delta)
+	CombatKit.tick(self, delta)
+	_sync_held_items()
 	_update_flicker(delta)
 
 # ------------------------------------------------------------- movement
@@ -207,7 +317,11 @@ func apply_horizontal(wish_dir: Vector3, delta: float) -> void:
 		velocity.x = dash_velocity.x
 		velocity.z = dash_velocity.z
 		return
-	var speed: float = class_data.move_speed * speed_multiplier
+	if root_timer > 0.0:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
+	var speed: float = class_data.move_speed * speed_multiplier * move_scale()
 	var h := Vector2(velocity.x, velocity.z)
 	var want := Vector2(wish_dir.x, wish_dir.z) * speed
 	if _grounded():
@@ -225,13 +339,15 @@ func apply_vertical(want_jump: bool, can_jump: bool, delta: float) -> bool:
 		# Dashes are flat: hang in the air for their duration.
 		velocity.y = maxf(velocity.y, 0.0)
 		return false
-	if want_jump and can_jump:
+	if want_jump and can_jump and blue_timer <= 0.0 and root_timer <= 0.0:
 		velocity.y = class_data.jump_velocity
 		return true
 	if _grounded():
 		velocity.y = 0.0
 	else:
-		var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity") * class_data.gravity_scale
+		# A blue SOUL is heavy and cannot jump (Papyrus).
+		var blue_gravity := 2.0 if blue_timer > 0.0 else 1.0
+		var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity") * class_data.gravity_scale * blue_gravity
 		velocity.y = maxf(velocity.y - gravity * delta, TERMINAL_FALL)
 	return false
 
@@ -262,7 +378,8 @@ func start_dash(dir: Vector3, distance: float, duration: float = 0.22, damage: f
 ## (a sphere a little way ahead, filtered by facing and line of sight). Far more
 ## forgiving than the old single ray, and it can't hit through walls.
 ## Returns the number of targets hit.
-func melee_sweep(dir: Vector3, reach: float, damage: float, once_per_target: bool = false) -> int:
+func melee_sweep(dir: Vector3, reach: float, damage: float, once_per_target: bool = false,
+		hit_kind: StringName = &"", hit_value: float = 0.0) -> int:
 	if not is_inside_tree():
 		return 0
 	dir.y = 0.0
@@ -304,6 +421,8 @@ func melee_sweep(dir: Vector3, reach: float, damage: float, once_per_target: boo
 		if not space.intersect_ray(ray).is_empty():
 			continue
 		target.take_damage(damage, self)
+		if hit_kind != &"" and target.has_method(&"apply_hit_effect"):
+			target.apply_hit_effect(hit_kind, hit_value, self)
 		hits += 1
 	if hits > 0 and is_local_player:
 		_on_melee_hit_confirm()
@@ -380,10 +499,17 @@ func take_damage(amount: float, source, is_critical: bool = false) -> void:
 		return
 	# The attacker's damage boost is already folded into [param amount] by
 	# whatever fired the hit; multiplying again here double-applied it.
-	var final_damage: float = amount
+	# Kit armour (Chara's snowball, Frisk's apron, transformations) applies here.
+	var final_damage: float = amount * damage_taken_multiplier()
 	# Bots hit the human player for less on the lower difficulties.
 	if is_local_player and src != null and src != self and not bool(src.get("is_local_player")):
 		final_damage *= GameManager.get_bot_damage_scale()
+	# Kit damage hooks (Sans's dodge). A negative result cancels the hit.
+	if final_damage > 0.0:
+		var adjusted = CombatKit.before_damage(self, final_damage, src)
+		if adjusted < 0.0:
+			return
+		final_damage = adjusted
 
 	# Apply shield first
 	if shield_amount > 0.0:
@@ -398,6 +524,8 @@ func take_damage(amount: float, source, is_critical: bool = false) -> void:
 	if final_damage > 0.0:
 		current_hp -= final_damage
 		current_hp = max(0.0, current_hp)
+		if form == &"omega":
+			omega_damage += final_damage
 		last_damage_source = src
 		last_damage_time = Time.get_ticks_msec() / 1000.0
 
@@ -470,6 +598,15 @@ func die(killer = null) -> void:
 		killer = null
 
 	is_dead = true
+	skill_check = {}
+	burn_timer = 0.0
+	burn_dps = 0.0
+	karma_timer = 0.0
+	karma_dps = 0.0
+	root_timer = 0.0
+	blue_timer = 0.0
+	if killer != null and killer != self:
+		CombatKit.on_kill(killer, self)
 	velocity = Vector3.ZERO
 	dash_timer = 0.0
 	dash_damage = 0.0
@@ -521,6 +658,21 @@ func respawn() -> void:
 	dash_damage = 0.0
 	launch_timer = 0.0
 	invuln_timer = SPAWN_PROTECTION
+	form = &""
+	form_timer = 0.0
+	omega_damage = 0.0
+	has_save = false
+	burn_timer = 0.0
+	burn_dps = 0.0
+	burn_source = null
+	karma_timer = 0.0
+	karma_dps = 0.0
+	karma_source = null
+	root_timer = 0.0
+	blue_timer = 0.0
+	break_timer = 0.0
+	broken_slot = &""
+	skill_check = {}
 
 	primary_cooldown_timer = 0.0
 	secondary_cooldown_timer = 0.0
@@ -535,6 +687,7 @@ func respawn() -> void:
 	set_collision_mask_value(1, true)
 
 	if animator != null:
+		animator.set_form(&"")
 		animator.set_dead(false)
 
 	emit_signal("health_changed", current_hp, max_hp)
@@ -544,20 +697,25 @@ func respawn() -> void:
 
 func start_primary_cooldown() -> void:
 	primary_ready = false
-	primary_cooldown_timer = class_data.primary_cooldown
+	primary_cooldown_timer = class_data.primary_cooldown * cooldown_scale()
 	end_spawn_protection()
-	emit_signal("cooldown_changed", "primary", primary_cooldown_timer, class_data.primary_cooldown)
+	emit_signal("cooldown_changed", "primary", primary_cooldown_timer, primary_cooldown_timer)
 
 func start_secondary_cooldown() -> void:
 	secondary_ready = false
-	secondary_cooldown_timer = class_data.secondary_cooldown
-	emit_signal("cooldown_changed", "secondary", secondary_cooldown_timer, class_data.secondary_cooldown)
+	secondary_cooldown_timer = class_data.secondary_cooldown * cooldown_scale()
+	emit_signal("cooldown_changed", "secondary", secondary_cooldown_timer, secondary_cooldown_timer)
 
 func start_special_cooldown() -> void:
 	special_ready = false
-	special_cooldown_timer = class_data.special_cooldown
+	# Omega Flowey's ultimate is the SOUL wheel: it stays usable while the
+	# transformation lasts, on a short cycle, instead of a 20 s cooldown.
+	var cooldown: float = class_data.special_cooldown * cooldown_scale()
+	if form == &"omega":
+		cooldown = 0.7
+	special_cooldown_timer = cooldown
 	end_spawn_protection()
-	emit_signal("cooldown_changed", "special", special_cooldown_timer, class_data.special_cooldown)
+	emit_signal("cooldown_changed", "special", special_cooldown_timer, special_cooldown_timer)
 
 func can_use_primary() -> bool:
 	return primary_ready and not is_dead
@@ -566,6 +724,10 @@ func can_use_secondary() -> bool:
 	return secondary_ready and not is_dead
 
 func can_use_special() -> bool:
+	# Flowey cannot transform until seven SOULs are collected.
+	if class_data != null and StringName(class_data.get("kit")) == &"flowey" and form != &"omega":
+		if souls < int(class_data.param("souls_needed", 7.0)):
+			return false
 	return special_ready and not is_dead
 
 ## Kept for compatibility: melee is a shape sweep now, these only reset the
@@ -613,7 +775,7 @@ func fire_primary_projectiles(origin: Vector3, direction: Vector3, spread_scale:
 			if side.length() > 0.1:
 				dir = dir.rotated(side, randf_range(-r, r))
 		_launch_projectile(scene, origin, dir, class_data.primary_projectile_speed,
-				class_data.primary_damage * damage_boost_multiplier, class_data.primary_range,
+				class_data.primary_damage * attack_multiplier(), class_data.primary_range,
 				class_data.get("projectile_color"), float(class_data.get("projectile_scale")))
 
 ## The burst special/secondary: [param count] shots fanned over [param fan] degrees.
@@ -626,12 +788,19 @@ func fire_burst(origin: Vector3, direction: Vector3, count: int, fan: float, dam
 	for i in count:
 		var t := 0.0 if count == 1 else (float(i) / float(count - 1)) - 0.5
 		var dir := direction.rotated(Vector3.UP, deg_to_rad(fan) * t)
-		_launch_projectile(scene, origin, dir, speed, damage * damage_boost_multiplier, reach,
+		_launch_projectile(scene, origin, dir, speed, damage * attack_multiplier(), reach,
 				class_data.get("projectile_color"), float(class_data.get("projectile_scale")) * 1.3)
 
 func _launch_projectile(scene: PackedScene, origin: Vector3, dir: Vector3, speed: float,
 		damage: float, reach: float, tint = null, scale_mult: float = 1.0) -> Node:
 	var projectile = scene.instantiate()
+	# Weapons that ship a model (Undyne's spear, Papyrus's bone...) fly as that
+	# model instead of the plain glow sphere. Set before it enters the tree so
+	# BaseProjectile can build it in _ready.
+	if class_data != null and class_data.projectile_model != null and projectile is BaseProjectile:
+		var shot := projectile as BaseProjectile
+		shot.model_scene = class_data.projectile_model
+		shot.model_length = class_data.projectile_model_length
 	_spawn_node_at(projectile, origin)
 	if tint is Color and tint.a > 0.0 and projectile.has_method(&"set_tint"):
 		projectile.set_tint(tint)
@@ -647,7 +816,7 @@ func place_zone(at: Vector3, dps: float, duration: float, radius: float) -> void
 	if tint is Color and tint.a > 0.0:
 		zone.zone_color = tint
 	_spawn_node_at(zone, at)
-	zone.call_deferred("initialize", dps * damage_boost_multiplier, duration, radius, self)
+	zone.call_deferred("initialize", dps * attack_multiplier(), duration, radius, self)
 
 ## Self + nearby heal (Frisk / Toriel). Heals the caster only in FFA.
 func do_heal_pulse(amount: float) -> void:
@@ -655,3 +824,313 @@ func do_heal_pulse(amount: float) -> void:
 
 func spawn_cast_ring(color: Color, radius: float = 2.0) -> void:
 	SoulFX.ring(self, global_position + Vector3.UP * 0.1, color, radius)
+
+# ------------------------------------------------------- kit mechanics
+
+## Outgoing damage multiplier for kits (snowball, ratings, forms).
+func attack_multiplier() -> float:
+	var m: float = damage_boost_multiplier
+	if class_data == null:
+		return m
+	match StringName(class_data.get("kit")):
+		&"chara":
+			m *= 1.0 + 0.06 * float(snowball_lv)
+		&"mettaton":
+			m *= 1.0 + 0.06 * float(views_buff)
+	match form:
+		&"undying":
+			m *= 1.4
+		&"neo":
+			m *= 1.35
+		&"lv20":
+			m *= 1.8
+		&"omega":
+			m *= 1.7
+	return m
+
+## Incoming damage multiplier for kits (Chara's armour, Frisk's apron, forms).
+func damage_taken_multiplier() -> float:
+	var m := 1.0
+	if class_data == null:
+		return m
+	var kit := StringName(class_data.get("kit"))
+	if kit == &"chara":
+		m *= 1.0 - minf(0.02 * float(snowball_lv), 0.40)
+	if kit == &"frisk" and int(kit_state.get("armor_index", 0)) == 1:
+		m *= 0.86
+	match form:
+		&"lv20":
+			m *= 0.75
+		&"neo":
+			m *= 0.7
+		&"omega":
+			m *= 0.67
+	return m
+
+## Movement multiplier for kits (blue SOUL, Undying, NEO...).
+func move_scale() -> float:
+	var m := 1.0
+	if blue_timer > 0.0:
+		m *= 0.55
+	match form:
+		&"undying":
+			m *= 1.15
+		&"neo", &"lv20":
+			m *= 1.1
+		&"spin":
+			m *= 1.15
+		&"omega":
+			m *= 1.1
+	return m
+
+## Undying mode lowers every cooldown while it lasts.
+func cooldown_scale() -> float:
+	if form == &"undying":
+		return 0.6
+	return 1.0
+
+## Damage over time that ignores shields, armour and dodges (fire, karma).
+func apply_dot(amount: float, source = null) -> void:
+	if is_dead or amount <= 0.0:
+		return
+	var src = source if is_instance_valid(source) else null
+	current_hp = maxf(current_hp - amount, 0.0)
+	emit_signal("health_changed", current_hp, max_hp)
+	if current_hp <= 0.0:
+		die(src)
+
+## A heal that updates the bar without spawning a floating "+HP" label
+## (regeneration ticks would otherwise spam the screen).
+func heal_silent(amount: float) -> void:
+	if is_dead or amount <= 0.0 or current_hp >= max_hp:
+		return
+	current_hp = minf(max_hp, current_hp + amount)
+	emit_signal("health_changed", current_hp, max_hp)
+
+## Status effects applied by projectiles and melee (burn, karma, root, blue).
+func apply_hit_effect(kind: StringName, value: float, source = null) -> void:
+	if is_dead or value <= 0.0:
+		return
+	var src = source if is_instance_valid(source) else null
+	match kind:
+		&"burn":
+			burn_dps = maxf(burn_dps, value)
+			burn_timer = maxf(burn_timer, 3.0)
+			burn_source = src
+		&"karma":
+			karma_dps = minf(karma_dps + value, 10.0)
+			karma_timer = maxf(karma_timer, 4.0)
+			karma_source = src
+		&"root":
+			root_timer = maxf(root_timer, value)
+		&"blue":
+			blue_timer = maxf(blue_timer, value)
+		_:
+			pass
+
+## Asgore's Break: a random ability's cooldown doubles for [param duration].
+func apply_break(duration: float) -> void:
+	if is_dead:
+		return
+	var slots := [&"primary", &"secondary", &"special"]
+	var slot: StringName = slots[randi() % slots.size()]
+	match slot:
+		&"primary":
+			primary_ready = false
+			primary_cooldown_timer = maxf(primary_cooldown_timer, class_data.primary_cooldown * 2.0)
+			emit_signal("cooldown_changed", "primary", primary_cooldown_timer, primary_cooldown_timer)
+		&"secondary":
+			secondary_ready = false
+			secondary_cooldown_timer = maxf(secondary_cooldown_timer, class_data.secondary_cooldown * 2.0)
+			emit_signal("cooldown_changed", "secondary", secondary_cooldown_timer, secondary_cooldown_timer)
+		&"special":
+			special_ready = false
+			special_cooldown_timer = maxf(special_cooldown_timer, class_data.special_cooldown * 2.0)
+			emit_signal("cooldown_changed", "special", special_cooldown_timer, special_cooldown_timer)
+	broken_slot = slot
+	break_timer = duration
+	emit_signal("status_effect_applied", &"break", duration, duration)
+	if is_local_player:
+		UIManager.show_item_message("* Your %s is broken!" % String(slot).to_upper())
+
+## Asgore's trident spin reflects every projectile that touches it.
+func is_reflecting() -> bool:
+	return form == &"spin"
+
+func reflect_projectile(proj) -> bool:
+	if not is_reflecting() or proj == null or not is_instance_valid(proj):
+		return false
+	var rev: Vector3 = -proj.direction
+	rev = rev.rotated(Vector3.UP, randf_range(-0.7, 0.7))
+	rev.y = clampf(rev.y, -0.3, 0.3)
+	rev = rev.normalized()
+	proj.direction = rev
+	proj.source_entity = self
+	proj.hits.clear()
+	proj.global_position += rev * 0.8
+	proj.distance_traveled = 0.0
+	return true
+
+# --------------------------------------------------------- skill checks
+
+func is_skill_check_active() -> bool:
+	return bool(skill_check.get("active", false))
+
+## Starts a timing bar on this entity. The local player presses jump inside the
+## green zone; bots resolve it straight away by difficulty.
+func start_skill_check(kind: StringName, hits: int, window: float, source,
+		pass_damage: float = 0.0, fail_damage: float = 0.0, per_hit: float = 0.0) -> void:
+	if is_dead:
+		return
+	hits = maxi(hits, 1)
+	if not is_local_player:
+		var chance := 0.35 + 0.18 * float(GameManager.bot_difficulty)
+		var blocked := 0
+		for i in hits:
+			if randf() < chance:
+				blocked += 1
+		_resolve_skill_check(kind, blocked, hits, source, pass_damage, fail_damage, per_hit)
+		return
+	var src = source if is_instance_valid(source) else null
+	skill_check = {
+		"active": true,
+		"kind": kind,
+		"hits": hits,
+		"hit": 0,
+		"blocked": 0,
+		"pos": 0.0,
+		"dir": 1.0,
+		"speed": 1.35,
+		"zone": randf_range(0.3, 0.7),
+		"width": clampf(window, 0.08, 0.5),
+		"timeout": 1.4,
+		"source": src,
+		"pass_damage": pass_damage,
+		"fail_damage": fail_damage,
+		"per_hit": per_hit,
+	}
+
+func _update_skill_check(delta: float) -> void:
+	if not is_skill_check_active():
+		return
+	if is_dead:
+		skill_check = {}
+		return
+	var pos: float = float(skill_check.get("pos", 0.0)) + float(skill_check.get("dir", 1.0)) * float(skill_check.get("speed", 1.35)) * delta
+	var dir: float = float(skill_check.get("dir", 1.0))
+	if pos >= 1.0:
+		pos = 1.0
+		dir = -1.0
+	elif pos <= 0.0:
+		pos = 0.0
+		dir = 1.0
+	skill_check["pos"] = pos
+	skill_check["dir"] = dir
+	skill_check["timeout"] = float(skill_check.get("timeout", 1.2)) - delta
+	var timed_out := float(skill_check["timeout"]) <= 0.0
+	if InputManager.jump_just_pressed or timed_out:
+		_resolve_skill_hit(not timed_out)
+
+func _resolve_skill_hit(hit_in_time: bool) -> void:
+	var window: float = float(skill_check.get("width", 0.2))
+	var ok: bool = hit_in_time and absf(float(skill_check.get("pos", 0.0)) - float(skill_check.get("zone", 0.5))) <= window * 0.5
+	if ok:
+		skill_check["blocked"] = int(skill_check.get("blocked", 0)) + 1
+	var hit: int = int(skill_check.get("hit", 0)) + 1
+	skill_check["hit"] = hit
+	var total: int = int(skill_check.get("hits", 1))
+	if hit >= total:
+		var kind: StringName = skill_check.get("kind", &"")
+		var blocked: int = int(skill_check.get("blocked", 0))
+		var src = skill_check.get("source", null)
+		var pass_damage: float = float(skill_check.get("pass_damage", 0.0))
+		var fail_damage: float = float(skill_check.get("fail_damage", 0.0))
+		var per_hit: float = float(skill_check.get("per_hit", 0.0))
+		skill_check = {}
+		_resolve_skill_check(kind, blocked, total, src, pass_damage, fail_damage, per_hit)
+		return
+	skill_check["pos"] = 0.0
+	skill_check["dir"] = 1.0
+	skill_check["zone"] = randf_range(0.3, 0.7)
+	skill_check["speed"] = float(skill_check.get("speed", 1.35)) + 0.2
+	skill_check["timeout"] = 1.35
+
+func _resolve_skill_check(kind: StringName, blocked: int, total: int, source,
+		pass_damage: float, fail_damage: float, per_hit: float) -> void:
+	var src = source if is_instance_valid(source) else null
+	match kind:
+		&"judgement":
+			if blocked > 0:
+				take_damage(pass_damage, src)
+				if is_local_player:
+					UIManager.show_item_message("* You survived the 9999!")
+			else:
+				take_damage(fail_damage, src)
+				if is_local_player:
+					UIManager.show_item_message("* You failed the skill check.")
+		&"spear_flurry":
+			var missed: int = maxi(total - blocked, 0)
+			if missed > 0:
+				take_damage(per_hit * float(missed), src)
+			if is_local_player:
+				UIManager.show_item_message("* Blocked %d/%d spears." % [blocked, total])
+		_:
+			pass
+
+## One-line kit summary for the HUD's status strip.
+func get_kit_status() -> String:
+	if class_data == null:
+		return ""
+	var parts: Array[String] = []
+	if break_timer > 0.0 and broken_slot != &"":
+		parts.append("%s BROKEN %.0fs" % [String(broken_slot).to_upper(), ceil(break_timer)])
+	if burn_timer > 0.0:
+		parts.append("BURNING")
+	if karma_timer > 0.0:
+		parts.append("KARMA")
+	if blue_timer > 0.0:
+		parts.append("BLUE SOUL")
+	if root_timer > 0.0:
+		parts.append("ROOTED")
+	match StringName(class_data.get("kit")):
+		&"sans":
+			var left: float = float(kit_state.get("dodge_ready", 0.0)) - Time.get_ticks_msec() / 1000.0
+			parts.append("DODGE READY" if left <= 0.0 else "DODGE %.1fs" % left)
+			var stamina := float(kit_state.get("dodge_stamina", 1.0))
+			if stamina < 0.99:
+				parts.append("TIRED" if stamina < 0.25 else "STAMINA %d%%" % int(stamina * 100.0))
+		&"chara":
+			parts.append("POWER %d" % snowball_lv)
+			parts.append("SAVE ARMED" if has_save else "NO SAVE")
+		&"frisk":
+			var weapons: Array = kit_state.get("weapons", [])
+			var wi := maxi(int(kit_state.get("weapon_index", 0)), 0)
+			if not weapons.is_empty() and wi < weapons.size():
+				var weapon: Dictionary = weapons[wi]
+				parts.append(String(weapon.get("name", "WEAPON")).to_upper())
+			var armors: Array = kit_state.get("armors", [])
+			var ai := int(kit_state.get("armor_index", 0))
+			if not armors.is_empty() and ai < armors.size():
+				parts.append(String(armors[ai]))
+		&"undyne":
+			parts.append("UNDYING %.0fs" % ceil(form_timer) if form == &"undying" else "PHASE 1")
+		&"asgore":
+			if form == &"spin":
+				parts.append("SPIN %.1fs" % form_timer)
+		&"mettaton":
+			parts.append("VIEWS %d" % int(views))
+			parts.append("RATING x%.2f" % (1.0 + 0.06 * float(views_buff)))
+			if form == &"neo":
+				parts.append("NEO %.0fs" % ceil(form_timer))
+		&"flowey":
+			if form == &"omega":
+				parts.append("OMEGA %.0fs" % ceil(form_timer))
+				var soul_idx: int = clampi(int(kit_state.get("wheel_index", 0)), 0, CombatKit.FLOWEY_WHEEL_NAMES.size() - 1)
+				parts.append(String(CombatKit.FLOWEY_WHEEL_NAMES[soul_idx]))
+			else:
+				parts.append("SOULS %d/%d" % [souls, int(class_data.param("souls_needed", 7.0))])
+	if form == &"lv20":
+		parts.append("LV 20 %.0fs" % ceil(form_timer))
+	if form == &"healspin":
+		parts.append("HEALING")
+	return "   ".join(parts)

@@ -17,6 +17,7 @@ var move_vector: Vector2 = Vector2.ZERO
 var look_vector: Vector2 = Vector2.ZERO
 var jump_pressed: bool = false
 var jump_just_pressed: bool = false
+var dodge_pressed: bool = false
 var primary_pressed: bool = false
 var primary_just_pressed: bool = false
 var primary_just_released: bool = false
@@ -54,6 +55,7 @@ func _poll_input() -> void:
 
 	# Held state
 	jump_pressed = Input.is_action_pressed("jump")
+	dodge_pressed = Input.is_action_pressed("dodge")
 	primary_pressed = Input.is_action_pressed("primary_attack")
 	secondary_pressed = Input.is_action_pressed("secondary_ability")
 	special_pressed = Input.is_action_pressed("special_ability")

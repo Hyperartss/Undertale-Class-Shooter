@@ -41,6 +41,14 @@ const COMBO_WINDOW = 0.5
 ## Auto-fire: holding the button keeps attacking for these effect types.
 var _shake: float = 0.0
 
+## Ability wheels. Holding a slot with several options (Frisk's weapons and
+## armour, Omega Flowey's SOULs) opens the picker; a quick tap uses the
+## equipped option. [member _wheel_hold] times the press.
+const WHEEL_HOLD_TIME := 0.18
+var _wheel_slot: StringName = &""
+var _wheel_hold: float = 0.0
+var _wheel_ui_open: bool = false
+
 ## References
 @onready var raycast_3d: RayCast3D = get_node("CameraPivot/SpringArm/Camera/RayCast3D")
 
@@ -88,6 +96,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		move_and_slide()
 		if is_local_player:
+			_cancel_wheel()
 			_update_camera(delta)
 		return
 
@@ -98,6 +107,7 @@ func _physics_process(delta: float) -> void:
 			_handle_input(delta)
 		else:
 			wish_dir = Vector3.ZERO
+			_cancel_wheel()
 			InputManager.consume_look()
 		_handle_movement(delta)
 		_update_camera(delta)
@@ -118,14 +128,22 @@ func _controls_active() -> bool:
 
 func _handle_input(delta: float) -> void:
 	var look = InputManager.consume_look()
-	yaw -= look.x
-	pitch -= look.y * (-1.0 if InputManager.invert_y else 1.0)
-	pitch = clamp(pitch, -1.4, 1.4)
+	if AbilityWheel.is_open:
+		# The picker is cursor-driven; swallow look so the camera stays still.
+		pass
+	else:
+		yaw -= look.x
+		pitch -= look.y * (-1.0 if InputManager.invert_y else 1.0)
+		pitch = clamp(pitch, -1.4, 1.4)
 
 	camera_pivot.rotation.y = yaw
 	camera_pivot.rotation.x = pitch
 
 	wish_dir = InputManager.get_move_direction(camera_pivot.global_basis)
+	_update_ability_wheel(delta)
+
+	if InputManager.dodge_pressed and not AbilityWheel.is_open:
+		CombatKit.manual_dodge(self, wish_dir, delta)
 
 	if InputManager.jump_just_pressed:
 		jump_buffer = JUMP_BUFFER_MAX
@@ -144,7 +162,96 @@ func _handle_input(delta: float) -> void:
 		request_respawn()
 
 	if InputManager.pause_just_pressed:
+		_cancel_wheel()
 		UIManager.show_pause_menu()
+
+## Hold-to-open, release-to-pick. Slots without a wheel behave exactly as
+## before; a wheel slot is swallowed here so it does not also attack on press.
+func _update_ability_wheel(delta: float) -> void:
+	if _wheel_slot == &"":
+		for slot in [&"primary", &"secondary", &"special"]:
+			if _slot_just_pressed(slot) and CombatKit.wheel_available(self, slot):
+				_wheel_slot = slot
+				_wheel_hold = 0.0
+				return
+		return
+
+	var pressed := _slot_pressed(_wheel_slot)
+	if _wheel_ui_open:
+		if not pressed:
+			_finish_wheel()
+		return
+
+	_wheel_hold += delta
+	if pressed and _wheel_hold >= WHEEL_HOLD_TIME:
+		_open_wheel()
+		return
+	if not pressed:
+		var slot := _wheel_slot
+		_wheel_slot = &""
+		_cast_slot(slot)
+
+func _open_wheel() -> void:
+	var opts: Array = CombatKit.wheel_options(self, _wheel_slot)
+	if opts.size() < 2:
+		var slot := _wheel_slot
+		_wheel_slot = &""
+		_cast_slot(slot)
+		return
+	var accent: Color = class_data.soul_color if class_data != null else Color.WHITE
+	AbilityWheel.open_wheel(self, CombatKit.wheel_title(self, _wheel_slot), opts,
+		CombatKit.wheel_selected(self, _wheel_slot), accent)
+	_wheel_ui_open = true
+
+func _finish_wheel() -> void:
+	var slot := _wheel_slot
+	var idx: int = AbilityWheel.selected
+	_wheel_slot = &""
+	_wheel_ui_open = false
+	AbilityWheel.close_wheel()
+	CombatKit.wheel_choose(self, slot, idx)
+	# Picking a SOUL attack should fire it right away; weapons and armour only
+	# change what the next tap will use.
+	if slot == &"special" and can_use_special():
+		use_special()
+
+func _cancel_wheel() -> void:
+	_wheel_slot = &""
+	_wheel_ui_open = false
+	if AbilityWheel.is_open:
+		AbilityWheel.close_wheel()
+
+func _cast_slot(slot: StringName) -> void:
+	match slot:
+		&"primary":
+			if can_use_primary():
+				use_primary()
+		&"secondary":
+			if can_use_secondary():
+				use_secondary()
+		&"special":
+			if can_use_special():
+				use_special()
+
+func _slot_pressed(slot: StringName) -> bool:
+	match slot:
+		&"primary":
+			return InputManager.primary_pressed
+		&"secondary":
+			return InputManager.secondary_pressed
+		&"special":
+			return InputManager.special_pressed
+	return false
+
+func _slot_just_pressed(slot: StringName) -> bool:
+	match slot:
+		&"primary":
+			return InputManager.primary_just_pressed
+		&"secondary":
+			return InputManager.secondary_just_pressed
+		&"special":
+			return InputManager.special_just_pressed
+	return false
 
 func _handle_movement(delta: float) -> void:
 	apply_horizontal(wish_dir, delta)
@@ -190,6 +297,9 @@ func toggle_camera() -> void:
 		settings.save_settings()
 
 func _handle_attacks() -> void:
+	# A wheel slot is handled on release by _update_ability_wheel().
+	if _wheel_slot != &"" or AbilityWheel.is_open:
+		return
 	# Primary is automatic: hold to keep attacking.
 	if InputManager.primary_pressed and can_use_primary():
 		use_primary()
@@ -232,16 +342,28 @@ func get_flat_aim() -> Vector3:
 	d.y = 0.0
 	return d.normalized() if d.length() > 0.01 else -global_basis.z
 
+## The fighter under (or nearest) the crosshair, for targeted abilities such as
+## Asgore's Break and Chara's 9999.
+func get_aim_target():
+	var point := get_aim_point()
+	var best = null
+	var best_d := 3.5
+	for e in GameManager.all_entities:
+		if e == self or not is_instance_valid(e) or e.get("is_dead") == null or e.is_dead:
+			continue
+		var d: float = e.global_position.distance_to(point)
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
+
 # --------------------------------------------------------------- abilities
 
 func use_primary() -> void:
-	if class_data.primary_is_projectile:
-		fire_projectile("primary")
-	else:
-		melee_attack("primary")
+	CombatKit.cast(self, &"primary", get_aim_direction(), get_aim_point(), get_aim_target())
 
 	if animator != null:
-		animator.play_once(_clip_for_effect(&"", true))
+		animator.play_once(_clip_for_effect(class_data.primary_effect_type, true))
 
 	start_primary_cooldown()
 
@@ -249,8 +371,7 @@ func use_primary() -> void:
 		AudioManager.play_sound_on_entity(class_data.primary_sound, self)
 
 func use_secondary() -> void:
-	_run_effect(class_data.secondary_effect_type, class_data.secondary_effect_value,
-			class_data.secondary_duration, class_data.secondary_range, false)
+	CombatKit.cast(self, &"secondary", get_aim_direction(), get_aim_point(), get_aim_target())
 
 	if animator != null:
 		animator.play_once(_clip_for_effect(class_data.secondary_effect_type, false))
@@ -261,8 +382,7 @@ func use_secondary() -> void:
 		AudioManager.play_sound_on_entity(class_data.secondary_sound, self)
 
 func use_special() -> void:
-	_run_effect(class_data.special_effect_type, class_data.special_effect_value,
-			class_data.special_duration, class_data.special_range, true)
+	CombatKit.cast(self, &"special", get_aim_direction(), get_aim_point(), get_aim_target())
 
 	if animator != null:
 		animator.play_once(_clip_for_effect(class_data.special_effect_type, false))
@@ -515,3 +635,7 @@ func request_respawn() -> void:
 
 func lerp_angle(from: float, to: float, weight: float) -> float:
 	return from + wrapf(to - from, -PI, PI) * weight
+
+func _exit_tree() -> void:
+	if _wheel_slot != &"" or _wheel_ui_open:
+		AbilityWheel.close_wheel()

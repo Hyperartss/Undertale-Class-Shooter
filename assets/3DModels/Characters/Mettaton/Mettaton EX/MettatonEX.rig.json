@@ -1,0 +1,644 @@
+{
+ "source": "MettatonEX.glb",
+ "bone_count": 56,
+ "min_y": 0.301736444234848,
+ "max_y": 266.5398864746094,
+ "parts": {
+  "hips": "Root",
+  "spine": "Spine",
+  "spine2": "Spine_1",
+  "neck": "Neck",
+  "head": "Head",
+  "arm_L": "Uppearm_L",
+  "elbow_L": "Forearm_L",
+  "wrist_L": "Hand_L",
+  "arm_R": "Uppearm_R",
+  "elbow_R": "Forearm_R",
+  "wrist_R": "Hand_R",
+  "thigh_L": "Thigh_L",
+  "knee_L": "Calf_L",
+  "ankle_L": "Foot_L",
+  "thigh_R": "Thigh_R",
+  "knee_R": "Calf_R",
+  "ankle_R": "Foot_R",
+  "root": "Root"
+ },
+ "bones": [
+  {
+   "name": "Root",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Spine",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Spine 1",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Neck",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Head",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Eye",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Eyelid",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "HairFront",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "HairFront1",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "HairBack.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "HairBack.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Shoulder.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Uppearm.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Upperarm1.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Forearm.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Forearm1.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Forearm2.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Hand.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pointer1.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pointer2.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Middle1.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Middle2.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pinky1.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pinky2.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Thumb1.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Thumb2.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Shoulder.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Uppearm.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Upperarm1.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Forearm.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Forearm1.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Forearm2.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Hand.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pointer1.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pointer2.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Middle1.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Middle2.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pinky1.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pinky2.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Thumb1.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Thumb2.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Switch",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Dial",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "SOUL",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Thigh.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Calf.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Thigh.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Calf.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "IK.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Foot.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Toe.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "IK.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Foot.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Toe.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pole.L",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  },
+  {
+   "name": "Pole.R",
+   "parent": null,
+   "rest": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deforms": false,
+   "inherit": null
+  }
+ ]
+}

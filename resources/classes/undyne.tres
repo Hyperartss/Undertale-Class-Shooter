@@ -1,39 +1,60 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassData" format=3]
 
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Undyne/UndyneUndying.glb" id="1_p8tk3"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Undyne/Undyne.glb" id="2_nlxh4"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Undyne/Spear.glb" id="2_spear"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Undyne/Spear.glb" id="5_spear"]
 
 [resource]
 script = ExtResource("1")
+rigged_model = ExtResource("2_nlxh4")
+rigged_height = 1.9
+form_models = {
+&"undying": ExtResource("1_p8tk3")
+}
+form_heights = {
+&"undying": 1.9
+}
+rigged_yaw_degrees = 180.0
+rigged_anim_speed = 1.0
 temp_model_id = &"undyne"
 max_hp = 125.0
 move_speed = 9.5
 jump_velocity = 13.0
-gravity_scale = 1.0
-primary_attack_name = "Spear Toss"
-primary_damage = 20.0
-primary_cooldown = 0.42
+primary_attack_name = &"Spear"
+primary_effect_type = &"spear"
+primary_damage = 19.0
+primary_cooldown = 0.45
 primary_range = 45.0
 primary_is_projectile = true
-primary_projectile_speed = 75.0
+primary_projectile_speed = 78.0
 primary_spread_degrees = 1.0
 projectile_color = Color(0.3, 0.85, 1, 1)
-projectile_scale = 1.2
-secondary_name = "Charge"
-secondary_cooldown = 7.0
-secondary_duration = 0.25
-secondary_effect_type = "dash_slash"
-secondary_range = 9.0
-secondary_effect_value = 35.0
-special_name = "Spear of Justice"
-special_cooldown = 22.0
-special_duration = 0.5
-special_effect_type = "projectile_burst"
-special_effect_value = 22.0
-special_range = 40.0
-burst_count = 9
-burst_fan_degrees = 40.0
+projectile_scale = 1.4
+projectile_model = ExtResource("2_spear")
+projectile_model_length = 2.4
+secondary_name = &"Spear Spikes"
+secondary_cooldown = 6.5
+secondary_duration = 1.6
+secondary_effect_type = &"spear_spikes"
+secondary_range = 14.0
+secondary_effect_value = 26.0
+special_name = &"Flurry of Spears"
+special_cooldown = 24.0
+special_duration = 1.0
+special_effect_type = &"spear_flurry"
+special_range = 22.0
 class_color = Color(0.25, 0.6, 0.85, 1)
+class_display_name = &"Undyne"
+class_description = "Fast spears and a line of erupting spear spikes. At 40% HP she enters UNDYING for a limited time: more damage, faster movement and shorter cooldowns. Her flurry makes the victim block as many spears as they can in a skill check."
+kit = &"undyne"
+kit_params = {
+"flurry_damage": 18.0,
+"flurry_hits": 5.0,
+"undying_cooldown": 20.0,
+"undying_time": 12.0
+}
 soul_color = Color(0.2, 0.9, 0.35, 1)
-universe = &"Undertale"
-class_display_name = "Undyne"
-class_description = "Relentless hunter. Fast, hard-hitting spears, a charging slash to close in, and a fan of nine spears to finish."
+melee_model = ExtResource("5_spear")
+melee_model_length = 1.7
