@@ -19,6 +19,8 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 func _ready() -> void:
+	# The harness exercises combat directly: skip the pre-match countdown.
+	GameManager.prematch_seconds = 0.0
 	await _frames(2)
 
 	# --- Autoloads + class registry ---
@@ -27,6 +29,8 @@ func _ready() -> void:
 	_check("10 classes registered", GameManager.available_classes.size() == 10)
 	# Small, fast lobby on the Ruins for every class.
 	Settings.map_id = &"ruins"
+	# Deterministic: a saved objective mode would end matches by objective.
+	Settings.game_mode = &"deathmatch"
 	Settings.bot_count = 3
 	Settings.bot_difficulty = 1
 

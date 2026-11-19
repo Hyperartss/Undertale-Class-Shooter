@@ -19,6 +19,8 @@ func _check(label: String, ok: bool) -> void:
 
 
 func _ready() -> void:
+	# The harness exercises combat directly: skip the pre-match countdown.
+	GameManager.prematch_seconds = 0.0
 	await get_tree().process_frame
 
 	# --- Every class whose model assets are actually present must be covered ---

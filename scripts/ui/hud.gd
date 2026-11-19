@@ -26,6 +26,13 @@ var health_bar: ProgressBar = null
 var health_text: Label = null
 var shield_bar: ProgressBar = null
 var shield_text: Label = null
+## DETERMINATION meter (pays for secondary/special abilities).
+var soul_bar: ProgressBar = null
+var soul_text: Label = null
+var _team_badge: Label = null
+## Objective HUD: the mode line above the clock and the score under it.
+var _score_line: Label = null
+var _objective_line: Label = null
 var _abilities: Dictionary = {}        # "primary" -> {box, fill, key, name, timer}
 var _clock: Label = null
 var _race: Label = null
@@ -56,6 +63,16 @@ var _score_list: VBoxContainer = null
 var _fps: Label = null
 var damage_indicators: Control = null
 var _low_pulse: float = 0.0
+## Big centre call-out (countdown, FIGHT!, OVERTIME, first blood).
+var _banner: Label = null
+var _banner_hold: float = 0.0
+var _banner_age: float = 0.0
+## Announcer lines wait their turn instead of overwriting each other.
+var _message_queue: Array = []
+## Quake-style readouts: speed while bunnyhopping, and powerup timers.
+var _speed: Label = null
+var _powerups: Label = null
+var _power_refresh: float = 0.0
 
 func _ready() -> void:
 	layer = 5
@@ -65,6 +82,9 @@ func _ready() -> void:
 	GameManager.entity_spawned.connect(_on_entity_spawned)
 	GameManager.entity_died.connect(_on_entity_died)
 	GameManager.score_updated.connect(_on_score_updated)
+	GameManager.team_score_updated.connect(_on_team_score_updated)
+	GameManager.objective_message.connect(_on_objective_message)
+	GameManager.banner.connect(_on_banner)
 	_ensure_scoreboard_action()
 
 # ------------------------------------------------------------------ build
@@ -130,11 +150,14 @@ void fragment() {
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 18)
 	stat_panel.add_child(stats)
-	name_label = UTStyle.label("FRISK", 24, UTStyle.WHITE)
+	name_label = UTStyle.label("FRISK", UTStyle.TEXT_ITEM, UTStyle.WHITE)
 	stats.add_child(name_label)
-	lv_label = UTStyle.label("LV 1", 24, UTStyle.WHITE)
+	_team_badge = UTStyle.label("", UTStyle.TEXT_SMALL, UTStyle.WHITE)
+	_team_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stats.add_child(_team_badge)
+	lv_label = UTStyle.label("LV 1", UTStyle.TEXT_ITEM, UTStyle.WHITE)
 	stats.add_child(lv_label)
-	stats.add_child(UTStyle.label("HP", 16, UTStyle.WHITE))
+	stats.add_child(UTStyle.label("HP", UTStyle.TEXT_SMALL, UTStyle.WHITE))
 	var bars := VBoxContainer.new()
 	bars.add_theme_constant_override("separation", 2)
 	bars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -149,12 +172,20 @@ void fragment() {
 	shield_bar.visible = false
 	UTStyle.style_bar(shield_bar, UTStyle.SHIELD_CYAN, Color(0.05, 0.2, 0.25))
 	bars.add_child(shield_bar)
-	health_text = UTStyle.label("100 / 100", 24, UTStyle.WHITE)
+	soul_bar = ProgressBar.new()
+	soul_bar.custom_minimum_size = Vector2(200, 6)
+	soul_bar.max_value = 100.0
+	soul_bar.value = 100.0
+	UTStyle.style_bar(soul_bar, Color(1.0, 0.32, 0.32), Color(0.28, 0.04, 0.04))
+	bars.add_child(soul_bar)
+	health_text = UTStyle.label("100 / 100", UTStyle.TEXT_ITEM, UTStyle.WHITE)
 	stats.add_child(health_text)
-	shield_text = UTStyle.label("", 18, UTStyle.SHIELD_CYAN)
+	shield_text = UTStyle.label("", UTStyle.TEXT_BODY, UTStyle.SHIELD_CYAN)
 	stats.add_child(shield_text)
+	soul_text = UTStyle.label("DT 100", UTStyle.TEXT_SMALL, Color(1.0, 0.45, 0.45))
+	stats.add_child(soul_text)
 
-	_status = UTStyle.label("", 16, UTStyle.HP_YELLOW)
+	_status = UTStyle.label("", UTStyle.TEXT_SMALL, UTStyle.HP_YELLOW)
 	_status.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_status.offset_left = 32
 	_status.offset_top = -92
@@ -178,15 +209,19 @@ void fragment() {
 	# --- top-centre: clock + race
 	var top := VBoxContainer.new()
 	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	top.offset_left = -260
-	top.offset_right = 260
+	top.offset_left = -430
+	top.offset_right = 430
 	top.offset_top = 14
 	top.add_theme_constant_override("separation", 0)
 	root.add_child(top)
-	_clock = UTStyle.label("10:00", 30, UTStyle.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_score_line = UTStyle.label("", UTStyle.TEXT_ITEM, UTStyle.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	top.add_child(_score_line)
+	_clock = UTStyle.label("10:00", UTStyle.TEXT_SUBTITLE, UTStyle.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	top.add_child(_clock)
-	_race = UTStyle.label("", 16, Color(0.85, 0.85, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+	_race = UTStyle.label("", UTStyle.TEXT_SMALL, Color(0.85, 0.85, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
 	top.add_child(_race)
+	_objective_line = UTStyle.label("", UTStyle.TEXT_BODY, UTStyle.HP_YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
+	top.add_child(_objective_line)
 
 	# --- top-right: kill feed
 	_kill_feed = VBoxContainer.new()
@@ -207,7 +242,7 @@ void fragment() {
 	_message_box.offset_bottom = -160
 	_message_box.visible = false
 	root.add_child(_message_box)
-	_message_label = UTStyle.label("", 22, UTStyle.WHITE)
+	_message_label = UTStyle.label("", UTStyle.TEXT_ITEM, UTStyle.WHITE)
 	_message_box.add_child(_message_label)
 
 	# --- skill check bar (drawn while a QTE is active)
@@ -222,7 +257,7 @@ void fragment() {
 	root.add_child(_skill_panel)
 	var sc_col := VBoxContainer.new()
 	_skill_panel.add_child(sc_col)
-	_skill_label = UTStyle.label("PRESS SPACE!", 20, UTStyle.HP_YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
+	_skill_label = UTStyle.label("PRESS SPACE!", UTStyle.TEXT_ITEM, UTStyle.HP_YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
 	sc_col.add_child(_skill_label)
 	_skill_bar = Control.new()
 	_skill_bar.custom_minimum_size = Vector2(480, 44)
@@ -243,12 +278,50 @@ void fragment() {
 	var sb_col := VBoxContainer.new()
 	_scoreboard.add_child(sb_col)
 	var m: Dictionary = MapList.get_map(Settings.map_id)
-	sb_col.add_child(UTStyle.label("* %s" % m["name"], 26, m["color"]))
+	var title := "* %s" % m["name"]
+	if GameManager.mode != null and is_instance_valid(GameManager.mode):
+		title += "   -   %s" % GameManager.mode.mode_title()
+	sb_col.add_child(UTStyle.label(title, UTStyle.TEXT_SUBTITLE, m["color"]))
 	_score_list = VBoxContainer.new()
 	_score_list.name = "ScoreboardList"
 	sb_col.add_child(_score_list)
 
-	_fps = UTStyle.label("", 14, UTStyle.DIM)
+	# --- centre banner
+	_banner = UTStyle.label("", UTStyle.TEXT_VICTORY, UTStyle.HP_YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
+	_banner.name = "Banner"
+	_banner.set_anchors_preset(Control.PRESET_CENTER)
+	_banner.offset_left = -520
+	_banner.offset_right = 520
+	_banner.offset_top = -210
+	_banner.offset_bottom = -70
+	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.visible = false
+	root.add_child(_banner)
+
+	# --- speed readout, just under the crosshair
+	_speed = UTStyle.label("", UTStyle.TEXT_SMALL, UTStyle.SHIELD_CYAN, HORIZONTAL_ALIGNMENT_CENTER)
+	_speed.name = "Speed"
+	_speed.set_anchors_preset(Control.PRESET_CENTER)
+	_speed.offset_left = -120
+	_speed.offset_right = 120
+	_speed.offset_top = 34
+	_speed.offset_bottom = 56
+	_speed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_speed)
+
+	# --- powerup timers, left edge
+	_powerups = UTStyle.label("", UTStyle.TEXT_SMALL, UTStyle.WHITE)
+	_powerups.name = "PowerupTimers"
+	_powerups.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	_powerups.offset_left = 24
+	_powerups.offset_right = 360
+	_powerups.offset_top = -60
+	_powerups.offset_bottom = 60
+	_powerups.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_powerups)
+
+	_fps = UTStyle.label("", UTStyle.TEXT_HINT, UTStyle.DIM)
 	_fps.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_fps.offset_left = 10
 	_fps.offset_top = 8
@@ -282,15 +355,15 @@ func _make_ability_box(parent: Control, key: String) -> Dictionary:
 	row.offset_right = -8
 	row.add_theme_constant_override("separation", 8)
 	stack.add_child(row)
-	var key_l := UTStyle.label(key, 18, UTStyle.BUTTON_ORANGE)
+	var key_l := UTStyle.label(key, UTStyle.TEXT_BODY, UTStyle.BUTTON_ORANGE)
 	key_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(key_l)
-	var name_l := UTStyle.label("", 16, UTStyle.BUTTON_ORANGE)
+	var name_l := UTStyle.label("", UTStyle.TEXT_SMALL, UTStyle.BUTTON_ORANGE)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	name_l.clip_text = true
 	row.add_child(name_l)
-	var timer_l := UTStyle.label("", 18, UTStyle.WHITE)
+	var timer_l := UTStyle.label("", UTStyle.TEXT_BODY, UTStyle.WHITE)
 	timer_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(timer_l)
 	# "ready" starts false so the first update paints the box yellow.
@@ -326,6 +399,16 @@ func _bind_player(player) -> void:
 	player.health_changed.connect(_on_health_changed)
 	player.cooldown_changed.connect(_on_cooldown_changed)
 	player.status_effect_applied.connect(_on_status_effect)
+	if player.has_signal("soul_changed"):
+		player.soul_changed.connect(_on_soul_changed)
+	var my_team := int(player.get("team"))
+	if my_team >= 0:
+		_team_badge.text = GameManager.get_team_name(my_team)
+		_team_badge.add_theme_color_override("font_color",
+			Color(0.45, 0.7, 1.0) if my_team == 0 else Color(1.0, 0.42, 0.42))
+	else:
+		_team_badge.text = ""
+	_on_soul_changed(player.soul_charge, 100.0)
 	for slot in ["primary", "secondary", "special"]:
 		var nm: String = ""
 		match slot:
@@ -364,6 +447,73 @@ func _on_cooldown_changed(ability: StringName, current: float, max: float) -> vo
 		a["name"].add_theme_color_override("font_color", c)
 		if ready and String(ability) != "primary":
 			AudioManager.blip("move", -20.0)
+
+func _on_soul_changed(current: float, max_value: float) -> void:
+	if soul_bar == null:
+		return
+	soul_bar.max_value = maxf(max_value, 1.0)
+	soul_bar.value = current
+	var full := current >= max_value - 0.5
+	soul_text.text = "DT %d" % int(round(current))
+	soul_text.add_theme_color_override("font_color",
+		Color(1.0, 0.55, 0.45) if full else Color(0.72, 0.55, 0.55))
+
+func _on_team_score_updated(_blue: int, _red: int) -> void:
+	_refresh_score()
+
+func _on_objective_message(text: String, color: Color) -> void:
+	# Queue behind whatever is on screen; drop the oldest if they pile up.
+	if _message_box.visible:
+		_message_queue.append([text, color])
+		while _message_queue.size() > 3:
+			_message_queue.pop_front()
+		return
+	show_message(text, 2.0)
+	_message_label.add_theme_color_override("font_color", color)
+
+func _on_banner(text: String, color: Color, hold: float) -> void:
+	_banner.text = text
+	_banner.add_theme_color_override("font_color", color)
+	UTStyle.font_size(_banner, UTStyle.TEXT_TITLE if text.length() <= 2 else UTStyle.TEXT_VICTORY)
+	_banner.visible = true
+	_banner.modulate.a = 1.0
+	_banner_hold = hold
+	_banner_age = 0.0
+
+func _update_banner(delta: float) -> void:
+	if not _banner.visible:
+		return
+	_banner_age += delta
+	# A quick punch-in, then a fade once the hold is over.
+	var punch := 1.0 + 0.35 * maxf(1.0 - _banner_age * 6.0, 0.0)
+	_banner.pivot_offset = _banner.size * 0.5
+	_banner.scale = Vector2(punch, punch)
+	if _banner_age > _banner_hold:
+		_banner.modulate.a = maxf(1.0 - (_banner_age - _banner_hold) * 3.0, 0.0)
+		if _banner.modulate.a <= 0.0:
+			_banner.visible = false
+
+func _update_quake_readouts(delta: float, p) -> void:
+	# Speed only shows while you are actually faster than a run.
+	var text := ""
+	if p != null and is_instance_valid(p) and not p.is_dead and p.has_method(&"horizontal_speed"):
+		var run: float = p.run_speed()
+		var hs: float = p.horizontal_speed()
+		if hs > run * 1.08 and p.dash_timer <= 0.0:
+			text = "SPEED %d%%" % int(round(hs / maxf(run, 0.1) * 100.0))
+	_speed.text = text
+	_power_refresh -= delta
+	if _power_refresh > 0.0:
+		return
+	_power_refresh = 0.25
+	var lines: Array[String] = []
+	for item in get_tree().get_nodes_in_group(&"powerups"):
+		if not is_instance_valid(item):
+			continue
+		var wait: float = item.time_until_available()
+		var item_name := String(item.get_info()["name"]).to_upper()
+		lines.append("* %s  %s" % [item_name, "READY" if wait <= 0.0 else "%d" % int(ceil(wait))])
+	_powerups.text = "\n".join(lines)
 
 func _on_status_effect(effect_type: StringName, value: float, _duration: float) -> void:
 	match effect_type:
@@ -412,6 +562,20 @@ func _process(delta: float) -> void:
 		else:
 			_skill_panel.visible = false
 
+		# DETERMINATION readout + ability affordability.
+		_on_soul_changed(p.soul_charge, 100.0)
+		for slot in ["secondary", "special"]:
+			var a: Dictionary = _abilities.get(slot, {})
+			if a.is_empty():
+				continue
+			var need: float = 25.0 if slot == "secondary" else 75.0
+			if a["ready"] and p.soul_charge < need - 0.5 and p.skill_check.is_empty():
+				a["timer"].text = "%d DT" % int(need)
+				a["name"].add_theme_color_override("font_color", UTStyle.DIM)
+			else:
+				a["name"].add_theme_color_override("font_color",
+					UTStyle.HP_YELLOW if a["ready"] else UTStyle.BUTTON_ORANGE)
+
 		# low HP heartbeat
 		var frac: float = p.current_hp / maxf(p.max_hp, 1.0)
 		if frac < 0.3 and not p.is_dead:
@@ -421,9 +585,24 @@ func _process(delta: float) -> void:
 	_vignette_alpha = maxf(_vignette_alpha - delta * 1.6, 0.0)
 	(_vignette.material as ShaderMaterial).set_shader_parameter(&"strength", _vignette_alpha)
 
+	_update_banner(delta)
+	_update_quake_readouts(delta, p)
+
 	var left := GameManager.get_time_left()
-	_clock.text = "%d:%02d" % [int(left) / 60, int(left) % 60]
+	if GameManager.overtime:
+		_clock.text = "OVERTIME"
+	else:
+		_clock.text = "%d:%02d" % [int(left) / 60, int(left) % 60]
 	_clock.add_theme_color_override("font_color", UTStyle.WHITE if left > 30.0 else UTStyle.RED)
+	var mode = GameManager.mode
+	if mode != null and is_instance_valid(mode):
+		_objective_line.text = mode.status_text()
+		var score_text: String = mode.score_text()
+		_score_line.text = score_text
+		_score_line.visible = score_text != ""
+	else:
+		_objective_line.text = ""
+		_score_line.visible = false
 
 	if _hit_alpha > 0.0:
 		_hit_alpha = maxf(_hit_alpha - delta * 4.0, 0.0)
@@ -441,6 +620,10 @@ func _process(delta: float) -> void:
 			_message_hold -= delta
 			if _message_hold <= 0.0:
 				_message_box.visible = false
+				if not _message_queue.is_empty():
+					var next: Array = _message_queue.pop_front()
+					show_message(String(next[0]), 1.7)
+					_message_label.add_theme_color_override("font_color", next[1])
 
 	var show_board := InputMap.has_action(&"scoreboard") and Input.is_action_pressed(&"scoreboard")
 	if show_board and not _scoreboard.visible:
@@ -495,6 +678,7 @@ func show_message(text: String, hold: float = 1.6) -> void:
 	_message_chars = 0.0
 	_message_hold = hold
 	_message_label.text = ""
+	_message_label.add_theme_color_override("font_color", UTStyle.WHITE)
 	_message_box.visible = true
 
 func _on_entity_died(victim_id: int, killer_id: int) -> void:
@@ -503,7 +687,8 @@ func _on_entity_died(victim_id: int, killer_id: int) -> void:
 	if killer_id == -1 or killer_id == victim_id:
 		add_kill_feed("", victim, "", Color.WHITE, vcol)
 	else:
-		add_kill_feed(GameManager.get_entity_name(killer_id), victim, "", _entity_color(killer_id), vcol)
+		var tag := "DOMINATION" if GameManager.is_dominating(killer_id, victim_id) else ""
+		add_kill_feed(GameManager.get_entity_name(killer_id), victim, tag, _entity_color(killer_id), vcol)
 	var lp = GameManager.local_player
 	if lp != null and is_instance_valid(lp):
 		var lid: int = lp.get_instance_id()
@@ -529,6 +714,12 @@ func _refresh_score() -> void:
 	if lp != null and is_instance_valid(lp) and GameManager.scoreboard.has(lp.get_instance_id()):
 		my_kills = GameManager.scoreboard[lp.get_instance_id()].kills
 	lv_label.text = "LV %d" % (my_kills + 1)
+	if GameManager.is_team_mode():
+		var team_name := "-"
+		if lp != null and is_instance_valid(lp):
+			team_name = GameManager.get_team_name(int(lp.get("team")))
+		_race.text = "YOU ARE %s" % team_name
+		return
 	var leader_name := "-"
 	var leader_kills := 0
 	for id in GameManager.scoreboard:
@@ -555,39 +746,54 @@ func update_ammo(_current: int, _max: int) -> void:
 func update_scoreboard(scoreboard: Dictionary) -> void:
 	for child in _score_list.get_children():
 		child.queue_free()
-	var header := _score_row("NAME", "FIGHTER", "KILLS", "DEATHS", UTStyle.HP_YELLOW)
-	_score_list.add_child(header)
+	var team_mode := GameManager.is_team_mode()
+	if team_mode:
+		_score_list.add_child(_score_row("NAME", "TEAM", "FIGHTER", "KILLS", "DEATHS", UTStyle.HP_YELLOW))
+	else:
+		_score_list.add_child(_score_row("NAME", "", "FIGHTER", "KILLS", "DEATHS", UTStyle.HP_YELLOW))
 	var sorted_entries := []
 	for id in scoreboard:
 		sorted_entries.append(scoreboard[id])
 	sorted_entries.sort_custom(func(a, b): return a.kills > b.kills or (a.kills == b.kills and a.deaths < b.deaths))
 	for entry in sorted_entries:
 		var is_me: bool = entry.get("entity") == GameManager.local_player
-		var row := _score_row(String(entry.get("name", "???")), String(entry.class_name).to_upper(),
-				str(entry.kills), str(entry.deaths), UTStyle.HP_YELLOW if is_me else UTStyle.WHITE)
+		var team_name := ""
+		var team_color := UTStyle.WHITE
+		if team_mode:
+			var t := int(entry.get("team", -1))
+			team_name = GameManager.get_team_name(t)
+			team_color = Color(0.45, 0.7, 1.0) if t == 0 else Color(1.0, 0.42, 0.42)
+		var row := _score_row(String(entry.get("name", "???")), team_name,
+				String(entry.class_name).to_upper(), str(entry.kills), str(entry.deaths),
+				UTStyle.HP_YELLOW if is_me else UTStyle.WHITE, team_color)
 		_score_list.add_child(row)
 
-func _score_row(a: String, b: String, c: String, d: String, color: Color) -> HBoxContainer:
+func _score_row(a: String, b: String, c: String, d: String, e: String, color: Color,
+		team_color: Color = UTStyle.WHITE) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	var widths := [240, 180, 100, 100]
-	var texts := [a, b, c, d]
-	for i in 4:
-		var l := UTStyle.label(texts[i], 20, color)
+	var widths := [200, 80, 150, 80, 80]
+	var texts := [a, b, c, d, e]
+	for i in 5:
+		var l := UTStyle.label(texts[i], UTStyle.TEXT_ITEM, color)
+		if i == 1:
+			l.add_theme_color_override("font_color", team_color)
 		l.custom_minimum_size = Vector2(widths[i], 0)
 		row.add_child(l)
 	return row
 
-func add_kill_feed(killer_name: String, victim_name: String, _weapon_name: String,
+func add_kill_feed(killer_name: String, victim_name: String, tag: String,
 		killer_color: Color = Color.WHITE, victim_color: Color = Color.WHITE) -> void:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 10)
 	if killer_name != "":
-		row.add_child(UTStyle.label("* " + killer_name, 18, killer_color))
-		row.add_child(UTStyle.label("♥>", 18, UTStyle.RED))
+		row.add_child(UTStyle.label("* " + killer_name, UTStyle.TEXT_BODY, killer_color))
+		row.add_child(UTStyle.label("♥>", UTStyle.TEXT_BODY, UTStyle.RED))
 	else:
-		row.add_child(UTStyle.label("*", 18, UTStyle.WHITE))
-	row.add_child(UTStyle.label(victim_name, 18, victim_color))
+		row.add_child(UTStyle.label("*", UTStyle.TEXT_BODY, UTStyle.WHITE))
+	row.add_child(UTStyle.label(victim_name, UTStyle.TEXT_BODY, victim_color))
+	if tag != "":
+		row.add_child(UTStyle.label("[%s]" % tag, UTStyle.TEXT_HINT, UTStyle.RED))
 	_kill_feed.add_child(row)
 	_outline_labels(row)
 	while _kill_feed.get_child_count() > 6:
@@ -626,7 +832,7 @@ func show_damage_indicator(direction: Vector3) -> void:
 func show_heal_effect(amount: float) -> void:
 	if amount <= 0.0:
 		return
-	var label := UTStyle.label("+%d HP" % int(amount), 26, Color(0.3, 1.0, 0.3), HORIZONTAL_ALIGNMENT_CENTER)
+	var label := UTStyle.label("+%d HP" % int(amount), UTStyle.TEXT_SUBTITLE, Color(0.3, 1.0, 0.3), HORIZONTAL_ALIGNMENT_CENTER)
 	label.set_anchors_preset(Control.PRESET_CENTER)
 	label.offset_left = -100
 	label.offset_right = 100

@@ -40,7 +40,7 @@ rendering/quality/filters/msaa=4
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/anim_editor/plugin.cfg")
+enabled=PackedStringArray("res://addons/anim_editor/plugin.cfg", "res://addons/map_tools/plugin.cfg")
 
 [input]
 

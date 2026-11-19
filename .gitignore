@@ -29,3 +29,6 @@ tmp/
 temp/
 # Local verification captures
 _shots/
+
+# Local asset-conversion tooling (numpy + Pillow for tools/pmx_to_glb.py)
+.venv/

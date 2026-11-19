@@ -58,10 +58,10 @@ func _build() -> void:
 	col.add_theme_constant_override("separation", 6)
 	add_child(col)
 
-	var title := UTStyle.label("UNDERTALE", 84, UTStyle.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	var title := UTStyle.label("UNDERTALE", UTStyle.TEXT_TITLE, UTStyle.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	title.add_theme_constant_override("outline_size", 0)
 	col.add_child(title)
-	var sub := UTStyle.label("P  V  P     A  R  E  N  A", 26, UTStyle.RED, HORIZONTAL_ALIGNMENT_CENTER)
+	var sub := UTStyle.label("P  V  P     A  R  E  N  A", UTStyle.TEXT_SUBTITLE, UTStyle.RED, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(sub)
 
 	# Room for the floating SOUL.
@@ -80,7 +80,7 @@ func _build() -> void:
 	for entry in [["FIGHT", _on_start_pressed], ["OPTIONS", _on_settings_pressed], ["MERCY", _on_quit_pressed]]:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(320, 46)
-		UTStyle.soul_button(b, entry[0], 34)
+		UTStyle.soul_button(b, entry[0], UTStyle.TEXT_MENU)
 		b.pressed.connect(entry[1])
 		menu.add_child(b)
 		_buttons.append(b)
@@ -95,16 +95,16 @@ func _build() -> void:
 	var tip_box := UTStyle.panel(UTStyle.WHITE, 4, 14)
 	tip_box.custom_minimum_size = Vector2(0, 70)
 	col.add_child(tip_box)
-	_tip_label = UTStyle.label("", 20, UTStyle.WHITE)
+	_tip_label = UTStyle.label("", UTStyle.TEXT_BODY, UTStyle.WHITE)
 	_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip_box.add_child(_tip_label)
 
 	var footer := HBoxContainer.new()
 	col.add_child(footer)
-	var credit := UTStyle.label("UNDERTALE (c) Toby Fox - non-commercial fan game", 13, UTStyle.DIM)
+	var credit := UTStyle.label("UNDERTALE (c) Toby Fox - non-commercial fan game", UTStyle.TEXT_HINT, UTStyle.DIM)
 	credit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(credit)
-	footer.add_child(UTStyle.label(VERSION, 13, UTStyle.DIM))
+	footer.add_child(UTStyle.label(VERSION, UTStyle.TEXT_HINT, UTStyle.DIM))
 
 func _process(delta: float) -> void:
 	_time += delta

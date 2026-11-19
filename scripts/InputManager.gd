@@ -17,6 +17,7 @@ var move_vector: Vector2 = Vector2.ZERO
 var look_vector: Vector2 = Vector2.ZERO
 var jump_pressed: bool = false
 var jump_just_pressed: bool = false
+var taunt_just_pressed: bool = false
 var dodge_pressed: bool = false
 var primary_pressed: bool = false
 var primary_just_pressed: bool = false
@@ -36,11 +37,25 @@ var respawn_just_pressed: bool = false
 ## Inversion
 @export var invert_y: bool = false
 
+## Taunt (G, or d-pad up) is registered here rather than in project.godot, so
+## the hand-edit hazards of the [input] section never come into it.
+func _ensure_taunt_action() -> void:
+	if InputMap.has_action(&"taunt"):
+		return
+	InputMap.add_action(&"taunt")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_G
+	InputMap.action_add_event(&"taunt", key)
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_DPAD_UP
+	InputMap.action_add_event(&"taunt", pad)
+
 ## Right stick axes (Godot 4 JoyAxis enum values).
 const STICK_X: int = JOY_AXIS_RIGHT_X
 const STICK_Y: int = JOY_AXIS_RIGHT_Y
 
 func _ready() -> void:
+	_ensure_taunt_action()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(_delta: float) -> void:
@@ -63,6 +78,7 @@ func _poll_input() -> void:
 	# Edge state. The engine tracks these against the current physics frame, so
 	# no input is dropped regardless of render framerate.
 	jump_just_pressed = Input.is_action_just_pressed("jump")
+	taunt_just_pressed = InputMap.has_action(&"taunt") and Input.is_action_just_pressed(&"taunt")
 	primary_just_pressed = Input.is_action_just_pressed("primary_attack")
 	primary_just_released = Input.is_action_just_released("primary_attack")
 	secondary_just_pressed = Input.is_action_just_pressed("secondary_ability")

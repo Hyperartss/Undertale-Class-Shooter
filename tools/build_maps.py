@@ -19,6 +19,7 @@ two or three height levels, loops instead of dead ends, jump pads, and health
 items (Monster Candy, Nice Cream, Butterscotch Pie) to fight over.
 """
 
+import json
 import math
 import os
 import random
@@ -91,7 +92,11 @@ class Map:
         self.solids = []         # (name, shape, size, rot, pos, mat)
         self.decor = []          # (name, shape, size, rot, pos, mat)
         self.lights = []         # (name, kind, pos, rot, color, energy, range, extra)
-        self.spawns = []         # (x, y, z, yaw)
+        self.spawns = []         # (x, y, z, yaw, team, stage)
+        # Objective markers (read by scripts/MatchMode.gd). Maps built for a
+        # team mode place these by hand instead of letting the mode guess.
+        self.points = []         # (letter, (x, y, z), radius)
+        self.cart_route = []     # [(x, y, z, is_checkpoint, rollback)]
         self.pickups = []        # (kind, pos)
         self.pads = []           # (pos, target, apex, color)
         self.env = {}
@@ -199,10 +204,71 @@ class Map:
         self.decor.append((self._unique("D_" + name), "prism", tuple(size), tuple(rot), tuple(pos), mat))
 
     # -- gameplay markers -----------------------------------------------
-    def spawn(self, x, z, y=0.05, face=None):
+    def spawn(self, x, z, y=0.05, face=None, team="", stage=0):
+        """team: "" (anyone, deathmatch), "blue" or "red". stage is for
+        payload: a BLUE spawn opens once that many checkpoints are taken; a
+        RED spawn is used until more than that many are taken."""
         if face is None:
             face = math.degrees(math.atan2(-x, -z)) if (x or z) else 0.0
-        self.spawns.append((x, y, z, face))
+        self.spawns.append((x, y, z, face, team, stage))
+
+    def point(self, letter, x, z, y=0.0, radius=5.5, owner=""):
+        """A capture point (Capture Points mode). owner: who holds it at the
+        start ("blue", "red" or "" for nobody)."""
+        self.points.append((letter, (x, y, z), radius, owner))
+
+    def cart(self, x, z, y=0.0, checkpoint=False, rollback=False):
+        """Next corner of the payload route, in order from BLUE to RED.
+        rollback=True makes the stretch from here to the next corner a
+        rollback slope: left alone, the cart slides back to its foot."""
+        self.cart_route.append((x, y, z, checkpoint, rollback))
+
+    def route_length(self):
+        total = 0.0
+        for a, b in zip(self.cart_route, self.cart_route[1:]):
+            total += math.dist(a[:3], b[:3])
+        return total
+
+    def route_point(self, frac):
+        """(x, y, z) at a fraction of the route's length."""
+        want = self.route_length() * frac
+        for a, b in zip(self.cart_route, self.cart_route[1:]):
+            seg = math.dist(a[:3], b[:3])
+            if want <= seg:
+                t = want / seg if seg else 0.0
+                return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+            want -= seg
+        return tuple(self.cart_route[-1][:3])
+
+    def check_route_clear(self, clearance=3.2, overhead=4.4):
+        """Fails the build if any collision box sits on the cart route.
+        Boxes whose underside is above [overhead] metres (bridges, arches)
+        are fine. Ramps are allowed to carry the route."""
+        bad = []
+        for name, shape, size, rot, pos, mat in self.solids:
+            if "Ramp" in name or name.startswith(("Floor", "Track")):
+                continue
+            if shape == "cylinder":
+                size = (size[0] * 2, size[1], size[0] * 2)
+            elif shape != "box":
+                continue
+            y0 = pos[1] - size[1] / 2
+            yaw = math.radians(rot[1]) if rot else 0.0
+            # Axis-aligned footprint (rotated boxes get their bounding square).
+            hx = abs(size[0] / 2 * math.cos(yaw)) + abs(size[2] / 2 * math.sin(yaw))
+            hz = abs(size[0] / 2 * math.sin(yaw)) + abs(size[2] / 2 * math.cos(yaw))
+            for a, b in zip(self.cart_route, self.cart_route[1:]):
+                # "Overhead" is measured from this stretch of track, so a
+                # bridge over a raised stretch still counts as overhead.
+                if y0 >= max(a[1], b[1]) + overhead:
+                    continue
+                d = _seg_box_distance(a, b, pos, hx, hz)
+                top = pos[1] + size[1] / 2
+                if d < clearance and top > max(a[1], b[1]) + 0.3:
+                    bad.append("%s (%.1f m from the route)" % (name, d))
+                    break
+        if bad:
+            raise SystemExit("[%s] blocks on the cart route: %s" % (self.id, ", ".join(bad)))
 
     def pickup(self, kind, x, z, y=0.0):
         self.pickups.append((kind, (x, y, z)))
@@ -258,6 +324,10 @@ class Map:
             '[ext_resource type="Script" path="res://scripts/maps/jump_pad.gd" id="pad"]',
             '[ext_resource type="Script" path="res://scripts/maps/pickup.gd" id="pickup"]',
         ]
+        if self.points or self.cart_route:
+            ext.append('[ext_resource type="Script" path="res://scripts/maps/point_marker.gd" id="point_marker"]')
+            ext.append('[ext_resource type="Script" path="res://scripts/maps/route_corner.gd" id="route_corner"]')
+            ext.append('[ext_resource type="Script" path="res://scripts/maps/cart_route.gd" id="cart_route"]')
         for m in self.materials:
             if m[2]:
                 ext.append('[ext_resource type="Texture2D" path="res://assets/textures/%s/%s" id="tex_%s"]'
@@ -386,10 +456,36 @@ geometry_source_geometry_mode = 0""")
 
         a('[node name="SpawnPoints" type="Node3D" parent="."]')
         a("")
-        for i, (x, y, z, face) in enumerate(self.spawns, start=1):
+        for i, (x, y, z, face, team, stage) in enumerate(self.spawns, start=1):
             a('[node name="Spawn%d" parent="SpawnPoints" instance=ExtResource("spawn")]' % i)
             a("transform = %s" % transform3d((0, face, 0), (x, y, z)))
+            if team:
+                a('metadata/team = "%s"' % team)
+                a("metadata/stage = %d" % stage)
             a("")
+
+        if self.points or self.cart_route:
+            a('[node name="Objectives" type="Node3D" parent="."]')
+            a("")
+            for letter, pos, radius, owner in self.points:
+                a('[node name="Point_%s" type="Marker3D" parent="Objectives"]' % letter)
+                a("position = %s" % v3(pos))
+                a('script = ExtResource("point_marker")')
+                a('metadata/letter = "%s"' % letter)
+                a("metadata/radius = %s" % fmt(radius))
+                a('metadata/owner = "%s"' % owner)
+                a("")
+            if self.cart_route:
+                a('[node name="CartRoute" type="Node3D" parent="Objectives"]')
+                a('script = ExtResource("cart_route")')
+                a("")
+                for i, (x, y, z, cp, rb) in enumerate(self.cart_route):
+                    a('[node name="Cart_%02d" type="Marker3D" parent="Objectives/CartRoute"]' % i)
+                    a("position = %s" % v3((x, y, z)))
+                    a('script = ExtResource("route_corner")')
+                    a("metadata/checkpoint = %s" % ("true" if cp else "false"))
+                    a("metadata/rollback = %s" % ("true" if rb else "false"))
+                    a("")
 
         a('[node name="Items" type="Node3D" parent="."]')
         a("")
@@ -408,6 +504,20 @@ geometry_source_geometry_mode = 0""")
             a("color = %s" % color)
             a("")
         return "\n".join(out).rstrip("\n") + "\n"
+
+
+def _seg_box_distance(a, b, pos, hx, hz):
+    """Ground distance from segment a-b to an axis-aligned box footprint."""
+    best = 1e9
+    steps = max(int(math.dist((a[0], a[2]), (b[0], b[2])) / 0.5), 1)
+    for i in range(steps + 1):
+        t = i / steps
+        x = a[0] + (b[0] - a[0]) * t
+        z = a[2] + (b[2] - a[2]) * t
+        dx = max(abs(x - pos[0]) - hx, 0.0)
+        dz = max(abs(z - pos[2]) - hz, 0.0)
+        best = min(best, math.hypot(dx, dz))
+    return best
 
 
 def environment(bg, ambient, ambient_energy, fog_color, fog_density, glow=0.6, sky_top=None,
@@ -685,14 +795,14 @@ def snowdin_building(m, name, x0, x1, z0, z1, h, wall, roof, door_side, windows=
         m.omni(name + "_Glow", (cx, 2.5, face + 2.5 * door_side), "Color(1, 0.7, 0.4, 1)", 1.4, 9)
 
 
-def pine(m, x, z, s=1.0, collide=True):
+def pine(m, x, z, s=1.0, collide=True, base=0.0):
     if collide:
-        m.cyl("PineTrunk", 0.45 * s, 3.0 * s, (x, 1.5 * s, z), "Mat_Bark", segments=8)
+        m.cyl("PineTrunk", 0.45 * s, 3.0 * s, (x, base + 1.5 * s, z), "Mat_Bark", segments=8)
     else:
-        m.d_cyl("PineTrunk", 0.45 * s, 3.0 * s, (x, 1.5 * s, z), "Mat_Bark", segments=8)
+        m.d_cyl("PineTrunk", 0.45 * s, 3.0 * s, (x, base + 1.5 * s, z), "Mat_Bark", segments=8)
     for i, (r, y) in enumerate([(2.6, 3.4), (2.0, 5.2), (1.4, 6.8), (0.8, 8.1)]):
-        m.d_cyl("PineTier", r * s, 2.2 * s, (x, y * s, z), "Mat_Pine", top=0.05, segments=8)
-        m.d_cyl("PineSnow", r * s * 0.55, 0.5 * s, (x, (y + 0.7) * s, z), "Mat_SnowCap", top=0.05, segments=8)
+        m.d_cyl("PineTier", r * s, 2.2 * s, (x, base + y * s, z), "Mat_Pine", top=0.05, segments=8)
+        m.d_cyl("PineSnow", r * s * 0.55, 0.5 * s, (x, base + (y + 0.7) * s, z), "Mat_SnowCap", top=0.05, segments=8)
 
 
 def build_snowdin():
@@ -1450,25 +1560,808 @@ def build_judgement_hall():
     return m, env
 
 
+# ============================================================ 5CP MAPS
+#
+# Capture Points maps, laid out after TF2's five-point maps: mirrored, BLUE at
+# low x and RED at high x, points A-E in a line.
+#   A / E  - each team's last point, on a dais inside its walled base, in front
+#            of its spawn rooms. Battlements over the gates look down on it.
+#   B / D  - the second points, out in front of each base.
+#   C      - the middle, neutral at the start.
+# Points are taken in order (MatchMode's 5CP rules), so a team must hold its
+# own second point and the middle before it can push into the enemy's half.
+#
+# Two layouts:
+#   "granary"  - after Granary: B and D inside warehouses (doors on all four
+#                sides, a loft, a walkable roof); C in an open yard between
+#                two barns whose balconies overlook it.
+#   "badlands" - after Badlands: B and D on top of rock spires; C on a bridge
+#                over a pit, with ledges on either side and ramps out of the
+#                pit underneath.
+
+def five_cp(m, P, style):
+    L, W = 90, 38
+    hole = (-10, 10, -26, 26) if style == "badlands" else None
+    payload_shell(m, P, L, W, hole=hole)
+    m.material("Mat_PointRing", "Color(1, 1, 1, 1)", emission="Color(1, 1, 0.85, 1)", energy=1.6)
+    WL, T, CV, RL = P["wall"], P["trim"], P["cover"], P["rail"]
+
+    for s in (-1, 1):
+        team = "blue" if s < 0 else "red"
+        inward = 270 if s < 0 else 90        # yaw facing / climbing toward the middle
+        outward = 90 if s < 0 else 270
+        last, second = ("A", "B") if s < 0 else ("E", "D")
+
+        # --- base: spawn rooms, the last point on its dais, gate wall and battlement
+        spawn_room(m, s * 82, -14, inward, team, 0, P)
+        spawn_room(m, s * 82, 14, inward, team, 0, P)
+        m.cyl("LastDais", 6.0, 1.2, (s * 68, 0.6, 0), T, segments=24)
+        for dx, dz, yaw in ((-9.6, 0, 270), (9.6, 0, 90), (0, -9.6, 180), (0, 9.6, 0)):
+            m.ramp("DaisRamp", (s * 68 + dx, 0, dz), yaw, 3.6, 1.2, 4.0, T)
+        m.point(last, s * 68, 0, y=1.25, radius=5.5, owner=team)
+        capture_pad(m, s * 68, 0, 1.2, 5.5, P)
+        m.wall_z("BaseWall", s * 56, -W, W, 5.0, 2.0, WL, gaps=[(-14, 6.0), (14, 6.0)], lintel=3.6)
+        xa, xb = sorted((s * 53, s * 59))
+        m.block("Battlement", xa, xb, -W, W, 4.5, 5.0, T)
+        for z in (-26, 0, 26):
+            m.box("BattlementRail", (0.4, 1.0, 8.0), (s * 53.2, 5.5, z), RL)
+        for z in (-30, 30):
+            m.ramp("BattlementRamp", (s * 70, 0, z), inward, 11, 5.0, 5.0, T)
+        # A pad from the midfield up onto the enemy battlement: the flank.
+        for z in (-30, 30):
+            m.pad((-s * 48, 0, z), (-s * 56, 5.1, z), apex=2.4, color=P["pad"])
+        m.omni("BaseLight", (s * 68, 6, 0), P["light"], 1.6, 22)
+
+        # --- the second point
+        if style == "granary":
+            x0, x1 = sorted((s * 26, s * 42))
+            m.wall_z("Warehouse", s * 26, -13, 13, 7.0, 0.8, WL, gaps=[(0, 8.0)], lintel=5.0)
+            m.wall_z("Warehouse", s * 42, -13, 13, 7.0, 0.8, WL, gaps=[(0, 8.0)], lintel=5.0)
+            m.wall_x("Warehouse", -13, x0, x1, 7.0, 0.8, WL, gaps=[(s * 34, 6.0)], lintel=4.5)
+            m.wall_x("Warehouse", 13, x0, x1, 7.0, 0.8, WL, gaps=[(s * 34, 6.0)], lintel=4.5)
+            m.block("WarehouseRoof", x0 - 0.4, x1 + 0.4, -13.4, 13.4, 7.0, 7.5, T)
+            lx0, lx1 = sorted((s * 38, s * 41.6))
+            m.block("Loft", lx0, lx1, -12.6, -6.0, 0, 3.5, T)
+            m.ramp("LoftRamp", (s * 33, 0, -9), outward, 7, 3.5, 4, T)
+            m.pad((s * 48, 0, 18), (s * 40, 7.6, 10), apex=2.0, color=P["pad"])
+            m.point(second, s * 34, 0, y=0.05, radius=5.0, owner=team)
+            capture_pad(m, s * 34, 0, 0.0, 5.0, P)
+            m.omni("WarehouseLight", (s * 34, 5.5, 0), P["light"], 1.6, 14)
+        else:
+            m.cyl("Spire", 7.0, 3.0, (s * 34, 1.5, 0), WL, segments=20)
+            m.ramp("SpireRamp", (s * 34, 0, -16), 180, 9, 3.0, 4, T)
+            m.ramp("SpireRamp", (s * 34, 0, 16), 0, 9, 3.0, 4, T)
+            m.point(second, s * 34, 0, y=3.05, radius=5.5, owner=team)
+            capture_pad(m, s * 34, 0, 3.0, 5.5, P)
+            for z in (-20, 20):
+                m.box("Outcrop", (4, 3, 6), (s * 44, 1.5, z), CV)
+            m.box("Outcrop", (3, 2.2, 5), (s * 22, 1.1, 0), CV)
+            m.omni("SpireLight", (s * 34, 7, 0), P["light"], 1.6, 16)
+
+        # --- the approach to the middle
+        for z in (-20, 20):
+            m.box("Crate", (3, 2.2, 3), (s * 48, 1.1, z * 0.4), CV)
+        m.pickup("candy", s * 48, -24)
+        m.pickup("candy", s * 48, 24)
+        m.pickup("candy", s * 20, 34)
+        m.pickup("candy", s * 20, -34)
+
+    # --- the middle
+    if style == "granary":
+        for zs in (-1, 1):
+            z0, z1 = sorted((zs * 24, zs * 38))
+            m.block("Barn", -13, 13, z0, z1, 0, 8, WL)
+            b0, b1 = sorted((zs * 20, zs * 24))
+            m.block("Balcony", -11, 11, b0, b1, 4.0, 4.6, T)
+            for sx in (-1, 1):
+                m.ramp("BalconyRamp", (sx * 21, 0, zs * 22), 90 if sx > 0 else 270, 10, 4.6, 4, T)
+                m.box("Crate", (3, 2.2, 3), (sx * 16, 1.1, zs * 8), CV)
+        m.point("C", 0, 0, y=0.05, radius=6.5)
+        capture_pad(m, 0, 0, 0.0, 6.5, P)
+        m.pickup("determination", 0, -22, 4.6)
+        m.pickup("sea_tea", 0, 22, 4.6)
+        m.pickup("temmie_armor", 0, 0, 0.0)
+        m.omni("CentreLight", (0, 7, 0), P["light"], 2.2, 24)
+    else:
+        m.block("Bridge", -10, 10, -5, 5, -1, 0, T)
+        for z in (-16, 16):
+            m.ramp("PitRamp", (0, -4, z), 180 if z > 0 else 0, 10, 4, 6, T)
+        for sx in (-1, 1):
+            for zs in (-1, 1):
+                x0, x1 = sorted((sx * 14, sx * 22))
+                z0, z1 = sorted((zs * 16, zs * 30))
+                m.block("Ledge", x0, x1, z0, z1, 0, 3.5, WL)
+                m.ramp("LedgeRamp", (sx * 28, 0, zs * 23), 90 if sx > 0 else 270, 7, 3.5, 4, T)
+        m.point("C", 0, 0, y=0.05, radius=5.0)
+        capture_pad(m, 0, 0, 0.0, 5.0, P)
+        m.pickup("determination", 0, 12, -4)
+        m.pickup("sea_tea", 0, -12, -4)
+        m.pickup("temmie_armor", 0, 0, 0)
+        m.omni("PitLight", (0, -1, 0), P["light"], 2.0, 22)
+        m.omni("CentreLight", (0, 6, 0), P["light"], 1.8, 20)
+    check_spawns_clear(m)
+
+
+def build_ruins_granary():
+    """Ruins, Granary layout. The barns are the Ruins houses; red leaves drift
+    across the middle yard."""
+    m = Map("ruins_granary", "Ruins: Leaf Granary", "ruins", (-92, -14, -40), (92, 20, 40))
+    m.material("Mat_Floor", texture="floor.png", tiles=0.25)
+    m.material("Mat_Wall", texture="wall.png", tiles=0.3)
+    m.material("Mat_Trim", texture="trim.png", tiles=0.3)
+    m.material("Mat_Pillar", texture="pillar.png", tiles=0.5)
+    m.material("Mat_Leaves", texture="leaves.png", tiles=0.6)
+    m.material("Mat_Rail", "Color(0.55, 0.35, 0.65, 1)")
+    m.material("Mat_Tie", "Color(0.3, 0.2, 0.35, 1)")
+    m.material("Mat_Window", "Color(1, 0.8, 0.45, 1)", emission="Color(1, 0.7, 0.3, 1)", energy=2.0)
+    P = {"floor": "Mat_Floor", "wall": "Mat_Wall", "trim": "Mat_Trim", "pillar": "Mat_Pillar",
+         "cover": "Mat_Pillar", "rail": "Mat_Rail", "tie": "Mat_Tie",
+         "light": "Color(0.75, 0.5, 1, 1)", "pad": "Color(0.8, 0.5, 1, 1)"}
+    five_cp(m, P, "granary")
+    for x, z, r in [(20, -14, 1.6), (-25, 13, 1.3), (8, 18, 1.5), (40, 22, 1.2), (-44, -24, 1.4), (62, -30, 1.3), (-62, 30, 1.3)]:
+        m.d_sphere("LeafPile", r, (x, 0.15, z), "Mat_Leaves", squash=0.3)
+    for zs in (-1, 1):
+        m.d_box("BarnWindow", (16, 2.0, 0.2), (0, 6.2, zs * 23.85), "Mat_Window")
+    m.sun = ((-62, 30, 0), "Color(0.75, 0.65, 1, 1)", 0.6, True)
+    m.weather = "motes"
+    m.weather_color = "Color(1, 0.7, 0.75, 1)"
+    env = environment("Color(0.03, 0.012, 0.06, 1)", "Color(0.5, 0.38, 0.68, 1)", 0.8,
+                      "Color(0.13, 0.07, 0.2, 1)", 0.008)
+    return m, env
+
+
+def build_snowdin_granary():
+    """Snowdin, Granary layout: the warehouses are log sheds, the barns are
+    Grillby's and the library."""
+    m = Map("snowdin_granary", "Snowdin: Shed Yards", "snowdin", (-92, -14, -40), (92, 20, 40))
+    m.material("Mat_Snow", "Color(0.82, 0.86, 0.95, 1)", texture="snow.png", tiles=0.2)
+    m.material("Mat_SnowCap", "Color(0.85, 0.89, 0.97, 1)")
+    m.material("Mat_Wood", texture="wood.png", tiles=0.35)
+    m.material("Mat_Logs", texture="logs.png", tiles=0.35)
+    m.material("Mat_Brick", texture="brick.png", tiles=0.3)
+    m.material("Mat_Roof", texture="roof.png", tiles=0.35)
+    m.material("Mat_Ice", texture="ice.png", tiles=0.15, rough=0.1)
+    m.material("Mat_Pine", texture="pine.png", tiles=0.4)
+    m.material("Mat_Bark", "Color(0.28, 0.18, 0.1, 1)")
+    m.material("Mat_Rail", "Color(0.55, 0.38, 0.22, 1)")
+    m.material("Mat_Tie", "Color(0.3, 0.2, 0.12, 1)")
+    m.material("Mat_Window", "Color(1, 0.8, 0.45, 1)", emission="Color(1, 0.65, 0.3, 1)", energy=2.2)
+    P = {"floor": "Mat_Snow", "wall": "Mat_Logs", "trim": "Mat_Wood", "pillar": "Mat_Logs",
+         "cover": "Mat_Ice", "rail": "Mat_Rail", "tie": "Mat_Tie",
+         "light": "Color(1, 0.8, 0.55, 1)", "pad": "Color(0.6, 0.85, 1, 1)"}
+    five_cp(m, P, "granary")
+    for zs in (-1, 1):
+        m.d_box("BarnRoof", (28, 0.6, 16), (0, 8.3, zs * 31), "Mat_Roof")
+        m.d_box("BarnWindow", (14, 1.6, 0.2), (0, 2.6, zs * 23.85), "Mat_Window")
+    for sx in (-1, 1):
+        m.d_box("ShedRoof", (17, 0.4, 27.6), (sx * 34, 7.7, 0), "Mat_Roof")
+    for x, z in [(-74, 34), (74, -34), (-44, 34), (44, -34), (-20, -34), (20, 34)]:
+        pine(m, x, z, 0.8, collide=False)
+    m.sun = ((-50, -35, 0), "Color(0.6, 0.7, 1, 1)", 0.3, True)
+    m.weather = "snow"
+    m.weather_color = "Color(1, 1, 1, 0.9)"
+    env = environment("Color(0.03, 0.04, 0.1, 1)", "Color(0.45, 0.52, 0.8, 1)", 0.5,
+                      "Color(0.12, 0.15, 0.28, 1)", 0.008, glow=0.8)
+    return m, env
+
+
+def build_new_home_granary():
+    """New Home, Granary layout: grey stone barns either side of a courtyard
+    that leads to the throne."""
+    m = Map("new_home_granary", "New Home: Grey Granary", "newhome", (-92, -14, -40), (92, 20, 40))
+    m.material("Mat_Stone", texture="stone.png", tiles=0.3)
+    m.material("Mat_Floor", texture="floor.png", tiles=0.25)
+    m.material("Mat_Street", texture="street.png", tiles=0.25)
+    m.material("Mat_Roof", texture="roof.png", tiles=0.35)
+    m.material("Mat_Wood", texture="wood.png", tiles=0.35)
+    m.material("Mat_Gold", "Color(0.9, 0.75, 0.3, 1)", rough=0.4)
+    m.material("Mat_Tie", "Color(0.35, 0.35, 0.35, 1)")
+    m.material("Mat_Flower", "Color(1, 0.85, 0.2, 1)", emission="Color(1, 0.8, 0.1, 1)", energy=1.6)
+    m.material("Mat_Leaf", "Color(0.25, 0.5, 0.2, 1)")
+    m.material("Mat_Window", "Color(0.85, 0.85, 0.8, 1)", emission="Color(0.75, 0.75, 0.7, 1)", energy=1.4)
+    P = {"floor": "Mat_Street", "wall": "Mat_Stone", "trim": "Mat_Floor", "pillar": "Mat_Stone",
+         "cover": "Mat_Wood", "rail": "Mat_Gold", "tie": "Mat_Tie",
+         "light": "Color(0.95, 0.95, 0.9, 1)", "pad": "Color(1, 0.85, 0.3, 1)"}
+    five_cp(m, P, "granary")
+    for zs in (-1, 1):
+        m.d_box("BarnRoof", (28, 0.6, 16), (0, 8.3, zs * 31), "Mat_Roof")
+        m.d_box("BarnWindow", (14, 1.6, 0.2), (0, 2.6, zs * 23.85), "Mat_Window")
+        for sx in (-1, 1):
+            bx, bz = sx * 62, zs * 32
+            m.d_box("FlowerBed", (10, 0.08, 6), (bx, 0.05, bz), "Mat_Leaf")
+            for i in range(14):
+                fx = bx - 5 + ((i * 37) % 100) / 10.0
+                fz = bz - 3 + ((i * 61) % 100) / 16.6
+                m.d_sphere("Flower", 0.2, (fx, 0.25, fz), "Mat_Flower", squash=0.5)
+    m.sun = ((-55, 140, 0), "Color(0.95, 0.95, 0.92, 1)", 0.9, True)
+    m.weather = "dust"
+    m.weather_color = "Color(0.9, 0.9, 0.9, 0.6)"
+    env = environment("Color(0.12, 0.12, 0.13, 1)", "Color(0.62, 0.62, 0.64, 1)", 0.8,
+                      "Color(0.3, 0.3, 0.32, 1)", 0.007, glow=0.5)
+    return m, env
+
+
+def build_waterfall_badlands():
+    """Waterfall, Badlands layout: the pit is a glowing chasm under the
+    middle bridge; the spires are crystal-capped rock."""
+    m = Map("waterfall_badlands", "Waterfall: Echo Chasm", "waterfall", (-92, -14, -40), (92, 20, 40))
+    m.material("Mat_Rock", texture="rock.png", tiles=0.25)
+    m.material("Mat_Cliff", texture="cliff.png", tiles=0.2)
+    m.material("Mat_Floor", texture="floor.png", tiles=0.25)
+    m.material("Mat_Wood", texture="wood.png", tiles=0.35)
+    m.material("Mat_Tie", "Color(0.25, 0.2, 0.3, 1)")
+    m.material("Mat_Water", "Color(0.15, 0.45, 0.85, 0.55)", emission="Color(0.05, 0.25, 0.6, 1)", energy=0.8,
+               alpha=True)
+    m.material("Mat_Crystal", "Color(0.6, 0.85, 1, 1)", emission="Color(0.45, 0.75, 1, 1)", energy=3.5)
+    m.material("Mat_Echo", "Color(0.45, 0.85, 1, 1)", emission="Color(0.3, 0.75, 1, 1)", energy=2.6)
+    m.material("Mat_Stem", "Color(0.12, 0.35, 0.45, 1)")
+    P = {"floor": "Mat_Floor", "wall": "Mat_Cliff", "trim": "Mat_Wood", "pillar": "Mat_Rock",
+         "cover": "Mat_Rock", "rail": "Mat_Wood", "tie": "Mat_Tie",
+         "light": "Color(0.45, 0.75, 1, 1)", "pad": "Color(0.4, 0.8, 1, 1)"}
+    five_cp(m, P, "badlands")
+    m.d_box("ChasmWater", (19.8, 0.06, 51.8), (0, -3.9, 0), "Mat_Water")
+    for sx in (-1, 1):
+        m.d_prism("SpireCrystal", (1.4, 3.2, 1.4), (sx * 34, 6.2, -5.5), "Mat_Crystal", rot=(0, 30, 8))
+        m.d_prism("SpireCrystal", (1.0, 2.4, 1.0), (sx * 34, 5.8, 5.5), "Mat_Crystal", rot=(0, 60, -8))
+        for x, z in [(18, 34), (40, -34), (60, 32), (26, -10), (50, 12)]:
+            m.d_cyl("EchoStem", 0.07, 1.1, (sx * x, 0.55, sx * z), "Mat_Stem", segments=6)
+            m.d_sphere("EchoBloom", 0.32, (sx * x, 1.2, sx * z), "Mat_Echo", squash=0.6)
+    m.sun = ((-70, 20, 0), "Color(0.45, 0.6, 1, 1)", 0.35, True)
+    m.weather = "motes"
+    m.weather_color = "Color(0.55, 0.85, 1, 1)"
+    env = environment("Color(0.01, 0.015, 0.05, 1)", "Color(0.32, 0.45, 0.85, 1)", 0.85,
+                      "Color(0.05, 0.1, 0.25, 1)", 0.01, glow=0.9)
+    return m, env
+
+
+def build_judgement_badlands():
+    """Judgement Hall, Badlands layout: golden spires, a balcony bridge over a
+    sunken court, stained glass along both long walls."""
+    m = Map("judgement_badlands", "Judgement Hall: Golden Spires", "judgement", (-92, -14, -40), (92, 20, 40))
+    m.material("Mat_Tiles", texture="tiles.png", tiles=0.25, rough=0.35)
+    m.material("Mat_Wall", texture="wall.png", tiles=0.25)
+    m.material("Mat_Pillar", texture="pillar.png", tiles=0.4)
+    m.material("Mat_Trim", texture="trim.png", tiles=0.3)
+    m.material("Mat_Rail", "Color(0.75, 0.6, 0.3, 1)", rough=0.4)
+    m.material("Mat_Tie", "Color(0.5, 0.4, 0.2, 1)")
+    m.material("Mat_Glass", "Color(1, 0.85, 0.35, 1)", emission="Color(1, 0.75, 0.25, 1)", energy=3.0)
+    m.material("Mat_GlassDark", "Color(0.85, 0.55, 0.15, 1)", emission="Color(0.8, 0.45, 0.1, 1)", energy=2.0)
+    P = {"floor": "Mat_Tiles", "wall": "Mat_Wall", "trim": "Mat_Trim", "pillar": "Mat_Pillar",
+         "cover": "Mat_Trim", "rail": "Mat_Rail", "tie": "Mat_Tie",
+         "light": "Color(1, 0.8, 0.45, 1)", "pad": "Color(1, 0.8, 0.4, 1)"}
+    five_cp(m, P, "badlands")
+    for zs in (-1, 1):
+        for x in range(-77, 78, 11):
+            m.d_box("Glass", (7.0, 5.6, 0.2), (x, 7.4, zs * 37.9), "Mat_Glass")
+            m.d_box("GlassBar", (7.0, 0.22, 0.26), (x, 7.4, zs * 37.8), "Mat_GlassDark")
+            m.d_box("GlassBarV", (0.22, 5.6, 0.26), (x, 7.4, zs * 37.8), "Mat_GlassDark")
+        m.spot("WindowBeam", (zs * 16, 12, zs * 35), (-50, 0 if zs == 1 else 180, 0),
+               "Color(1, 0.75, 0.35, 1)", 6.0, 30.0, 28.0, shadow=(zs == 1))
+    m.sun = ((-25, -20, 0), "Color(1, 0.72, 0.38, 1)", 1.4, True)
+    m.weather = "dust"
+    m.weather_color = "Color(1, 0.85, 0.5, 0.7)"
+    env = environment("Color(0.35, 0.22, 0.1, 1)", "Color(0.85, 0.65, 0.4, 1)", 0.7,
+                      "Color(0.6, 0.42, 0.2, 1)", 0.006, glow=0.8)
+    return m, env
+
+
+def capture_pad(m, x, z, y, radius, P):
+    """The visible capture zone, flush with the floor at [y]: a glowing ring
+    at the edge, a filled disc, and four short posts so the zone reads from
+    across the map. (Nothing solid: fighters can't walk up even a small step,
+    only jump it, and bots never would.)"""
+    top = y
+    m.d_cyl("PointRing", radius, 0.04, (x, top + 0.02, z), "Mat_PointRing", segments=32)
+    m.d_cyl("PointInner", radius - 0.5, 0.05, (x, top + 0.025, z), P["floor"], segments=32)
+    m.d_cyl("PointCore", 1.2, 0.06, (x, top + 0.03, z), "Mat_PointRing", segments=16)
+    for k in range(4):
+        a = math.radians(45 + k * 90)
+        m.d_cyl("PointPost", 0.14, 1.4, (x + math.cos(a) * (radius + 0.2), top + 0.7, z + math.sin(a) * (radius + 0.2)),
+                P["rail"], segments=6)
+        m.d_sphere("PointPostLight", 0.2, (x + math.cos(a) * (radius + 0.2), top + 1.5, z + math.sin(a) * (radius + 0.2)),
+                   "Mat_PointRing")
+
+
+# =========================================================== PAYLOAD MAPS
+#
+# Built for Payload only. A long one-way route from BLUE's spawn to RED's
+# terrace, with the cart track laid into the floor so you can always see where
+# it goes. Two checkpoints (gates over the track) split it into three stages.
+# Spawns are tagged by team and stage, so the fight moves with the cart:
+#   * BLUE gets a forward spawn room behind each checkpoint once it is taken;
+#   * RED spawns close to the front early on and falls back as the cart
+#     advances, ending on the terrace where the route finishes.
+# Defenders get high ground beside every stage; attackers get cover and a
+# flank. Nothing solid is allowed on the route (check_route_clear).
+
+_FACE_FWD = {0: (0, -1), 90: (-1, 0), 180: (0, 1), 270: (1, 0)}
+
+
+def spawn_room(m, cx, cz, face, team, stage, P, y=0.0, heal=True):
+    """A three-sided shelter, open toward [face], with six spawns."""
+    fx, fz = _FACE_FWD[face]
+    lx, lz = -fz, fx          # lateral (across the room)
+    wall = P["wall"]
+    tc = "Mat_TeamBlue" if team == "blue" else "Mat_TeamRed"
+    h = 4.0
+    # Back wall (10 wide) and two side walls (8 deep).
+    bx, bz = cx - fx * 4.0, cz - fz * 4.0
+    m.box("SpawnWall", (abs(lx) * 10 + abs(fx) * 0.6, h, abs(lz) * 10 + abs(fz) * 0.6), (bx, y + h / 2, bz), wall)
+    for side in (-1, 1):
+        sx, sz = cx + lx * 5.0 * side, cz + lz * 5.0 * side
+        m.box("SpawnWall", (abs(fx) * 8 + abs(lx) * 0.6, h, abs(fz) * 8 + abs(lz) * 0.6), (sx, y + h / 2, sz), wall)
+    m.box("SpawnRoof", (abs(lx) * 10.6 + abs(fx) * 8.6, 0.4, abs(lz) * 10.6 + abs(fz) * 8.6), (cx, y + h + 0.2, cz), wall)
+    m.d_box("SpawnFloor", (abs(lx) * 9 + abs(fx) * 7, 0.04, abs(lz) * 9 + abs(fz) * 7), (cx, y + 0.03, cz), tc)
+    m.d_box("SpawnSign", (abs(lx) * 10 + abs(fx) * 0.3, 0.45, abs(lz) * 10 + abs(fz) * 0.3),
+            (cx + fx * 4.0, y + h - 0.3, cz + fz * 4.0), tc)
+    m.omni("SpawnLight", (cx, y + 3.2, cz), "Color(0.4, 0.6, 1, 1)" if team == "blue" else "Color(1, 0.45, 0.4, 1)", 1.4, 10)
+    for d in (-1.5, 1.5):
+        for l in (-3.0, 0.0, 3.0):
+            m.spawn(cx + lx * l + fx * d, cz + lz * l + fz * d, y=y + 0.05, face=face, team=team, stage=stage)
+    if heal:
+        m.pickup("nice_cream", cx - fx * 2.8, cz - fz * 2.8, y)
+
+
+def checkpoint_gate(m, x, z, along_x, P, y=0.0):
+    """Two pillars and a lit beam over the track, high enough to walk and
+    push the cart under."""
+    for side in (-1, 1):
+        px, pz = (x, z + side * 5.5) if along_x else (x + side * 5.5, z)
+        m.box("GatePillar", (1.2, 7.0, 1.2), (px, y + 3.5, pz), P["pillar"])
+    span = (1.0, 0.8, 12.2) if along_x else (12.2, 0.8, 1.0)
+    m.box("GateBeam", span, (x, y + 7.4, z), P["pillar"])
+    m.d_box("GateSign", (span[0] * 0.98, 0.4, span[2] * 0.98) if True else span, (x, y + 6.8, z), "Mat_Checkpoint")
+    m.d_box("GateStripe", (1.2 if along_x else 7.0, 0.05, 7.0 if along_x else 1.2), (x, y + 0.04, z), "Mat_Checkpoint")
+    m.omni("GateLight", (x, y + 5.5, z), "Color(1, 0.95, 0.5, 1)", 1.3, 12)
+
+
+def lay_track(m, P):
+    """Rails and sleepers along the cart route (decor, no collision)."""
+    route = m.cart_route
+    for a, b in zip(route, route[1:]):
+        dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        flat = math.hypot(dx, dz)
+        # Rollback slopes get warning-striped sleepers.
+        tie_mat = "Mat_Checkpoint" if a[4] else P["tie"]
+        if flat < 0.01:
+            continue
+        ux, uz = dx / flat, dz / flat
+        nx, nz = -uz, ux
+        yaw = math.degrees(math.atan2(-dx, -dz))
+        pitch = math.degrees(math.atan2(dy, flat))
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)
+        length = math.hypot(flat, dy)
+        for side in (-1, 1):
+            m.d_box("Rail", (0.16, 0.12, length), (mid[0] + nx * 0.85 * side, mid[1] + 0.08, mid[2] + nz * 0.85 * side),
+                    P["rail"], rot=(pitch, yaw, 0))
+        steps = int(flat / 1.6)
+        for i in range(steps + 1):
+            t = i / max(steps, 1)
+            m.d_box("Sleeper", (2.4, 0.06, 0.32), (a[0] + dx * t, a[1] + dy * t + 0.035, a[2] + dz * t),
+                    tie_mat if i % 2 == 0 else P["tie"], rot=(pitch, yaw, 0))
+    end = route[-1]
+    m.d_cyl("GoalPit", 2.2, 0.06, (end[0], end[1] + 0.04, end[2]), "Mat_Checkpoint", segments=24)
+
+
+def check_spawns_clear(m):
+    """Fails the build if a spawn stands inside something solid."""
+    bad = []
+    for x, y, z, face, team, stage in m.spawns:
+        for name, shape, size, rot, pos, mat in m.solids:
+            if shape == "cylinder":
+                r, h = size[0], size[1]
+                if pos[1] - h / 2 < y + 1.7 and pos[1] + h / 2 > y + 0.2 and math.hypot(x - pos[0], z - pos[2]) < r + 0.5:
+                    bad.append((x, z, name))
+                continue
+            if shape != "box":
+                continue
+            if pos[1] - size[1] / 2 < y + 1.7 and pos[1] + size[1] / 2 > y + 0.2 \
+                    and abs(x - pos[0]) < size[0] / 2 + 0.5 and abs(z - pos[2]) < size[2] / 2 + 0.5:
+                bad.append((x, z, name))
+    if bad:
+        raise SystemExit("[%s] spawns inside solids: %s" % (m.id, bad))
+
+
+def payload_shell(m, P, x_half, z_half, hole=None, hole_depth=4.0):
+    """Floor, outer walls and shared materials. [hole] = (x0, x1, z0, z1)
+    leaves a pit [hole_depth] deep in the floor (the floor is thick enough
+    that the pit has solid sides)."""
+    if hole is None:
+        m.block("Floor", -x_half, x_half, -z_half, z_half, -hole_depth, 0, P["floor"])
+    else:
+        hx0, hx1, hz0, hz1 = hole
+        m.block("Floor_W", -x_half, hx0, -z_half, z_half, -hole_depth, 0, P["floor"])
+        m.block("Floor_E", hx1, x_half, -z_half, z_half, -hole_depth, 0, P["floor"])
+        m.block("Floor_N", hx0, hx1, -z_half, hz0, -hole_depth, 0, P["floor"])
+        m.block("Floor_S", hx0, hx1, hz1, z_half, -hole_depth, 0, P["floor"])
+        m.block("Floor_Pit", hx0, hx1, hz0, hz1, -hole_depth - 1, -hole_depth, P["floor"])
+    m.block("Wall_N", -x_half - 2, x_half + 2, -z_half - 2, -z_half, 0, 12, P["wall"])
+    m.block("Wall_S", -x_half - 2, x_half + 2, z_half, z_half + 2, 0, 12, P["wall"])
+    m.block("Wall_W", -x_half - 2, -x_half, -z_half, z_half, 0, 12, P["wall"])
+    m.block("Wall_E", x_half, x_half + 2, -z_half, z_half, 0, 12, P["wall"])
+    m.material("Mat_TeamBlue", "Color(0.3, 0.55, 1, 1)", emission="Color(0.25, 0.5, 1, 1)", energy=1.4)
+    m.material("Mat_TeamRed", "Color(1, 0.3, 0.3, 1)", emission="Color(1, 0.25, 0.2, 1)", energy=1.4)
+    m.material("Mat_Checkpoint", "Color(1, 0.95, 0.4, 1)", emission="Color(1, 0.9, 0.3, 1)", energy=2.2)
+
+
+def platform(m, name, x0, x1, z0, z1, top, P, ramp=None, base=0.0):
+    """Raised high ground [top] metres above [base]. ramp = (foot_x, foot_z,
+    yaw, run, width), its foot at [base]."""
+    m.block(name, x0, x1, z0, z1, base, base + top, P["trim"])
+    if ramp:
+        fx, fz, yaw, run, width = ramp
+        m.ramp(name + "Ramp", (fx, base, fz), yaw, run, top, width, P["trim"])
+
+
+def bridge(m, name, x0, x1, z0, z1, P, ramps=(), base=0.0):
+    """A walkway over the track; underside 4.6 m above [base] so the cart
+    passes under it."""
+    m.block(name, x0, x1, z0, z1, base + 4.6, base + 5.2, P["trim"])
+    for fx, fz, yaw, run, width in ramps:
+        m.ramp(name + "Ramp", (fx, base, fz), yaw, run, 5.2, width, P["trim"])
+
+
+def finish_payload(m, P):
+    lay_track(m, P)
+    m.check_route_clear()
+    check_spawns_clear(m)
+
+
+def build_hotland_core():
+    """Hotland: CORE Delivery, laid out after TF2's Badwater Basin.
+
+    A  - out of BLUE's spawn through the lab yard, under RED's cliff house.
+    B  - up the rollback hill onto the plateau, past the two-storey B house.
+    C  - down the far side, past the spiral tower, to the C yard.
+    D  - across the basin and down into the pit under RED's balcony, where
+         the cart is dropped. RED's last spawn looks straight down on it."""
+    m = Map("hotland_core", "Hotland: CORE Delivery", "hotland", (-102, -14, -52), (102, 24, 52))
+    m.material("Mat_Rock", texture="rock.png", tiles=0.2)
+    m.material("Mat_Floor", texture="floor.png", tiles=0.25, rough=0.6)
+    m.material("Mat_Metal", texture="metal.png", tiles=0.3, rough=0.5)
+    m.material("Mat_Grate", texture="grate.png", tiles=0.35)
+    m.material("Mat_Pipe", texture="pipe.png", tiles=0.5)
+    m.material("Mat_Rail", "Color(0.75, 0.75, 0.8, 1)", rough=0.3)
+    m.material("Mat_Tie", "Color(0.25, 0.2, 0.2, 1)")
+    m.material("Mat_Magma", "Color(1, 0.4, 0.1, 1)", emission="Color(1, 0.35, 0.05, 1)", energy=3.0)
+    m.material("Mat_Core", "Color(0.95, 0.85, 0.6, 1)", emission="Color(1, 0.75, 0.3, 1)", energy=2.5)
+    m.material("Mat_Window", "Color(0.6, 0.9, 1, 1)", emission="Color(0.5, 0.85, 1, 1)", energy=1.8)
+    P = {"floor": "Mat_Floor", "wall": "Mat_Rock", "trim": "Mat_Metal", "pillar": "Mat_Metal",
+         "rail": "Mat_Rail", "tie": "Mat_Tie"}
+    payload_shell(m, P, 100, 50, hole=(70, 86, 26, 42))
+
+    # --- the route (BLUE -> RED). Four stages, three checkpoints.
+    m.cart(-86, -30)
+    m.cart(-46, -30, checkpoint=True)               # A
+    m.cart(-34, -30, rollback=True)                 # foot of the B hill
+    m.cart(-34, -6, y=4)
+    m.cart(-34, 6, y=4)
+    m.cart(-20, 6, y=4, checkpoint=True)            # B
+    m.cart(0, 6, y=4)
+    m.cart(16, 6)
+    m.cart(16, 34)
+    m.cart(34, 34, checkpoint=True)                 # C
+    m.cart(62, 34)
+    m.cart(70, 34)
+    m.cart(82, 34, y=-4)                            # D: into the pit
+    checkpoint_gate(m, -46, -30, True, P)
+    checkpoint_gate(m, -20, 6, True, P, y=4)
+    checkpoint_gate(m, 34, 34, True, P)
+
+    # --- terrain: the B plateau, its ramps, and RED's balcony over the pit
+    m.block("Plateau", -44, 0, -6, 22, 0, 4, "Mat_Rock")
+    m.ramp("HillRamp", (-34, 0, -30), 180, 24, 4, 8, "Mat_Grate")      # the rollback hill
+    m.ramp("DownRamp", (16, 0, 6), 90, 16, 4, 8, "Mat_Grate")
+    m.ramp("PlateauRampN", (-10, 0, -14), 180, 8, 4, 5, "Mat_Grate")
+    m.ramp("PlateauRampS", (-40, 0, 30), 0, 8, 4, 5, "Mat_Grate")
+    m.ramp("PitRamp", (80, -4, 34), 90, 10, 4, 8, "Mat_Grate")
+    m.block("Balcony", 86, 100, 0, 50, 0, 5, "Mat_Metal")
+    m.ramp("BalconyRampN", (76, 0, 5), 270, 10, 5, 6, "Mat_Grate")
+    m.ramp("BalconyRampS", (76, 0, 47), 270, 10, 5, 5, "Mat_Grate")
+    m.pad((84, -4, 40), (92, 5.1, 44), apex=3.0, color="Color(1, 0.6, 0.2, 1)")
+
+    # --- spawns: BLUE moves up after each checkpoint, RED falls back
+    spawn_room(m, -94, -30, 270, "blue", 0, P)
+    spawn_room(m, -62, -12, 270, "blue", 1, P)
+    spawn_room(m, -24, 34, 270, "blue", 2, P)
+    spawn_room(m, 24, 45, 0, "blue", 3, P)
+    spawn_room(m, -20, -40, 90, "red", 0, P)
+    spawn_room(m, 10, -20, 90, "red", 1, P)
+    spawn_room(m, 40, -8, 90, "red", 2, P)
+    spawn_room(m, 94, 34, 90, "red", 9, P, y=5)
+
+    # --- stage A: lab, RED's cliff house over the yard
+    m.block("Lab", -84, -70, -16, -8, 0, 6, "Mat_Metal")
+    m.d_box("LabWindow", (12, 2, 0.2), (-77, 3.5, -7.85), "Mat_Window")
+    platform(m, "CliffHouse", -70, -54, -48, -40, 4.5, P, ramp=(-80, -44, 270, 10, 4))
+    m.ramp("CliffHouseRampE", (-44, 0, -44), 90, 10, 4.5, 4, "Mat_Grate")
+    m.box("HutWall", (16, 3, 0.6), (-62, 6.0, -47.7), "Mat_Rock")
+    m.box("HutWall", (0.6, 3, 6), (-69.7, 6.0, -45), "Mat_Rock")
+    m.d_box("HutRoof", (16.6, 0.3, 4), (-62, 7.6, -46), "Mat_Metal")
+    m.box("Crate", (3, 2.2, 3), (-66, 1.1, -21), "Mat_Grate")
+    m.box("Crate", (3, 2.2, 3), (-56, 1.1, -38), "Mat_Grate")
+    m.d_cyl("Vent", 2.6, 0.05, (-74, 0.03, -40), "Mat_Magma", segments=16)
+
+    # --- stage B: the two-storey B house on the plateau (door in front and back)
+    m.wall_x("BHouse", 13.5, -30, -14, 5, 0.6, "Mat_Metal", gaps=[(-22, 2.8)], y0=4)
+    m.wall_x("BHouse", 21.5, -30, -14, 5, 0.6, "Mat_Metal", gaps=[(-22, 2.8)], y0=4)
+    m.wall_z("BHouse", -30, 13.5, 21.5, 5, 0.6, "Mat_Metal", y0=4)
+    m.wall_z("BHouse", -14, 13.5, 21.5, 5, 0.6, "Mat_Metal", gaps=[(17.5, 2.4)], y0=4)
+    m.block("BHouseRoof", -30.3, -13.7, 13.2, 21.8, 9, 9.5, "Mat_Metal")
+    m.pad((-36, 4, 17.5), (-26, 9.6, 17.5), apex=2.0, color="Color(1, 0.6, 0.2, 1)")
+    m.d_box("BHouseWindow", (6, 1.4, 0.2), (-26, 6.6, 13.15), "Mat_Window")
+    m.box("Crate", (3, 2.2, 3), (-6, 5.1, -2), "Mat_Grate")
+    m.box("Crate", (3, 2.2, 3), (8, 1.1, 16), "Mat_Grate")
+
+    # --- stage C: spiral tower and the C house
+    platform(m, "SpiralTower", 24, 34, 14, 24, 4, P, ramp=(41, 19, 90, 7, 4))
+    m.block("CHouse", 40, 56, 42, 49, 0, 6, "Mat_Metal")
+    m.d_box("CHouseWindow", (12, 1.6, 0.2), (48, 3.2, 41.85), "Mat_Window")
+    m.box("Crate", (3, 2.2, 3), (60, 1.1, 22), "Mat_Grate")
+    m.box("Crate", (3, 2.2, 3), (60, 1.1, 46), "Mat_Grate")
+
+    # --- the basin: a catwalk to the balcony, the CORE behind it
+    m.block("Catwalk", 46, 86, 10, 14, 4.4, 5.0, "Mat_Grate")
+    for x in (50, 62, 74):
+        m.box("CatwalkPost", (0.6, 4.4, 0.6), (x, 2.2, 12), "Mat_Metal")
+    m.ramp("CatwalkRamp", (36, 0, 12), 270, 10, 5, 4, "Mat_Grate")
+    m.d_cyl("CoreTower", 3.0, 20.0, (97, 15, 8), "Mat_Core", segments=16)
+    m.d_cyl("CoreRing", 4.2, 0.6, (97, 10.0, 8), "Mat_Metal", segments=16)
+    m.d_cyl("CoreRing", 4.2, 0.6, (97, 17.0, 8), "Mat_Metal", segments=16)
+    m.d_cyl("PitGlow", 6.0, 0.05, (78, -3.95, 34), "Mat_Magma", segments=20)
+    m.omni("CoreLight", (92, 10, 8), "Color(1, 0.8, 0.4, 1)", 3.0, 30)
+    m.omni("PitLight", (78, -1, 34), "Color(1, 0.45, 0.15, 1)", 2.4, 14)
+
+    m.pickup("sea_tea", -62, -44, 4.5)
+    m.pickup("determination", -22, 17.5, 4)
+    m.pickup("temmie_armor", 66, 12, 5.0)
+    for x, z, y in [(-76, -20, 0), (-40, -38, 0), (-6, 14, 4), (34, 44, 0), (50, 22, 0), (76, 14, 0)]:
+        m.pickup("candy", x, z, y)
+
+    for x, z, y in [(-66, -30, 0), (-34, -18, 2), (-20, 6, 4), (8, 6, 2), (16, 20, 0), (34, 34, 0), (60, 34, 0)]:
+        m.omni("RouteLight", (x, y + 6, z), "Color(1, 0.6, 0.35, 1)", 1.4, 18)
+    m.sun = ((-48, -30, 0), "Color(1, 0.62, 0.4, 1)", 0.9, True)
+    m.weather = "motes"
+    m.weather_color = "Color(1, 0.55, 0.2, 1)"
+    finish_payload(m, P)
+    env = environment("Color(0.12, 0.03, 0.02, 1)", "Color(0.7, 0.42, 0.32, 1)", 0.75,
+                      "Color(0.35, 0.1, 0.05, 1)", 0.006, glow=0.9)
+    return m, env
+
+
+def build_snowdin_delivery():
+    """Snowdin: Gyftmas Delivery, laid out after TF2's Upward.
+
+    Uphill all the way: three rising levels joined by rollback ramps (the
+    striped stretches of track), then a last climb up the silo to the rocket.
+    A - up out of the forest onto the town level, past Papyrus's house.
+    B - under Papyrus's bridge, along the lookout, up the second slope.
+    C - along the ridge past the watchtower.
+    D - up the silo ramp to the rocket."""
+    m = Map("snowdin_delivery", "Snowdin: Gyftmas Delivery", "snowdin", (-102, -14, -52), (102, 24, 52))
+    m.material("Mat_Snow", "Color(0.82, 0.86, 0.95, 1)", texture="snow.png", tiles=0.2)
+    m.material("Mat_SnowCap", "Color(0.85, 0.89, 0.97, 1)")
+    m.material("Mat_Wood", texture="wood.png", tiles=0.35)
+    m.material("Mat_Logs", texture="logs.png", tiles=0.35)
+    m.material("Mat_Brick", texture="brick.png", tiles=0.3)
+    m.material("Mat_Roof", texture="roof.png", tiles=0.35)
+    m.material("Mat_Ice", texture="ice.png", tiles=0.15, rough=0.1)
+    m.material("Mat_Pine", texture="pine.png", tiles=0.4)
+    m.material("Mat_Bark", "Color(0.28, 0.18, 0.1, 1)")
+    m.material("Mat_Rail", "Color(0.55, 0.38, 0.22, 1)")
+    m.material("Mat_Tie", "Color(0.3, 0.2, 0.12, 1)")
+    m.material("Mat_Window", "Color(1, 0.8, 0.45, 1)", emission="Color(1, 0.65, 0.3, 1)", energy=2.2)
+    m.material("Mat_Rocket", "Color(0.85, 0.2, 0.2, 1)", rough=0.4)
+    m.material("Mat_RocketFin", "Color(0.9, 0.9, 0.95, 1)", rough=0.4)
+    P = {"floor": "Mat_Snow", "wall": "Mat_Logs", "trim": "Mat_Wood", "pillar": "Mat_Logs",
+         "rail": "Mat_Rail", "tie": "Mat_Tie"}
+    payload_shell(m, P, 100, 50)
+
+    m.cart(-86, 10)
+    m.cart(-64, 10, rollback=True)                  # first slope
+    m.cart(-46, 10, y=3)
+    m.cart(-36, 10, y=3, checkpoint=True)           # A
+    m.cart(-20, 10, y=3)
+    m.cart(-20, -24, y=3)
+    m.cart(10, -24, y=3, rollback=True)             # second slope
+    m.cart(28, -24, y=6)
+    m.cart(38, -24, y=6, checkpoint=True)           # B
+    m.cart(50, -24, y=6)
+    m.cart(50, 10, y=6, checkpoint=True)            # C
+    m.cart(50, 20, y=6)
+    m.cart(66, 20, y=6, rollback=True)              # the silo climb
+    m.cart(66, -4, y=10)
+    m.cart(66, -12, y=10)
+    m.cart(80, -12, y=10)                           # D: the rocket
+    checkpoint_gate(m, -36, 10, True, P, y=3)
+    checkpoint_gate(m, 38, -24, True, P, y=6)
+    checkpoint_gate(m, 50, 10, False, P, y=6)
+
+    # --- three levels and the silo, joined by ramps
+    m.block("TownLevel", -46, 28, -50, 50, 0, 3, "Mat_Snow")
+    m.block("RidgeLevel", 28, 100, -50, 50, 0, 6, "Mat_Snow")
+    m.block("Silo", 58, 96, -36, -4, 6, 10, "Mat_Brick")
+    m.ramp("SlopeRamp1", (-64, 0, 10), 270, 18, 3, 8, "Mat_Wood")
+    m.ramp("SlopeRamp2", (10, 3, -24), 270, 18, 3, 8, "Mat_Wood")
+    m.ramp("SiloRamp", (66, 6, 20), 0, 24, 4, 8, "Mat_Wood")
+    m.ramp("SideRamp", (-64, 0, -30), 270, 18, 3, 6, "Mat_Wood")
+    m.ramp("SideRamp", (-64, 0, 40), 270, 18, 3, 6, "Mat_Wood")
+    m.ramp("SideRamp", (10, 3, 30), 270, 18, 3, 6, "Mat_Wood")
+    m.ramp("SideRamp", (10, 3, -44), 270, 18, 3, 6, "Mat_Wood")
+    m.ramp("SiloSideRamp", (82, 6, 4), 0, 8, 4, 5, "Mat_Wood")
+    m.ramp("SiloSideRamp", (78, 6, -46), 180, 10, 4, 5, "Mat_Wood")
+
+    spawn_room(m, -94, 10, 270, "blue", 0, P)
+    spawn_room(m, -40, -20, 270, "blue", 1, P, y=3)
+    spawn_room(m, 36, -42, 180, "blue", 2, P, y=6)
+    spawn_room(m, 36, 30, 270, "blue", 3, P, y=6)
+    spawn_room(m, -4, 24, 90, "red", 0, P, y=3)
+    spawn_room(m, 40, -2, 90, "red", 1, P, y=6)
+    spawn_room(m, 62, 40, 0, "red", 2, P, y=6)
+    spawn_room(m, 88, -26, 90, "red", 9, P, y=10)
+
+    # stage A: the forest floor and the sentry station
+    m.block("SentryStation", -78, -72, -6, -2, 0, 2.2, "Mat_Wood")
+    m.d_box("SentryRoof", (7, 0.3, 5), (-75, 3.4, -4), "Mat_Roof")
+    m.box("Crate", (3, 2, 3), (-72, 1.0, 20), "Mat_Wood")
+    for x, z in [(-80, 26), (-56, 28), (-58, -20), (-84, -22), (-70, 42), (-90, -40), (-52, -40)]:
+        pine(m, x, z, 1.0)
+    # Papyrus's house on the town level, roof reachable from behind
+    m.block("PapyrusHouse", -40, -28, 20, 30, 3, 8, "Mat_Brick")
+    m.d_box("PapyrusRoof", (13, 0.4, 11), (-34, 8.3, 25), "Mat_Roof")
+    m.d_box("PapyrusWindow", (6, 1.4, 0.2), (-34, 5.4, 19.85), "Mat_Window")
+    m.ramp("PapyrusRoofRamp", (-34, 3, 40), 0, 10, 5, 4, "Mat_Wood")
+
+    # stage B: Papyrus's bridge over the track, the lookout over the slope
+    bridge(m, "PapyrusBridge", -28, -12, -10, -6, P, base=3,
+           ramps=[(-37, -8, 270, 9, 4), (-3, -8, 90, 9, 4)])
+    platform(m, "Lookout", -6, 4, -40, -34, 3.5, P, ramp=(11, -37, 90, 7, 4), base=3)
+    m.box("Snowdrift", (4, 1.4, 3), (-10, 3.7, 14), "Mat_Ice")
+
+    # stage C: the ridge
+    platform(m, "Watchtower", 56.5, 62.5, 6, 12, 3.5, P, ramp=(59.5, 0, 180, 6, 4), base=6)
+    m.box("Crate", (3, 2, 3), (44, 7.0, -32), "Mat_Wood")
+    m.box("Crate", (3, 2, 3), (40, 7.0, 12), "Mat_Wood")
+    for x, z in [(34, 46), (46, -44), (80, 30), (92, 40), (74, 44)]:
+        pine(m, x, z, 0.9, base=6)
+
+    # D: the rocket on the silo
+    m.block("SiloLip", 58.5, 59.5, -34, -24, 10, 11.2, "Mat_Brick")
+    m.d_cyl("Rocket", 2.2, 14, (88, 17, -12), "Mat_Rocket", segments=16)
+    m.d_cyl("RocketNose", 2.2, 3.5, (88, 25.7, -12), "Mat_RocketFin", top=0.05, segments=16)
+    for k in range(4):
+        a = math.radians(k * 90)
+        m.d_box("RocketFin", (0.3, 3, 2.2), (88 + math.cos(a) * 2.6, 11.5, -12 + math.sin(a) * 2.6),
+                "Mat_RocketFin", rot=(0, -k * 90, 0))
+    m.omni("RocketLight", (84, 14, -12), "Color(1, 0.85, 0.6, 1)", 2.2, 20)
+
+    m.pickup("determination", -20, -8, 8.2)
+    m.pickup("sea_tea", -34, 25, 8)
+    m.pickup("temmie_armor", 59.5, 9, 9.5)
+    for x, z, y in [(-72, 0, 0), (-40, 0, 3), (-6, -14, 3), (20, 40, 3), (46, 8, 6), (76, 10, 6)]:
+        m.pickup("candy", x, z, y)
+
+    for x, z, y in [(-74, 10, 0), (-50, 10, 2), (-20, -8, 3), (4, -24, 3), (30, -24, 5), (50, -6, 6), (66, 12, 7), (72, -12, 10)]:
+        m.omni("RouteLight", (x, y + 6, z), "Color(1, 0.8, 0.55, 1)", 1.3, 18)
+    m.sun = ((-50, -35, 0), "Color(0.6, 0.7, 1, 1)", 0.35, True)
+    m.weather = "snow"
+    m.weather_color = "Color(1, 1, 1, 0.9)"
+    finish_payload(m, P)
+    env = environment("Color(0.03, 0.04, 0.1, 1)", "Color(0.45, 0.52, 0.8, 1)", 0.55,
+                      "Color(0.12, 0.15, 0.28, 1)", 0.007, glow=0.8)
+    return m, env
+
+
+def build_template():
+    """The starting point for a new map made with Map Tools > New map: a lit
+    60 x 60 m floor inside walls, spawns for anyone, BLUE and RED, and two
+    healing items. Not in the rotation."""
+    m = Map("_template", "New Map", "ruins", (-34, -12, -34), (34, 18, 34))
+    m.material("Mat_Floor", texture="floor.png", tiles=0.25)
+    m.material("Mat_Wall", texture="wall.png", tiles=0.3)
+    m.material("Mat_Trim", texture="trim.png", tiles=0.3)
+    m.material("Mat_Pillar", texture="pillar.png", tiles=0.5)
+    m.block("Floor", -30, 30, -30, 30, -4, 0, "Mat_Floor")
+    m.block("Wall_N", -32, 32, -32, -30, 0, 10, "Mat_Wall")
+    m.block("Wall_S", -32, 32, 30, 32, 0, 10, "Mat_Wall")
+    m.block("Wall_W", -32, -30, -30, 30, 0, 10, "Mat_Wall")
+    m.block("Wall_E", 30, 32, -30, 30, 0, 10, "Mat_Wall")
+    m.box("Crate", (3, 2.2, 3), (0, 1.1, 0), "Mat_Trim")
+    m.ramp("Ramp", (8, 0, 8), 270, 6, 2.2, 3, "Mat_Pillar")
+    for x, z in [(-20, -20), (20, 20), (-20, 20), (20, -20)]:
+        m.spawn(x, z)
+    for z in (-6, 0, 6):
+        m.spawn(-24, z, face=270, team="blue")
+        m.spawn(24, z, face=90, team="red")
+    m.pickup("candy", -10, 0)
+    m.pickup("candy", 10, 0)
+    m.omni("Light", (0, 8, 0), "Color(1, 0.9, 0.8, 1)", 2.0, 40)
+    m.sun = ((-55, 30, 0), "Color(1, 0.95, 0.9, 1)", 0.9, True)
+    env = environment("Color(0.08, 0.07, 0.1, 1)", "Color(0.6, 0.58, 0.65, 1)", 0.8,
+                      "Color(0.2, 0.18, 0.25, 1)", 0.004)
+    return m, env
+
+
+def add_powerups(m):
+    """Gives a classic map its three powerups by promoting healing items that
+    are already known to sit on open, reachable floor: the Monster Candy
+    nearest the middle becomes DETERMINATION, and the candies furthest out
+    along the long axis become Sea Tea and Temmie Armor."""
+    axis = 0 if (m.bounds_max[0] - m.bounds_min[0]) >= (m.bounds_max[2] - m.bounds_min[2]) else 2
+    candy = [i for i, (kind, pos) in enumerate(m.pickups) if kind == "candy"]
+    if len(candy) < 6:
+        return
+    mid = min(candy, key=lambda i: m.pickups[i][1][0] ** 2 + m.pickups[i][1][2] ** 2 + m.pickups[i][1][1] * 4)
+    rest = [i for i in candy if i != mid]
+    low = min(rest, key=lambda i: (m.pickups[i][1][axis], m.pickups[i][1][1]))
+    high = max(rest, key=lambda i: (m.pickups[i][1][axis], -m.pickups[i][1][1]))
+    for i, kind in ((mid, "determination"), (low, "sea_tea"), (high, "temmie_armor")):
+        m.pickups[i] = (kind, m.pickups[i][1])
+
+
+def _classic(builder):
+    def build():
+        m, env = builder()
+        add_powerups(m)
+        return m, env
+    return build
+
+
 MAPS = {
-    "ruins": build_ruins,
-    "snowdin": build_snowdin,
-    "waterfall": build_waterfall,
-    "new_home": build_new_home,
-    "judgement_hall": build_judgement_hall,
+    "ruins": _classic(build_ruins),
+    "snowdin": _classic(build_snowdin),
+    "waterfall": _classic(build_waterfall),
+    "new_home": _classic(build_new_home),
+    "judgement_hall": _classic(build_judgement_hall),
+    "ruins_granary": build_ruins_granary,
+    "snowdin_granary": build_snowdin_granary,
+    "new_home_granary": build_new_home_granary,
+    "waterfall_badlands": build_waterfall_badlands,
+    "judgement_badlands": build_judgement_badlands,
+    "hotland_core": build_hotland_core,
+    "snowdin_delivery": build_snowdin_delivery,
+    "_template": build_template,
 }
 
 
+# The generator remembers what it wrote (scenes/maps/.generated.json). A map
+# whose file no longer matches has been edited by hand (in the Godot editor
+# with Map Tools, say), so it is left alone unless --force is given.
+RECORD = os.path.join(OUT_DIR, ".generated.json")
+
+
+def _digest(path):
+    import hashlib
+    with open(path, "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()
+
+
 def main(argv):
-    wanted = argv[1:] or list(MAPS)
+    force = "--force" in argv
+    wanted = [a for a in argv[1:] if not a.startswith("--")] or list(MAPS)
     os.makedirs(OUT_DIR, exist_ok=True)
+    record = {}
+    if os.path.exists(RECORD):
+        with open(RECORD) as f:
+            record = json.load(f)
+    skipped = []
     for key in wanted:
         m, env = MAPS[key]()
-        path = os.path.join(OUT_DIR, "%s.tscn" % m.id)
+        name = "%s.tscn" % m.id
+        path = os.path.join(OUT_DIR, name)
+        if os.path.exists(path) and not force and record.get(name) != _digest(path):
+            skipped.append(name)
+            continue
         with open(path, "w") as f:
             f.write(m.build(env))
+        record[name] = _digest(path)
         print("wrote %-40s solids=%4d decor=%4d spawns=%2d items=%2d pads=%d" % (
             os.path.relpath(path, ROOT), len(m.solids), len(m.decor), len(m.spawns), len(m.pickups), len(m.pads)))
+    with open(RECORD, "w") as f:
+        json.dump(record, f, indent=1, sort_keys=True)
+        f.write("\n")
+    for name in skipped:
+        print("kept   scenes/maps/%-33s (edited by hand; --force overwrites it)" % name)
 
 
 if __name__ == "__main__":

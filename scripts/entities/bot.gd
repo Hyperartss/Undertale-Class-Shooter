@@ -60,6 +60,9 @@ var wander_target: Vector3 = Vector3.ZERO
 var wander_timer: float = 0.0
 const WANDER_INTERVAL = 8.0
 var stuck_timer: float = 0.0
+## Seconds spent at the end of a path that stops short of the goal (it is up
+## on a roof only a jump pad reaches, say). Past a few, the goal is dropped.
+var _unreachable_time: float = 0.0
 var last_position: Vector3 = Vector3.ZERO
 var _strafe_dir: float = 1.0
 var _strafe_timer: float = 0.0
@@ -112,7 +115,7 @@ func _setup_ai() -> void:
 		navigation_agent.path_max_distance = 4.0
 
 func _on_damaged(src, _amount: float) -> void:
-	if src != null and is_instance_valid(src) and src != self:
+	if src != null and is_instance_valid(src) and src != self and not is_friend(src):
 		_attacker = src
 		_attacked_at = Time.get_ticks_msec()
 
@@ -184,6 +187,10 @@ func _scan_for_target() -> void:
 	var view_dist: float = profile["view_dist"]
 	for e in GameManager.all_entities:
 		if e == self or not is_instance_valid(e) or e.is_dead:
+			continue
+		# Teammates are never targets; in free-for-all team is -1, so every
+		# fighter stays valid.
+		if is_friend(e):
 			continue
 		var dist: float = global_position.distance_to(e.global_position)
 		var attacked := _recently_attacked_by(e)
@@ -297,7 +304,9 @@ func _execute_state(delta: float) -> void:
 
 func _execute_wander(delta: float) -> void:
 	wander_timer += delta
-	if wander_timer >= WANDER_INTERVAL or global_position.distance_to(wander_target) < 2.5:
+	# Objective modes keep bots on the point/cart instead of drifting off.
+	var interval := 4.0 if GameManager.is_team_mode() else WANDER_INTERVAL
+	if wander_timer >= interval or global_position.distance_to(wander_target) < 2.5:
 		_pick_wander_target()
 		wander_timer = 0.0
 	_path_to(wander_target)
@@ -607,6 +616,24 @@ func _nearest_health():
 			best = item
 	return best
 
+## Called by GameManager when this bot gets a kill: gloat, if the coast is clear.
+func on_scored_kill() -> void:
+	if randf() < 0.4 and not (target != null and target_visible and target.is_dead == false and target != last_damage_source):
+		taunt()
+
+## The closest powerup that is lying there right now, within a short run.
+func _nearest_powerup():
+	var best = null
+	var best_d := 38.0
+	for item in get_tree().get_nodes_in_group(&"powerups"):
+		if not item.available:
+			continue
+		var d: float = global_position.distance_to(item.global_position)
+		if d < best_d:
+			best_d = d
+			best = item
+	return best
+
 func _path_to(goal: Vector3) -> void:
 	if navigation_agent == null:
 		_move_wish = (goal - global_position) * Vector3(1, 0, 1)
@@ -617,7 +644,17 @@ func _path_to(goal: Vector3) -> void:
 	if navigation_agent.is_navigation_finished():
 		var d := (goal - global_position) * Vector3(1, 0, 1)
 		_move_wish = d.normalized() if d.length() > 1.0 else Vector3.ZERO
+		# Arrived as close as the navmesh allows, but the goal is still well
+		# away (usually straight up): give it a few seconds, then let it go.
+		if global_position.distance_to(goal) > 2.5:
+			_unreachable_time += get_physics_process_delta_time()
+			if _unreachable_time > 3.0:
+				_unreachable_time = 0.0
+				_give_up_goal()
+		else:
+			_unreachable_time = 0.0
 		return
+	_unreachable_time = 0.0
 	var next := navigation_agent.get_next_path_position()
 	var dir := next - global_position
 	dir.y = 0.0
@@ -640,6 +677,20 @@ func _handle_movement(delta: float) -> void:
 		else:
 			stuck_timer = maxf(stuck_timer - delta, 0.0)
 	last_position = global_position
+
+## The current goal can't be reached on foot: forget the item or the enemy
+## and go back to the objective.
+func _give_up_goal() -> void:
+	if current_state == AIState.SEEK_HEALTH and _health_goal != null:
+		_ignored_items[_health_goal] = Time.get_ticks_msec() + 10000
+		_health_goal = null
+	elif current_state == AIState.CHASE:
+		target = null
+		target_visible = false
+	current_state = AIState.WANDER
+	_pick_wander_target()
+	if navigation_agent:
+		navigation_agent.target_position = wander_target
 
 ## Walk away from whatever we're wedged against for a moment, and drop the
 ## goal that led us here.
@@ -726,6 +777,31 @@ func _check_line_of_sight(target_pos: Vector3) -> bool:
 ## Roam: half the time toward another fighter's rough position (so bots find
 ## the fight on big maps), otherwise a random reachable point on the navmesh.
 func _pick_wander_target() -> void:
+	# Team modes: most roaming is toward the objective (the point to take, the
+	# cart to push, or the cart's path to defend).
+	# Powerups are worth a detour (Quake item control): the nearer and the
+	# harder the bot, the more likely it goes.
+	# Already on the objective (a point being taken, the cart): stay on it.
+	var goal = GameManager.get_bot_objective(self)
+	if GameManager.is_team_mode() and goal is Vector3 and goal != Vector3.ZERO \
+			and global_position.distance_to(goal) < 5.0:
+		wander_target = goal + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5))
+		return
+	var power = _nearest_powerup()
+	var power_odds: float = [0.25, 0.45, 0.7][clampi(GameManager.bot_difficulty, 0, 2)]
+	# In team modes the objective comes first: only grab a powerup now and
+	# then, and only one close by.
+	if GameManager.is_team_mode():
+		power_odds *= 0.35
+		if power != null and global_position.distance_to(power.global_position) > 20.0:
+			power = null
+	if power != null and randf() < power_odds:
+		wander_target = power.global_position
+		return
+	var objective = GameManager.get_bot_objective(self)
+	if objective is Vector3 and objective != Vector3.ZERO and randf() < 0.8:
+		wander_target = objective + Vector3(randf_range(-2.5, 2.5), 0, randf_range(-2.5, 2.5))
+		return
 	var others: Array = []
 	for e in GameManager.all_entities:
 		if e != self and is_instance_valid(e) and not e.is_dead:

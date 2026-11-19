@@ -14,6 +14,29 @@ const CharacterAnimatorScript := preload("res://scripts/anim/character_animator.
 ## Kept for older callers that sized cards from here.
 const CARD_SIZE := Vector2(210, 64)
 
+## Standing height (metres) each fighter is shown at on the stage, taken from
+## the roster height chart: Flowey is ankle high, Frisk and Chara are children,
+## Sans is a little taller, and the boss monsters tower over them - Asriel
+## stands with Toriel. The same values are the fighters' rigged_height, so a
+## match builds the body at the size the select screen shows.
+## The stage keeps one fixed camera and every body is scaled to its chart
+## height, so the lineup reads with the reference's proportions instead of
+## each fighter being stretched to fill the frame.
+const SELECT_HEIGHTS := {
+	"flowey": 0.65,
+	"frisk": 1.65,
+	"chara": 1.65,
+	"asriel": 2.90,
+	"sans": 1.95,
+	"mettaton": 2.70,
+	"undyne": 2.75,
+	"papyrus": 2.85,
+	"toriel": 2.90,
+	"asgore": 3.25,
+}
+## Height for a fighter missing from [constant SELECT_HEIGHTS].
+const SELECT_HEIGHT_FALLBACK := 1.8
+
 var title: Label = null
 var roster_box: VBoxContainer = null
 var back_button: Button = null
@@ -57,7 +80,7 @@ func _build() -> void:
 
 	var head := HBoxContainer.new()
 	root.add_child(head)
-	title = UTStyle.label("* CHOOSE YOUR FIGHTER", 34, UTStyle.WHITE)
+	title = UTStyle.label("* CHOOSE YOUR FIGHTER", UTStyle.TEXT_HEADING, UTStyle.WHITE)
 	title.name = "Title"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
@@ -106,18 +129,18 @@ func _build() -> void:
 	info_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info_col.add_theme_constant_override("separation", 8)
 	detail.add_child(info_col)
-	_detail_name = UTStyle.label("", 40, UTStyle.WHITE)
+	_detail_name = UTStyle.label("", UTStyle.TEXT_VICTORY, UTStyle.WHITE)
 	info_col.add_child(_detail_name)
-	_detail_tag = UTStyle.label("", 15, UTStyle.ORANGE)
+	_detail_tag = UTStyle.label("", UTStyle.TEXT_HINT, UTStyle.ORANGE)
 	info_col.add_child(_detail_tag)
-	_detail_desc = UTStyle.label("", 17, UTStyle.WHITE)
+	_detail_desc = UTStyle.label("", UTStyle.TEXT_BODY, UTStyle.WHITE)
 	_detail_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_col.add_child(_detail_desc)
 
 	for stat in ["HP", "SPEED", "DAMAGE", "RANGE"]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
-		var l := UTStyle.label(stat, 15, UTStyle.WHITE)
+		var l := UTStyle.label(stat, UTStyle.TEXT_HINT, UTStyle.WHITE)
 		l.custom_minimum_size = Vector2(80, 0)
 		row.add_child(l)
 		var bar := ProgressBar.new()
@@ -134,7 +157,7 @@ func _build() -> void:
 	gap.custom_minimum_size = Vector2(0, 6)
 	info_col.add_child(gap)
 	for i in 3:
-		var al := UTStyle.label("", 16, UTStyle.WHITE)
+		var al := UTStyle.label("", UTStyle.TEXT_SMALL, UTStyle.WHITE)
 		al.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info_col.add_child(al)
 		_ability_labels.append(al)
@@ -143,10 +166,10 @@ func _build() -> void:
 	root.add_child(bottom)
 	back_button = Button.new()
 	back_button.name = "BackButton"
-	UTStyle.soul_button(back_button, "BACK", 24)
+	UTStyle.soul_button(back_button, "BACK", UTStyle.TEXT_MENU)
 	back_button.pressed.connect(_on_back_pressed)
 	bottom.add_child(back_button)
-	var hint := UTStyle.label("[ENTER] / click to fight", 15, UTStyle.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	var hint := UTStyle.label("[ENTER] / click to fight", UTStyle.TEXT_HINT, UTStyle.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(hint)
 
@@ -168,8 +191,8 @@ func _build_stage() -> void:
 	world.add_child(key)
 	var floor_mi := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
-	disc.top_radius = 1.2
-	disc.bottom_radius = 1.2
+	disc.top_radius = 1.8
+	disc.bottom_radius = 1.8
 	disc.height = 0.05
 	disc.radial_segments = 24
 	floor_mi.mesh = disc
@@ -180,10 +203,12 @@ func _build_stage() -> void:
 	world.add_child(floor_mi)
 	_stage_pivot = Node3D.new()
 	world.add_child(_stage_pivot)
+	# One fixed framing tall enough for Asgore at his chart height, so switching
+	# fighters shows their real relative height instead of rescaling each one.
 	var cam := Camera3D.new()
 	cam.fov = 35
-	cam.position = Vector3(0, 1.45, 5.6)
-	cam.rotation_degrees = Vector3(-6, 0, 0)
+	cam.position = Vector3(0, 1.65, 7.4)
+	cam.rotation_degrees = Vector3(-2, 0, 0)
 	world.add_child(cam)
 	cam.current = true
 
@@ -194,14 +219,33 @@ func _show_on_stage(cd: ClassData) -> void:
 	_stage_pivot.add_child(anim)
 	anim.configure(cd)
 	_stage_animator = anim
-	# Big fighters (Asgore) step back so they fit the stage.
-	var h := 1.8
-	var aabb: AABB = anim.get_world_aabb() if anim.has_method(&"get_world_aabb") else AABB()
-	if aabb.size.y > 0.5:
-		h = aabb.size.y
-	var s := clampf(2.2 / maxf(h, 1.0), 0.75, 1.25)
+	# Scale the body to its chart height. The pivot is reset first: the animator
+	# inherits the previous fighter's scale until then.
+	_stage_pivot.scale = Vector3.ONE
+	var s := clampf(_chart_height(cd) / _stage_body_height(anim), 0.2, 6.0)
 	_stage_pivot.scale = Vector3.ONE * s
 	_stage_pivot.rotation.y = PI   # start facing the camera
+
+## Height the animator actually builds the body at, in metres. Measured from
+## the posed meshes: rigged_height fits the bone span, which leaves a skull,
+## hair or bind-pose mesh sticking out above the top bone.
+func _stage_body_height(anim) -> float:
+	var h: float = anim.get_visible_height() if anim.has_method(&"get_visible_height") else 0.0
+	if h > 0.05:
+		return h
+	var aabb: AABB = anim.get_world_aabb() if anim.has_method(&"get_world_aabb") else AABB()
+	return aabb.size.y if aabb.size.y > 0.05 else SELECT_HEIGHT_FALLBACK
+
+## The fighter's height on the reference chart, in metres.
+func _chart_height(cd: ClassData) -> float:
+	var key := String(cd.class_display_name).to_lower()
+	# Kept in step with rigged_height on every resources/classes/*.tres.
+	if SELECT_HEIGHTS.has(key):
+		return float(SELECT_HEIGHTS[key])
+	key = cd.resource_path.get_file().get_basename().to_lower()
+	if SELECT_HEIGHTS.has(key):
+		return float(SELECT_HEIGHTS[key])
+	return cd.rigged_height if cd.rigged_height > 0.0 else SELECT_HEIGHT_FALLBACK
 
 func _process(delta: float) -> void:
 	if _stage_pivot != null:
@@ -217,7 +261,7 @@ func _build_roster() -> void:
 		child.queue_free()
 
 	for group in GameManager.get_universes():
-		roster_box.add_child(UTStyle.label("= %s =" % String(group).to_upper(), 20, UTStyle.HP_YELLOW))
+		roster_box.add_child(UTStyle.label("= %s =" % String(group).to_upper(), UTStyle.TEXT_ITEM, UTStyle.HP_YELLOW))
 		var grid := GridContainer.new()
 		grid.columns = 2
 		grid.add_theme_constant_override("h_separation", 8)
@@ -234,7 +278,7 @@ func _make_card(class_data: ClassData) -> Control:
 	var accent: Color = class_data.soul_color
 	if accent.get_luminance() < 0.3:
 		accent = UTStyle.HP_YELLOW
-	UTStyle.soul_button(b, class_data.get_full_name().to_upper(), 24, accent)
+	UTStyle.soul_button(b, class_data.get_full_name().to_upper(), UTStyle.TEXT_MENU, accent)
 	b.focus_entered.connect(_show_detail.bind(class_data))
 	b.pressed.connect(_on_class_selected.bind(class_data))
 	_cards[class_data] = b

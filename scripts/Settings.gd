@@ -26,6 +26,8 @@ var screen_shake: bool = true
 
 ## --- match setup (remembered between sessions) ---
 var map_id: StringName = &"ruins"
+## deathmatch / capture_points / payload.
+var game_mode: StringName = &"deathmatch"
 var bot_count: int = 5
 var bot_difficulty: int = Difficulty.NORMAL
 var kill_limit: int = 15
@@ -53,6 +55,7 @@ func load_settings() -> void:
 	music_volume = float(cfg.get_value("audio", "music", music_volume))
 	sfx_volume = float(cfg.get_value("audio", "sfx", sfx_volume))
 	map_id = StringName(cfg.get_value("match", "map", String(map_id)))
+	game_mode = StringName(cfg.get_value("match", "mode", String(game_mode)))
 	bot_count = int(cfg.get_value("match", "bots", bot_count))
 	bot_difficulty = int(cfg.get_value("match", "difficulty", bot_difficulty))
 	kill_limit = int(cfg.get_value("match", "kill_limit", kill_limit))
@@ -74,6 +77,7 @@ func save_settings() -> void:
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("match", "map", String(map_id))
+	cfg.set_value("match", "mode", String(game_mode))
 	cfg.set_value("match", "bots", bot_count)
 	cfg.set_value("match", "difficulty", bot_difficulty)
 	cfg.set_value("match", "kill_limit", kill_limit)
@@ -91,6 +95,8 @@ func _clamp_all() -> void:
 	sfx_volume = clampf(sfx_volume, 0.0, 1.0)
 	bot_count = clampi(bot_count, 0, 11)
 	bot_difficulty = clampi(bot_difficulty, 0, 2)
+	if game_mode != &"capture_points" and game_mode != &"payload":
+		game_mode = &"deathmatch"
 	kill_limit = clampi(kill_limit, 5, 50)
 	time_limit_minutes = clampi(time_limit_minutes, 3, 30)
 

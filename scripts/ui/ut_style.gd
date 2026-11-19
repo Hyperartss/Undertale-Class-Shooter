@@ -50,6 +50,33 @@ static func font() -> Font:
 	_font = sys
 	return _font
 
+## One number scales the whole interface: the menus, the HUD and the animation
+## editor. Every size below is pixels at scale 1.0 and goes through size().
+const UI_SCALE := 1.0
+
+## Universal type sizes. Menus, the HUD and the animation editor all pick from
+## this ladder, so the same kind of text is the same size on every screen.
+const TEXT_TITLE := 84       # the UNDERTALE wordmark
+const TEXT_DISPLAY := 72     # GAME OVER
+const TEXT_VICTORY := 44     # match result headline
+const TEXT_HEADING := 36     # screen titles: PAUSED, OPTIONS, PREPARE FOR BATTLE
+const TEXT_MENU := 28        # menu entries and list rows
+const TEXT_SUBTITLE := 26    # sub-headings and bottom-bar buttons
+const TEXT_ITEM := 22        # info lines and list detail
+const TEXT_BODY := 18        # paragraphs, option rows
+const TEXT_SMALL := 16       # stats, labels, footnotes
+const TEXT_HINT := 13        # faint disclaimers, timeline labels
+const TEXT_MICRO := 12       # animation-editor captions
+
+## A size from the ladder (or any pixel value), scaled by [constant UI_SCALE].
+static func size(base: int) -> int:
+	return maxi(1, int(round(float(base) * UI_SCALE)))
+
+## Applies a scaled size to a control's font, for the places that set one
+## directly instead of going through style_label / soul_button.
+static func font_size(control: Control, base: int) -> void:
+	control.add_theme_font_size_override("font_size", size(base))
+
 ## A battle-box panel: square corners, thick border.
 static func box(border: Color = WHITE, bg: Color = BLACK, width: int = 4, margin: int = 8) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
@@ -60,15 +87,15 @@ static func box(border: Color = WHITE, bg: Color = BLACK, width: int = 4, margin
 	sb.set_content_margin_all(margin)
 	return sb
 
-static func style_label(label: Label, size: int = 16, color: Color = WHITE) -> void:
+static func style_label(label: Label, text_size: int = TEXT_SMALL, color: Color = WHITE) -> void:
 	label.add_theme_font_override("font", font())
-	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_size_override("font_size", size(text_size))
 	label.add_theme_color_override("font_color", color)
 
 ## Menu button: white box that turns yellow (or [param accent]) on focus/hover.
-static func style_button(button: Button, size: int = 20, accent: Color = HP_YELLOW) -> void:
+static func style_button(button: Button, text_size: int = TEXT_ITEM, accent: Color = HP_YELLOW) -> void:
 	button.add_theme_font_override("font", font())
-	button.add_theme_font_size_override("font_size", size)
+	button.add_theme_font_size_override("font_size", size(text_size))
 	button.add_theme_stylebox_override("normal", box(WHITE, BLACK, 3))
 	button.add_theme_stylebox_override("hover", box(accent, BLACK, 3))
 	button.add_theme_stylebox_override("focus", box(accent, BLACK, 3))
@@ -96,13 +123,13 @@ const RED := Color(1.0, 0.0, 0.0, 1.0)
 ## Undertale menu entry: plain text, no box, with the red SOUL appearing next to
 ## whichever entry has focus. Hovering with the mouse moves the focus, so mouse,
 ## keyboard and gamepad all drive the same cursor. Blips on move and select.
-static func soul_button(button: Button, text: String, size: int = 28, accent: Color = HP_YELLOW) -> void:
+static func soul_button(button: Button, text: String, text_size: int = TEXT_MENU, accent: Color = HP_YELLOW) -> void:
 	button.set_meta(&"ut_text", text)
 	button.flat = true
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.focus_mode = Control.FOCUS_ALL
 	button.add_theme_font_override("font", font())
-	button.add_theme_font_size_override("font_size", size)
+	button.add_theme_font_size_override("font_size", size(text_size))
 	var empty := StyleBoxEmpty.new()
 	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 		button.add_theme_stylebox_override(st, empty)
@@ -139,12 +166,18 @@ static func set_soul_text(button: Button, text: String) -> void:
 	button.set_meta(&"ut_text", text)
 	button.text = text
 
-static var _heart_icon: ImageTexture = null
+static var _heart_icon: Texture2D = null
 static var _blank_icon: ImageTexture = null
+## The SOUL sprite cut from replacementassets/sprites/humansouls.png by
+## tools/cut_sprites.py. Falls back to a drawn heart when it is missing.
+const SOUL_ICON_PATH := "res://assets/ui/souls/red.png"
 
 ## The red SOUL as a small pixel-art icon (the menu cursor).
-static func heart_icon() -> ImageTexture:
+static func heart_icon() -> Texture2D:
 	if _heart_icon == null:
+		if ResourceLoader.exists(SOUL_ICON_PATH):
+			_heart_icon = load(SOUL_ICON_PATH) as Texture2D
+			return _heart_icon
 		var w := 20
 		var h := 18
 		var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
@@ -198,11 +231,11 @@ static func style_slider(slider: HSlider) -> void:
 	slider.add_theme_icon_override("grabber", tex)
 	slider.add_theme_icon_override("grabber_highlight", tex)
 
-static func label(text: String, size: int = 16, color: Color = WHITE, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+static func label(text: String, text_size: int = TEXT_SMALL, color: Color = WHITE, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = align
-	style_label(l, size, color)
+	style_label(l, text_size, color)
 	return l
 
 static func panel(border: Color = WHITE, width: int = 4, margin: int = 12) -> PanelContainer:

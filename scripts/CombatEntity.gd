@@ -14,6 +14,20 @@ const LAYER_PROJECTILE: int = 1 << 2
 ## momentum-preserving in the air, so jump pads and dashes actually carry you.
 const GROUND_ACCEL: float = 70.0
 const AIR_ACCEL: float = 18.0
+## Quake air-strafing. In the air, a wish direction only adds speed while your
+## velocity along it is under AIR_STRAFE_WISH, so holding a strafe key and
+## turning into it keeps gaining speed; landing without jumping bleeds it off.
+const AIR_STRAFE_WISH: float = 1.0
+const AIR_STRAFE_ACCEL: float = 12.0
+## Hard ceiling on bunnyhop speed, as a multiple of the fighter's run speed.
+const BHOP_SPEED_CAP: float = 1.9
+## Ground friction while faster than run speed (a slide rather than a wall).
+const OVERSPEED_FRICTION: float = 16.0
+## Speed kept when a dash ends, as a multiple of run speed.
+const DASH_EXIT_SPEED: float = 1.45
+## Knockback: metres per second per point of damage, and its ceiling.
+const KNOCKBACK_PER_DAMAGE: float = 0.14
+const KNOCKBACK_MAX: float = 9.0
 const TERMINAL_FALL: float = -55.0
 
 ## Seconds of spawn protection. Undertale's mercy invincibility: the body
@@ -26,6 +40,9 @@ const SPAWN_PROTECTION: float = 2.0
 
 ## Shown on the scoreboard, kill feed and nameplates.
 var display_name: String = ""
+
+## Team: -1 in free-for-all, 0 = BLUE, 1 = RED. Assigned by GameManager.
+var team: int = -1
 
 ## Health
 var current_hp: float = 100.0
@@ -41,6 +58,18 @@ var special_cooldown_timer: float = 0.0
 var primary_ready: bool = true
 var secondary_ready: bool = true
 var special_ready: bool = true
+
+## DETERMINATION: a shared ability resource, built by dealing and taking
+## damage (and slowly over time). Primaries are free; secondary and special
+## abilities spend it, so fights alternate between pressure and commitment
+## instead of both players spamming everything on cooldown.
+const SOUL_MAX: float = 100.0
+const SOUL_COST_SECONDARY: float = 25.0
+const SOUL_COST_SPECIAL: float = 75.0
+const SOUL_GAIN_PER_DAMAGE_DEALT: float = 0.55
+const SOUL_GAIN_PER_DAMAGE_TAKEN: float = 0.40
+const SOUL_REGEN_PER_SECOND: float = 2.0
+var soul_charge: float = SOUL_MAX
 
 ## Status effects
 var damage_boost_multiplier: float = 1.0
@@ -110,6 +139,7 @@ var camera_controller: Node3D = null
 
 ## Signals
 signal health_changed(current_hp: float, max_hp: float)
+signal soul_changed(current: float, max: float)
 signal died(killer)
 signal cooldown_changed(ability: StringName, current: float, max: float)
 signal status_effect_applied(effect_type: StringName, value: float, duration: float)
@@ -125,12 +155,15 @@ func initialize(class_data, is_local: bool) -> void:
 
 	max_hp = class_data.max_hp
 	current_hp = max_hp
+	soul_charge = SOUL_MAX
 
 	_setup_collision()
 	_setup_hitbox()
 	_setup_animator()
 	invuln_timer = SPAWN_PROTECTION
 	CombatKit.init_state(self)
+	emit_signal("soul_changed", soul_charge, SOUL_MAX)
+	_setup_team_ring()
 
 	if is_local:
 		_setup_local_player()
@@ -169,6 +202,43 @@ func _setup_hitbox() -> void:
 
 func _setup_local_player() -> void:
 	pass
+
+## A flat ring under team fighters, BLUE or RED. It makes friend and foe
+## readable at a glance in the objective modes (deathmatch has no ring).
+var _team_ring: MeshInstance3D = null
+
+func _setup_team_ring() -> void:
+	if team < 0:
+		return
+	if _team_ring != null and is_instance_valid(_team_ring):
+		return
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.5
+	torus.outer_radius = 0.62
+	torus.rings = 32
+	torus.ring_segments = 4
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = _team_ring_color()
+	mat.emission_enabled = true
+	mat.emission = _team_ring_color()
+	mat.emission_energy_multiplier = 0.8
+	_team_ring = MeshInstance3D.new()
+	_team_ring.name = "TeamRing"
+	_team_ring.mesh = torus
+	_team_ring.material_override = mat
+	_team_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_team_ring.position.y = 0.04
+	add_child(_team_ring)
+
+func _team_ring_color() -> Color:
+	if team == 0:
+		return Color(0.35, 0.62, 1.0, 0.65)
+	if team == 1:
+		return Color(1.0, 0.32, 0.32, 0.65)
+	return Color(0.85, 0.85, 0.9, 0.5)
 
 ## Attaches the class's character model, rigid, rigged or procedural.
 func _setup_animator() -> void:
@@ -265,7 +335,14 @@ func _update_animator(_delta: float) -> void:
 ## Maps an ability effect type to an animation clip.
 func _clip_for_effect(effect_type: StringName, is_primary: bool) -> StringName:
 	if is_primary:
-		return &"attack_ranged" if class_data.primary_is_projectile else &"attack_melee"
+		if class_data.primary_is_projectile:
+			return &"attack_ranged"
+		# Melee primaries alternate two swings when the body has both.
+		_swing_alt = not _swing_alt
+		if _swing_alt and animator != null and animator.has_method(&"has_clip") \
+				and animator.has_clip(&"attack_melee_2"):
+			return &"attack_melee_2"
+		return &"attack_melee"
 	match effect_type:
 		&"dash", &"teleport", &"dash_slash", &"chainsaw_dash":
 			return &"dash"
@@ -282,6 +359,27 @@ func _clip_for_effect(effect_type: StringName, is_primary: bool) -> StringName:
 		_:
 			return &"attack_ranged" if class_data.primary_is_projectile else &"attack_melee"
 
+## Set by the local player's camera when it is too close to show the body.
+var camera_hides_body: bool = false
+var _swing_alt: bool = true
+var _taunt_cooldown: float = 0.0
+
+## A victory flex. Purely for show: it does not stop you moving or attacking,
+## and the next attack animation simply replaces it.
+func taunt() -> void:
+	if is_dead or animator == null or class_data == null:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _taunt_cooldown:
+		return
+	_taunt_cooldown = now + 2.0
+	var clip := &"taunt"
+	if not (animator.has_method(&"has_clip") and animator.has_clip(clip)):
+		clip = &"cast"
+	animator.play_once(clip, true)
+	if is_inside_tree():
+		SoulFX.ring(self, global_position + Vector3.UP * 0.1, class_data.soul_color, 1.8)
+
 ## Kept for scenes that still connect it; melee no longer uses area overlap.
 func _on_hitbox_area_entered(_area: Area3D) -> void:
 	pass
@@ -292,6 +390,8 @@ func _on_melee_hit_confirm() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_cooldowns(delta)
+	_update_soul(delta)
+	_update_footsteps(delta)
 	_update_status_effects(delta)
 	if launch_timer > 0.0:
 		launch_timer -= delta
@@ -302,6 +402,7 @@ func _physics_process(delta: float) -> void:
 		if dash_timer <= 0.0:
 			dash_damage = 0.0
 			_melee_hits.clear()
+			_trim_dash_exit()
 	_update_skill_check(delta)
 	CombatKit.tick(self, delta)
 	_sync_held_items()
@@ -309,10 +410,12 @@ func _physics_process(delta: float) -> void:
 
 # ------------------------------------------------------------- movement
 
-## Horizontal velocity from a wish direction: snappy on the floor, steerable
-## in the air without bleeding speed (so pads and dashes carry you), and fully
-## overridden while a dash is running.
-func apply_horizontal(wish_dir: Vector3, delta: float) -> void:
+## Horizontal velocity from a wish direction. On the floor it is quick to
+## start and stop. In the air it is Quake: you keep your momentum, steer freely
+## below run speed, and gain speed by strafing while turning (see
+## AIR_STRAFE_WISH). [param hopping] is true when a jump is already queued, so
+## the landing frame skips ground friction and a bunnyhop keeps its speed.
+func apply_horizontal(wish_dir: Vector3, delta: float, hopping: bool = false) -> void:
 	if dash_timer > 0.0:
 		velocity.x = dash_velocity.x
 		velocity.z = dash_velocity.z
@@ -321,17 +424,65 @@ func apply_horizontal(wish_dir: Vector3, delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		return
-	var speed: float = class_data.move_speed * speed_multiplier * move_scale()
+	var speed: float = run_speed()
 	var h := Vector2(velocity.x, velocity.z)
 	var want := Vector2(wish_dir.x, wish_dir.z) * speed
-	if _grounded():
-		h = h.move_toward(want, GROUND_ACCEL * delta)
+	if _grounded() and not hopping:
+		var accel := GROUND_ACCEL
+		if h.length() > speed + 0.5 and want.length() > 0.01 and h.dot(want) > 0.0:
+			accel = OVERSPEED_FRICTION
+		h = h.move_toward(want, accel * delta)
 	elif want.length() > 0.01:
-		var cap := maxf(h.length(), speed)
-		h += want.normalized() * AIR_ACCEL * delta
-		h = h.limit_length(cap)
+		var wd := want.normalized()
+		# Below run speed: plain steering, so a standing jump still goes places.
+		if h.length() < speed:
+			h += wd * AIR_ACCEL * delta
+			h = h.limit_length(speed)
+		# Quake term: only the part of the wish not already in the velocity.
+		var add := AIR_STRAFE_WISH - h.dot(wd)
+		if add > 0.0:
+			h += wd * minf(AIR_STRAFE_ACCEL * speed * delta, add)
+		h = h.limit_length(maxf(speed * BHOP_SPEED_CAP, speed + 1.0))
 	velocity.x = h.x
 	velocity.z = h.y
+
+## The fighter's current run speed, with boosts and kit effects applied.
+func run_speed() -> float:
+	if class_data == null:
+		return 8.0
+	return class_data.move_speed * speed_multiplier * move_scale()
+
+func horizontal_speed() -> float:
+	return Vector2(velocity.x, velocity.z).length()
+
+## A dash covers its distance at several times run speed; without this the
+## leftover velocity would carry the fighter across the map once it ended.
+func _trim_dash_exit() -> void:
+	var h := Vector2(velocity.x, velocity.z)
+	h = h.limit_length(run_speed() * DASH_EXIT_SPEED)
+	velocity.x = h.x
+	velocity.z = h.y
+
+## Shoves the fighter away from a hit. Pops them slightly off the floor so the
+## push is not eaten by ground friction on the same frame.
+func apply_knockback(from: Vector3, damage: float) -> void:
+	if is_dead or root_timer > 0.0 or dash_timer > 0.0 or class_data == null:
+		return
+	var dir := global_position - from
+	dir.y = 0.0
+	if dir.length() < 0.05:
+		return
+	dir = dir.normalized()
+	# Heavier fighters (more HP) are harder to move.
+	var weight := clampf(max_hp / 120.0, 0.6, 1.6)
+	var push := minf(damage * KNOCKBACK_PER_DAMAGE / weight, KNOCKBACK_MAX)
+	if push < 0.6:
+		return
+	velocity.x += dir.x * push
+	velocity.z += dir.z * push
+	if blue_timer <= 0.0:
+		velocity.y = maxf(velocity.y, minf(2.0 + push * 0.35, 5.0))
+		launch_timer = maxf(launch_timer, 0.12)
 
 ## Gravity and jumping. Returns true if a jump started this frame.
 func apply_vertical(want_jump: bool, can_jump: bool, delta: float) -> bool:
@@ -371,6 +522,8 @@ func start_dash(dir: Vector3, distance: float, duration: float = 0.22, damage: f
 	dash_timer = duration
 	dash_damage = damage
 	_melee_hits.clear()
+	if class_data != null:
+		SoulFX.streak(self, global_position + Vector3.UP * 1.0, dir, class_data.soul_color, distance)
 
 # ------------------------------------------------------------- combat
 
@@ -404,6 +557,8 @@ func melee_sweep(dir: Vector3, reach: float, damage: float, once_per_target: boo
 		var target = area.get_parent() if area != null else null
 		if target == null or target == self or target.get("is_dead") == null or target.is_dead:
 			continue
+		if is_friend(target):
+			continue
 		var to: Vector3 = target.global_position - global_position
 		to.y = 0.0
 		if to.length() > 0.5 and to.normalized().dot(dir) < 0.2:
@@ -427,6 +582,59 @@ func melee_sweep(dir: Vector3, reach: float, damage: float, once_per_target: boo
 	if hits > 0 and is_local_player:
 		_on_melee_hit_confirm()
 	return hits
+
+## Natural determination trickle, on top of what combat gives. Kept small so
+## meter growth is earned rather than waited out.
+func _update_soul(delta: float) -> void:
+	if is_dead:
+		return
+	add_soul_charge(SOUL_REGEN_PER_SECOND * delta)
+
+## Adds to the determination meter and tells the HUD. Everything that grants
+## charge (damage, kills, regeneration) goes through here.
+func add_soul_charge(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	var before := soul_charge
+	soul_charge = minf(soul_charge + amount, SOUL_MAX)
+	if not is_equal_approx(before, soul_charge):
+		emit_signal("soul_changed", soul_charge, SOUL_MAX)
+
+func has_soul(amount: float) -> bool:
+	return soul_charge >= amount - 0.001
+
+func _spend_soul(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	soul_charge = maxf(soul_charge - amount, 0.0)
+	emit_signal("soul_changed", soul_charge, SOUL_MAX)
+
+## Seconds of walk cycle between footsteps, scaled by how fast we're moving.
+var _step_timer: float = 0.0
+var _was_on_floor: bool = true
+
+## Landing dust and running footsteps. Cheap, but they make movement read as
+## contact with the world instead of gliding.
+func _update_footsteps(delta: float) -> void:
+	if class_data == null:
+		return
+	var grounded := is_on_floor()
+	if grounded and not _was_on_floor and not is_dead:
+		SoulFX.puff(global_position + Vector3.UP * 0.05, class_data.soul_color, 8, 0.42)
+		if is_local_player and has_method(&"add_shake"):
+			call(&"add_shake", 0.12)
+	_was_on_floor = grounded
+	if not grounded or is_dead or dash_timer > 0.0:
+		_step_timer = 0.0
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed < 3.0:
+		_step_timer = 0.0
+		return
+	_step_timer -= delta * (speed / maxf(class_data.move_speed, 0.1))
+	if _step_timer <= 0.0:
+		_step_timer = 0.40
+		SoulFX.puff(global_position + Vector3.UP * 0.02, class_data.soul_color, 3, 0.22)
 
 func _update_cooldowns(delta: float) -> void:
 	if not primary_ready:
@@ -474,6 +682,11 @@ func _update_status_effects(delta: float) -> void:
 func _update_flicker(delta: float) -> void:
 	if animator == null:
 		return
+	if camera_hides_body and not is_dead:
+		# The shoulder camera is pressed up against this body (a wall behind
+		# the player): keep it hidden so the lens is not inside its head.
+		animator.visible = false
+		return
 	if invuln_timer > 0.0 and not is_dead:
 		_flicker_time += delta
 		animator.visible = animator.enabled and int(_flicker_time / 0.08) % 2 == 0
@@ -495,7 +708,12 @@ func take_damage(amount: float, source, is_critical: bool = false) -> void:
 	# A projectile, beam or zone can outlive the entity that spawned it. A
 	# freed source is treated as unknown.
 	var src = source if is_instance_valid(source) else null
+	if src != null and src != self and is_friend(src):
+		return
 	if src != null and src != self and invuln_timer > 0.0:
+		return
+	# Nobody is hurt during the pre-match countdown.
+	if src != null and src != self and not GameManager.is_combat_live():
 		return
 	# The attacker's damage boost is already folded into [param amount] by
 	# whatever fired the hit; multiplying again here double-applied it.
@@ -524,10 +742,19 @@ func take_damage(amount: float, source, is_critical: bool = false) -> void:
 	if final_damage > 0.0:
 		current_hp -= final_damage
 		current_hp = max(0.0, current_hp)
+		# Damage builds DETERMINATION for both sides: the attacker gets a little
+		# more, and getting hit fills yours so a losing fight still lets you
+		# answer with an ability instead of only firing the primary.
+		add_soul_charge(final_damage * SOUL_GAIN_PER_DAMAGE_TAKEN)
+		if src != null and src != self and src.get("soul_charge") != null:
+			src.add_soul_charge(final_damage * SOUL_GAIN_PER_DAMAGE_DEALT)
+		SoulFX.impact(global_position + Vector3.UP * 1.15, class_data.soul_color if class_data != null else Color.WHITE)
 		if form == &"omega":
 			omega_damage += final_damage
 		last_damage_source = src
 		last_damage_time = Time.get_ticks_msec() / 1000.0
+		if src != null and src != self and src is Node3D and current_hp > 0.0:
+			apply_knockback((src as Node3D).global_position, final_damage)
 
 		emit_signal("health_changed", current_hp, max_hp)
 		emit_signal("damaged", src, final_damage)
@@ -622,6 +849,8 @@ func die(killer = null) -> void:
 	if animator != null:
 		animator.set_dead(true)
 		animator.visible = true
+	if _team_ring != null and is_instance_valid(_team_ring):
+		_team_ring.visible = false
 
 	# The SOUL shatters.
 	if is_inside_tree():
@@ -647,6 +876,10 @@ func recover_if_out_of_bounds() -> bool:
 func respawn() -> void:
 	is_dead = false
 	current_hp = max_hp
+	soul_charge = SOUL_MAX
+	_was_on_floor = true
+	_step_timer = 0.0
+	emit_signal("soul_changed", soul_charge, SOUL_MAX)
 	damage_boost_multiplier = 1.0
 	damage_boost_timer = 0.0
 	speed_multiplier = 1.0
@@ -673,6 +906,7 @@ func respawn() -> void:
 	break_timer = 0.0
 	broken_slot = &""
 	skill_check = {}
+	CombatKit.reset_sans(self)
 
 	primary_cooldown_timer = 0.0
 	secondary_cooldown_timer = 0.0
@@ -689,6 +923,10 @@ func respawn() -> void:
 	if animator != null:
 		animator.set_form(&"")
 		animator.set_dead(false)
+		if animator.has_method(&"has_clip") and animator.has_clip(&"spawn"):
+			animator.play_once(&"spawn", true)
+	if _team_ring != null and is_instance_valid(_team_ring):
+		_team_ring.visible = true
 
 	emit_signal("health_changed", current_hp, max_hp)
 	emit_signal("cooldown_changed", "primary", 0.0, class_data.primary_cooldown)
@@ -703,6 +941,7 @@ func start_primary_cooldown() -> void:
 
 func start_secondary_cooldown() -> void:
 	secondary_ready = false
+	_spend_soul(SOUL_COST_SECONDARY)
 	secondary_cooldown_timer = class_data.secondary_cooldown * cooldown_scale()
 	emit_signal("cooldown_changed", "secondary", secondary_cooldown_timer, secondary_cooldown_timer)
 
@@ -713,22 +952,40 @@ func start_special_cooldown() -> void:
 	var cooldown: float = class_data.special_cooldown * cooldown_scale()
 	if form == &"omega":
 		cooldown = 0.7
+	else:
+		_spend_soul(SOUL_COST_SPECIAL)
 	special_cooldown_timer = cooldown
 	end_spawn_protection()
 	emit_signal("cooldown_changed", "special", special_cooldown_timer, special_cooldown_timer)
 
 func can_use_primary() -> bool:
-	return primary_ready and not is_dead
+	return primary_ready and not is_dead and GameManager.is_combat_live()
 
 func can_use_secondary() -> bool:
-	return secondary_ready and not is_dead
+	return secondary_ready and not is_dead and has_soul(SOUL_COST_SECONDARY) and GameManager.is_combat_live()
 
 func can_use_special() -> bool:
+	if not GameManager.is_combat_live():
+		return false
 	# Flowey cannot transform until seven SOULs are collected.
 	if class_data != null and StringName(class_data.get("kit")) == &"flowey" and form != &"omega":
 		if souls < int(class_data.param("souls_needed", 7.0)):
 			return false
-	return special_ready and not is_dead
+	if form == &"omega":
+		return special_ready and not is_dead
+	return special_ready and not is_dead and has_soul(SOUL_COST_SPECIAL)
+
+## True when [param other] is on the same team (and teams are in use).
+## Free-for-all entities have team -1 and never count as friends.
+func is_friend(other) -> bool:
+	if other == null or not is_instance_valid(other) or other == self:
+		return false
+	if team < 0:
+		return false
+	# Damage sources are not always fighters (a zone or a beam can report
+	# itself), so a missing team means "not a teammate".
+	var other_team = other.get("team")
+	return other_team != null and int(other_team) == team
 
 ## Kept for compatibility: melee is a shape sweep now, these only reset the
 ## per-swing hit list.
@@ -872,6 +1129,12 @@ func move_scale() -> float:
 	var m := 1.0
 	if blue_timer > 0.0:
 		m *= 0.55
+	# Sans: the dodge stance costs a little speed, being TIRED a lot more.
+	if kit_state != null and not kit_state.is_empty():
+		if float(kit_state.get("tired_timer", 0.0)) > 0.0:
+			m *= 0.6
+		elif bool(kit_state.get("dodge_stance", false)):
+			m *= 0.85
 	match form:
 		&"undying":
 			m *= 1.15
@@ -1094,11 +1357,20 @@ func get_kit_status() -> String:
 		parts.append("ROOTED")
 	match StringName(class_data.get("kit")):
 		&"sans":
-			var left: float = float(kit_state.get("dodge_ready", 0.0)) - Time.get_ticks_msec() / 1000.0
-			parts.append("DODGE READY" if left <= 0.0 else "DODGE %.1fs" % left)
-			var stamina := float(kit_state.get("dodge_stamina", 1.0))
-			if stamina < 0.99:
-				parts.append("TIRED" if stamina < 0.25 else "STAMINA %d%%" % int(stamina * 100.0))
+			var tired := float(kit_state.get("tired_timer", 0.0))
+			if tired > 0.0:
+				parts.append("TIRED %.0fs (NO DODGE)" % ceil(tired))
+			else:
+				var stamina := float(kit_state.get("dodge_stamina", 1.0))
+				# One pip per dodge left in the bar.
+				var cost: float = class_data.param("dodge_cost", 0.26)
+				var left_dodges := int(ceil(stamina / maxf(cost, 0.01) - 0.001))
+				parts.append("DODGES %s" % "*".repeat(maxi(left_dodges, 0)))
+				if bool(kit_state.get("dodge_stance", false)):
+					parts.append("DODGE STANCE")
+				else:
+					var left: float = float(kit_state.get("dodge_ready", 0.0)) - Time.get_ticks_msec() / 1000.0
+					parts.append("AUTO-DODGE READY" if left <= 0.0 else "AUTO-DODGE %.1fs" % left)
 		&"chara":
 			parts.append("POWER %d" % snowball_lv)
 			parts.append("SAVE ARMED" if has_save else "NO SAVE")

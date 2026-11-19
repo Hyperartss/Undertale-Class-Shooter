@@ -20,11 +20,14 @@ func _arg(key: String, fallback: String) -> String:
 	return fallback
 
 func _ready() -> void:
+	# The harness exercises combat directly: skip the pre-match countdown.
+	GameManager.prematch_seconds = 0.0
 	await get_tree().process_frame
 	var seconds := float(_arg("seconds", "45"))
 	var only := _arg("map", "")
 	Settings.bot_count = int(_arg("bots", "5"))
 	Settings.bot_difficulty = int(_arg("difficulty", "1"))
+	Settings.game_mode = &"deathmatch"
 	Settings.kill_limit = 50
 	Settings.time_limit_minutes = 30
 	var fatal := 0
@@ -37,6 +40,8 @@ func _ready() -> void:
 
 func _soak(m: Dictionary, seconds: float) -> int:
 	Settings.map_id = m["id"]
+	# Each map is played in the mode it is built for.
+	Settings.game_mode = (m.get("modes", [&"deathmatch"]) as Array)[0]
 	GameManager.start_match(GameManager.get_class_data("Frisk"))
 	for i in 5:
 		await get_tree().process_frame
@@ -89,8 +94,17 @@ func _soak(m: Dictionary, seconds: float) -> int:
 		worst_still = maxf(worst_still, max_still[e])
 		n += 1
 	var stuck: bool = worst_still > 12.0
-	print("[SOAK] %-15s %3ds  kills=%3d  idle-player deaths=%2d  bot avg travel=%5.0fm  longest standstill=%4.1fs %s" % [
-		m["name"], int(seconds), kills, p_deaths, bot_dist / maxf(n, 1), worst_still, "STUCK!" if stuck else ""])
+	var objective := ""
+	var mode = GameManager.mode
+	if mode != null and is_instance_valid(mode):
+		if Settings.game_mode == &"payload" and mode._cart_total > 0.0:
+			objective = "cart %d%% (checkpoints %d)" % [int(mode._cart_distance / mode._cart_total * 100.0), mode._cart_next_checkpoint]
+		elif Settings.game_mode == &"capture_points":
+			objective = "points %s  score %d:%d" % [str(mode._points.map(func(pt): return int(pt["owner"]))),
+					GameManager.get_team_score(0), GameManager.get_team_score(1)]
+	print("[SOAK] %-30s %-15s %3ds  kills=%3d  idle-player deaths=%2d  bot avg travel=%5.0fm  longest standstill=%4.1fs %s %s" % [
+		m["name"], String(Settings.game_mode), int(seconds), kills, p_deaths, bot_dist / maxf(n, 1), worst_still,
+		objective, "STUCK!" if stuck else ""])
 	if stuck:
 		fatal += 1
 	GameManager._clear_entities()

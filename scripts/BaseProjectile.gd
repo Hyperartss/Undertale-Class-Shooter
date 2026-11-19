@@ -16,8 +16,14 @@ class_name BaseProjectile
 @export var model_scene: PackedScene
 ## Metres the model is stretched to along its longest axis (0 = as authored).
 @export var model_length: float = 0.0
+## Roll of the model around its long (flight) axis, radians per second. The
+## model still points along its flight direction; this only spins it, so a
+## thrown bone tumbles without ever flying sideways.
+@export var model_spin: float = 0.0
 
 var direction: Vector3 = Vector3.FORWARD
+## The built weapon model, when this shot flies as one (see ItemModel).
+var _model_holder: Node3D = null
 var source_entity = null
 var distance_traveled: float = 0.0
 var time_alive: float = 0.0
@@ -37,6 +43,7 @@ func _build_model() -> void:
 	var holder := ItemModel.build(model_scene, model_length)
 	if holder == null:
 		return
+	_model_holder = holder
 	add_child(holder)
 	if mesh_instance != null:
 		mesh_instance.visible = false
@@ -48,9 +55,14 @@ func initialize(dir: Vector3, spd: float, dmg: float, owner_entity, range: float
 	source_entity = owner_entity
 	max_range = range
 
-	# Orient mesh (needs the node in the tree; look_at errors otherwise).
-	if is_inside_tree() and mesh_instance:
-		mesh_instance.look_at(mesh_instance.global_position + direction, Vector3.UP)
+	# Point the whole shot down its flight path. Turning only the glow mesh
+	# left a model (bone, spear, knife) at its authored world rotation, so it
+	# flew sideways; the holder inherits this rotation instead.
+	if is_inside_tree():
+		var up := Vector3.UP
+		if absf(direction.dot(Vector3.UP)) > 0.99:
+			up = Vector3.RIGHT
+		look_at(global_position + direction, up)
 	
 	# Trail effect
 	if trail_effect_scene:
@@ -78,6 +90,12 @@ func _physics_process(delta: float) -> void:
 	global_position += move_delta
 	distance_traveled += move_delta.length()
 	time_alive += delta
+
+	if _model_holder != null and not is_zero_approx(model_spin):
+		# Roll around the model's own long axis (ItemModel records which one),
+		# so it spins in place instead of tipping off the flight path.
+		var axis: Vector3 = _model_holder.get_meta(&"long_axis", Vector3.BACK)
+		_model_holder.rotate_object_local(axis, model_spin * delta)
 
 ## Recolours the shot (mesh + glow) for fighters with their own colour. Models
 ## keep their own textures.
@@ -116,6 +134,11 @@ func _on_area_entered(area: Area3D) -> void:
 	var entity = area.get_parent()
 	if entity != null and entity.get("is_dead") != null:
 		if entity.is_dead:
+			return
+		# Shots pass through teammates; free-for-all entities have team -1 and
+		# take every hit.
+		if is_instance_valid(source_entity) and source_entity.has_method(&"is_friend") \
+				and source_entity.is_friend(entity):
 			return
 		# Asgore's trident spin bats projectiles away (and takes ownership).
 		if entity.has_method(&"reflect_projectile") and entity.reflect_projectile(self):

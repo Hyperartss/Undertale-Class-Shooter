@@ -39,13 +39,13 @@ func _ready() -> void:
 	col.offset_bottom = 140
 	col.add_theme_constant_override("separation", 16)
 	add_child(col)
-	_title = UTStyle.label("GAME OVER", 72, UTStyle.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_title = UTStyle.label("GAME OVER", UTStyle.TEXT_DISPLAY, UTStyle.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(_title)
-	_killer = UTStyle.label("", 22, UTStyle.RED, HORIZONTAL_ALIGNMENT_CENTER)
+	_killer = UTStyle.label("", UTStyle.TEXT_ITEM, UTStyle.RED, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(_killer)
-	_line = UTStyle.label("", 24, UTStyle.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_line = UTStyle.label("", UTStyle.TEXT_ITEM, UTStyle.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(_line)
-	_count = UTStyle.label("", 20, UTStyle.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	_count = UTStyle.label("", UTStyle.TEXT_BODY, UTStyle.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(_count)
 	_line_text = LINES.pick_random()
 	var lp = GameManager.local_player

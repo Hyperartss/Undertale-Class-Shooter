@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1")
 rigged_model = ExtResource("2")
-rigged_height = 1.8
+rigged_height = 1.95
 rigged_yaw_degrees = 180.0
 rigged_anim_speed = 2.0
 clip_map = Dictionary[StringName, StringName]({
@@ -48,7 +48,7 @@ special_effect_type = &"gaster_blaster"
 special_effect_value = 0.0
 special_range = 34.0
 kit = &"sans"
-kit_params = {"dodge_cooldown": 2.6, "dodge_distance": 5.5, "dodge_invuln": 0.35, "karma_dps": 2.0, "blaster_dps": 60.0}
+kit_params = {"dodge_cooldown": 2.6, "dodge_distance": 5.5, "dodge_invuln": 0.35, "dodge_cost": 0.26, "tired_seconds": 4.0, "stamina_regen": 0.25, "stamina_regen_delay": 1.5, "karma_dps": 2.0, "blaster_dps": 60.0, "blaster_overhead": 0.9, "bone_side": 1.2, "bone_height": 0.9, "bone_spin": 9.0}
 temp_model_id = &"sans"
 projectile_color = Color(0.55, 0.85, 1, 1)
 projectile_model = ExtResource("3_bone")
@@ -57,4 +57,4 @@ class_color = Color(0.3, 0.7, 1.0, 1.0)
 universe = &"Undertale"
 soul_color = Color(0.25, 0.55, 1.0, 1.0)
 class_display_name = "Sans"
-class_description = "1 HP but slippery: hold the dodge button to keep blinking, though the stamina bar makes tired dodges slower and shorter. He also teleports once automatically when hit, on a cooldown. Every bone leaves KARMA burning on the victim, so chip damage adds up. Teleport out of danger, and call the Gaster Blaster when they stand still."
+class_description = "1 HP but slippery: hold the dodge button and he blinks out of the way of every hit that would land, at the cost of stamina. Four dodges in a row and he is TIRED: slowed and unable to dodge for a few seconds, and the next hit kills. Without the button he still dodges once on his own, on a cooldown. Every bone leaves KARMA burning on the victim, so chip damage adds up. Teleport out of danger, and call the Gaster Blaster when they stand still."

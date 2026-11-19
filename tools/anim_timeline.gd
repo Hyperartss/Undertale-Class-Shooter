@@ -15,6 +15,8 @@ signal key_moved(index: int, time: float)
 signal key_move_finished()
 signal part_picked(part: int)
 
+const UTStyle := preload("res://scripts/ui/ut_style.gd")
+
 const GUTTER := 126.0
 const RULER_H := 26.0
 const ROW_H := 22.0
@@ -152,7 +154,7 @@ func _draw() -> void:
 
 func _draw_rows(font: Font) -> void:
 	var h := row_height()
-	var font_size := int(clampf(h - 3.0, 8.0, 12.0))
+	var font_size := int(clampf(h - 3.0, 8.0, float(UTStyle.size(UTStyle.TEXT_MICRO))))
 	for i in rows.size():
 		var y := RULER_H + i * h
 		if y > size.y:

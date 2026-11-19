@@ -7,10 +7,15 @@ extends RefCounted
 ##
 ## To add a map: write a build_<name>() in tools/build_maps.py, register it in
 ## that file's MAPS table, run it, then add an entry here.
+##
+## "modes" lists the modes a map is built for, and the setup screen only offers
+## a map for those. Deathmatch gets the big free-for-all arenas; Capture Points
+## gets the symmetric three-point maps; Payload gets the one-way cart routes.
 
 const MAPS: Array[Dictionary] = [
 	{
 		"id": &"ruins",
+		"modes": [&"deathmatch"],
 		"name": "THE RUINS",
 		"scene": "res://scenes/maps/ruins.tscn",
 		"blurb": "Quake-style courtyard: run the wall-top ring, breach the two-storey house, and hold the enterable corner towers.",
@@ -20,6 +25,7 @@ const MAPS: Array[Dictionary] = [
 	},
 	{
 		"id": &"snowdin",
+		"modes": [&"deathmatch"],
 		"name": "SNOWDIN TOWN",
 		"scene": "res://scenes/maps/snowdin.tscn",
 		"blurb": "Half-Life deathmatch street: shop, inn, librarby and skeleton house are enterable, with rooftop bridges over Main Street.",
@@ -29,6 +35,7 @@ const MAPS: Array[Dictionary] = [
 	},
 	{
 		"id": &"waterfall",
+		"modes": [&"deathmatch"],
 		"name": "WATERFALL",
 		"scene": "res://scenes/maps/waterfall.tscn",
 		"blurb": "Cave network with boardwalks, enterable Blook houses, a lookout watch room and the two-storey Crystal Chapel.",
@@ -38,6 +45,7 @@ const MAPS: Array[Dictionary] = [
 	},
 	{
 		"id": &"new_home",
+		"modes": [&"deathmatch"],
 		"name": "NEW HOME",
 		"scene": "res://scenes/maps/new_home.tscn",
 		"blurb": "Quake city block: Asgore's house has a mezzanine, street houses and the archive are enterable, and the roofs connect.",
@@ -47,6 +55,7 @@ const MAPS: Array[Dictionary] = [
 	},
 	{
 		"id": &"judgement_hall",
+		"modes": [&"deathmatch"],
 		"name": "JUDGEMENT HALL",
 		"scene": "res://scenes/maps/judgement_hall.tscn",
 		"blurb": "Cathedral deathmatch: a long golden nave, three side chapels, balcony routes and a walled south courtyard.",
@@ -54,16 +63,148 @@ const MAPS: Array[Dictionary] = [
 		"color": Color(1.0, 0.8, 0.35, 1.0),
 		"bg": Color(0.12, 0.08, 0.02, 1.0),
 	},
+	# ---- Capture Points: TF2 five-point layouts (Granary / Badlands) ----
+	{
+		"id": &"ruins_granary",
+		"modes": [&"capture_points"],
+		"name": "RUINS: LEAF GRANARY",
+		"scene": "res://scenes/maps/ruins_granary.tscn",
+		"blurb": "Granary-style 5CP. Second points sit inside the warehouses; the middle yard is overlooked by two barn balconies. Take points in order, hold all five to win.",
+		"size": "LARGE",
+		"color": Color(0.72, 0.45, 1.0, 1.0),
+		"bg": Color(0.07, 0.03, 0.1, 1.0),
+	},
+	{
+		"id": &"snowdin_granary",
+		"modes": [&"capture_points"],
+		"name": "SNOWDIN: SHED YARDS",
+		"scene": "res://scenes/maps/snowdin_granary.tscn",
+		"blurb": "Granary-style 5CP in the snow. Fight through the log sheds to the second points; jump pads in midfield launch flankers onto the enemy battlement.",
+		"size": "LARGE",
+		"color": Color(0.6, 0.85, 1.0, 1.0),
+		"bg": Color(0.04, 0.06, 0.12, 1.0),
+	},
+	{
+		"id": &"new_home_granary",
+		"modes": [&"capture_points"],
+		"name": "NEW HOME: GREY GRANARY",
+		"scene": "res://scenes/maps/new_home_granary.tscn",
+		"blurb": "Granary-style 5CP among the grey houses. Last points sit on daises inside each walled base, right in front of the spawn doors.",
+		"size": "LARGE",
+		"color": Color(0.85, 0.85, 0.85, 1.0),
+		"bg": Color(0.08, 0.08, 0.09, 1.0),
+	},
+	{
+		"id": &"waterfall_badlands",
+		"modes": [&"capture_points"],
+		"name": "WATERFALL: ECHO CHASM",
+		"scene": "res://scenes/maps/waterfall_badlands.tscn",
+		"blurb": "Badlands-style 5CP. The middle point is on a bridge over a glowing chasm, with powerups waiting at the bottom. Second points stand on rock spires.",
+		"size": "LARGE",
+		"color": Color(0.35, 0.75, 1.0, 1.0),
+		"bg": Color(0.01, 0.03, 0.08, 1.0),
+	},
+	{
+		"id": &"judgement_badlands",
+		"modes": [&"capture_points"],
+		"name": "JUDGEMENT HALL: GOLDEN SPIRES",
+		"scene": "res://scenes/maps/judgement_badlands.tscn",
+		"blurb": "Badlands-style 5CP under stained glass. Hold the ledges over the sunken middle, then climb the golden spires.",
+		"size": "LARGE",
+		"color": Color(1.0, 0.8, 0.35, 1.0),
+		"bg": Color(0.12, 0.08, 0.02, 1.0),
+	},
+	# ---- Payload: one-way cart routes with checkpoints and forward spawns ----
+	{
+		"id": &"hotland_core",
+		"modes": [&"payload"],
+		"name": "HOTLAND: CORE DELIVERY",
+		"scene": "res://scenes/maps/hotland_core.tscn",
+		"blurb": "Badwater-style payload: through the lab yard under RED's cliff house, up the rollback hill past the B house, and down into the pit under RED's balcony. Three checkpoints.",
+		"size": "LONG",
+		"color": Color(1.0, 0.55, 0.25, 1.0),
+		"bg": Color(0.12, 0.04, 0.02, 1.0),
+	},
+	{
+		"id": &"snowdin_delivery",
+		"modes": [&"payload"],
+		"name": "SNOWDIN: GYFTMAS DELIVERY",
+		"scene": "res://scenes/maps/snowdin_delivery.tscn",
+		"blurb": "Upward-style payload: uphill all the way. Striped track is a rollback slope, so never leave the cart there. Ends with the climb up the silo to the rocket.",
+		"size": "LONG",
+		"color": Color(0.6, 0.85, 1.0, 1.0),
+		"bg": Color(0.04, 0.06, 0.12, 1.0),
+	},
 ]
 
+## Maps you made with Map Tools > New map (or registered with "Save map
+## info") live here rather than in MAPS, so this file never has to be edited
+## by hand. Same keys as a MAPS entry; colours are "#rrggbb" strings.
+const CUSTOM_PATH := "res://resources/maps/custom_maps.json"
+
+## Every map: the built-in ones, then yours.
+static func all() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	out.assign(MAPS)
+	for m in custom_maps():
+		var replaced := false
+		for i in out.size():
+			if out[i]["id"] == m["id"]:
+				out[i] = m
+				replaced = true
+		if not replaced:
+			out.append(m)
+	return out
+
+## The maps from CUSTOM_PATH, converted to MAPS-style entries.
+static func custom_maps() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not FileAccess.file_exists(CUSTOM_PATH):
+		return out
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CUSTOM_PATH))
+	if not (parsed is Dictionary) or not (parsed.get("maps") is Array):
+		push_warning("[MapList] %s is not valid; ignoring it" % CUSTOM_PATH)
+		return out
+	for raw in parsed["maps"]:
+		if not (raw is Dictionary) or String(raw.get("id", "")) == "" or String(raw.get("scene", "")) == "":
+			continue
+		var modes: Array = []
+		for mode in raw.get("modes", ["deathmatch"]):
+			modes.append(StringName(String(mode)))
+		out.append({
+			"id": StringName(String(raw["id"])),
+			"modes": modes,
+			"name": String(raw.get("name", raw["id"])).to_upper(),
+			"scene": String(raw["scene"]),
+			"blurb": String(raw.get("blurb", "A custom map.")),
+			"size": String(raw.get("size", "CUSTOM")),
+			"color": Color.html(String(raw.get("color", "#ffffff"))),
+			"bg": Color.html(String(raw.get("bg", "#101018"))),
+			"custom": true,
+		})
+	return out
+
+## The maps built for [param mode], in list order.
+static func maps_for(mode: StringName) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for m in all():
+		if (m.get("modes", []) as Array).has(mode):
+			out.append(m)
+	return out
+
+static func supports(id: StringName, mode: StringName) -> bool:
+	return (get_map(id).get("modes", []) as Array).has(mode)
+
 static func get_map(id: StringName) -> Dictionary:
-	for m in MAPS:
+	var maps := all()
+	for m in maps:
 		if m["id"] == id:
 			return m
-	return MAPS[0]
+	return maps[0]
 
 static func index_of(id: StringName) -> int:
-	for i in MAPS.size():
-		if MAPS[i]["id"] == id:
+	var maps := all()
+	for i in maps.size():
+		if maps[i]["id"] == id:
 			return i
 	return 0

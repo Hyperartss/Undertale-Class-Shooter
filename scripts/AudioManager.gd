@@ -50,6 +50,15 @@ func play_if_present(path: String, volume_db: float = 0.0) -> void:
 	if stream != null:
 		play_sound_2d(stream, volume_db)
 
+## Plays a sound at a node's position. Used by the ability and item hooks, so a
+## placeholder file that has not been supplied is simply silent.
+func play_sfx_at(path: String, node: Node3D, volume_db: float = 0.0, pitch_scale: float = 1.0) -> void:
+	if node == null or not is_instance_valid(node) or not node.is_inside_tree():
+		return
+	var stream := try_load_sound(path)
+	if stream != null:
+		play_sound_at_position(stream, node.global_position, volume_db, pitch_scale, 60.0)
+
 func play_sound_at_position(sound: AudioStream, position: Vector3, volume_db: float = 0.0, pitch_scale: float = 1.0, max_distance: float = 50.0) -> void:
 	if not sound:
 		return

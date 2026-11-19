@@ -4,27 +4,135 @@
 Place a TTF font file at: `assets/fonts/DeterminationMono.ttf` (see FONT_PATHS in `scripts/ui/ut_style.gd`)
 Recommended: Determination Mono (the Undertale font). A system monospace font is used until then.
 
+## UI sizes
+One ladder in `scripts/ui/ut_style.gd` (`TEXT_TITLE`, `TEXT_DISPLAY`,
+`TEXT_VICTORY`, `TEXT_HEADING`, `TEXT_MENU`, `TEXT_SUBTITLE`, `TEXT_ITEM`,
+`TEXT_BODY`, `TEXT_SMALL`, `TEXT_HINT`, `TEXT_MICRO`) is used by every menu, the
+HUD and the animation editor. Use those names instead of pixel numbers, and
+`UI_SCALE` there makes the whole interface bigger or smaller in one place.
+
+## Sky and lighting
+Maps are lit per biome at load (`scripts/BiomeLook.gd`, sky shader in
+`assets/shaders/biome_sky.gdshader`), so no files are required here. To use a
+painted sky instead of the procedural one, put a 2:1 equirectangular PNG at
+`assets/sky/<biome>.png` and set that biome's `sky.panorama` in `BiomeLook`.
+
+## Item models
+`resources/items/models.json` has one slot per held item and per floor pickup
+(`scripts/ItemModels.gd`). Put a scene path in `model`, or drop `<id>.glb` in
+`assets/3DModels/Items&Powers/` (or `.../Weapons/`) and leave the slot empty.
+Scale, rotation (degrees) and offset (metres) are per slot; held items are
+turned to point -Z, pickups are seated on the floor. Empty slots keep the
+built-in stand-ins, so nothing goes invisible while you fill them in. The
+animation editor's HELD ITEM panel has a MODEL... button that writes this file
+for you: pick a model for a slot and it is used in game straight away.
+
+Assigned so far: `toy_knife` -> `assets/3DModels/Items&Powers/Weapons/Toy
+Knife/toy_knife.glb`, converted from `replacementassets/models/Real Knife and
+Toy Knife/knife.pmx`. MMD units are roughly eight times metres, hence
+`scale: 0.09` (0.35 m blade overall). `real_knife_rip.glb` is converted and
+parked in `Weapons/Real Knife/` for whenever a slot wants it.
+
+## UI art
+Cut from the rip sheets in `replacementassets/sprites/` by `tools/cut_sprites.py`
+(re-run it after changing a sheet; it only overwrites its own outputs):
+- `assets/ui/souls/<colour>.png` - the 16x16 human SOULs in seven colours
+  (`red_2`, `blue_2` ... are the extra frames of the same colour)
+- `assets/ui/souls/red.png` - the 20x16 menu heart, used as the UI cursor by
+  `UTStyle.heart_icon()`
+- `assets/ui/game_over.png` - the GAME OVER lettering, shown above the result
+  line when the local player loses
+
+The room sheets (`ruins`, `snowdin`, `waterfall`, `hotland`, `core`, `newhome`)
+are 2D room paintings, not tile atlases, and the effect/button sheets are hand
+labelled: each frame would have to be picked by hand, so they are not cut
+automatically and nothing references them yet.
+
 ## Music
-Optional, looped automatically if present:
-- `assets/sounds/music/menu.ogg` - title screen
+None installed, on purpose: the rip pack only has ambience loops and SFX, and
+its fire-crackle loop on the title screen was just noise. `main_menu.gd` asks
+for `assets/sounds/music/menu.ogg`; with no file there, `play_music` is a no-op
+and the menus are silent. Drop any track there and it loops automatically.
 
 ## UI sounds
-Menus, hits, heals and kills play synthesised square-wave blips until you drop
-real files in: `assets/sounds/ui_<kind>.wav` with kind = `move`, `select`,
-`back`, `hit`, `hurt`, `heal`, `kill`, `type`. Also `jump_pad.wav`, `heal.wav`.
+Installed from the rip pack (`scripts/AudioManager.gd` owns the names; a missing
+file falls back to the synthesised square-wave blip, so deleting one never
+breaks the menus):
+- `ui_move.wav`, `ui_select.wav`, `ui_back.wav` - menu navigation
+- `ui_setting.wav`, `ui_save.wav` - options: a toggle flips, settings are kept
+- `ui_loadbattle.wav` - a match starts (`GameManager.start_match`)
+- `ui_hit.wav`, `ui_hurt.wav`, `ui_heavy.wav`, `ui_heal.wav`, `ui_kill.wav` -
+  combat feedback; `ui_heavy.wav` plays instead of `ui_hurt.wav` once a hit
+  takes 30% of your HP or more
+- `ui_type.wav` - text blips (trimmed to 120 ms so they do not overlap)
+- `jump_pad.wav`, `heal.wav`, `powerup.wav` - pads and floor pickups
+- `victory.ogg`, `defeat.ogg` - results screen
+
+Any of these can be swapped file-for-file, but keep the `ui_<kind>.wav` naming:
+`AudioManager.blip(kind)` looks the file up by kind.
 
 ## Sounds
-Place the following OGG files in `assets/sounds/`:
-- `menu_music.ogg` - Main menu background music
-- `hit_confirm.wav` - Hit confirmation sound
-- `victory.ogg` - Victory fanfare
-- `defeat.ogg` - Defeat sound
-- Class-specific sounds (optional):
-  - `chara_slash.ogg`, `chara_dash.ogg`, `chara_determination.ogg`
-  - `sans_blaster.ogg`, `sans_teleport.ogg`, `sans_beam.ogg`
-  - `papyrus_bone.ogg`, `papyrus_zone.ogg`, `papyrus_special.ogg`
-  - `frisk_swing.ogg`, `frisk_heal.ogg`, `frisk_shield.ogg`
-  - `death.ogg` (shared)
+Installed: `victory.ogg`, `defeat.ogg`, the UI blips above, and the ability
+and item sounds below.
+
+### Ability and item sounds
+`assets/sounds/abilities/` holds one file per effect type, played at the caster
+by `CombatKit.cast()` through its `ABILITY_SFX` table (3D, so you hear bots
+where they stand). A missing file is silent, so a new fighter or AU kit needs no
+sound wiring:
+
+| file | used by |
+| --- | --- |
+| `slash.wav` | knife, sword swipe, dash-slash, trident, Frisk's Toy Knife |
+| `impact.wav` | generic melee, Asgore's break, soul slam |
+| `punch.wav` | Frisk's Tough Glove |
+| `pan.wav` | the Burnt Pan |
+| `gunshot.wav` | the Empty Gun and other high-damage shots |
+| `bullet.wav` | projectile bursts |
+| `soul_break.wav` | a SOUL shattering (`scripts/SoulFX.gd`) |
+| `blaster.wav` | Gaster Blasters and every beam |
+| `spear.wav` | Undyne's spear, spikes and flurry |
+| `bone.wav` | Papyrus's bone attacks and bone zones |
+| `fire.wav` | Toriel's fireballs, walls and tunnels |
+| `teleport.wav` | Sans's dodge and every teleport |
+| `dash.wav` | dashes and speed boosts |
+| `chainsaw.ogg` | Mettaton's chainsaw dash |
+| `shield.wav` | protective shields |
+| `heal.wav` | heal pulses and Mettaton's healing spin |
+| `save.wav` | Chara's SAVE / LOAD |
+| `judgement.wav` | Chara's 9999 |
+| `charge.wav` | LV20, NEO, Omega and damage boosts |
+| `star.wav` | Asriel's falling stars |
+| `vine.wav` | Flowey's vines and floor spikes |
+| `blue.wav` | Papyrus's blue SOUL, Flowey's soul wheel |
+| `spin.wav` | Asgore's trident spin |
+| `eat.wav` | eating a healing item |
+| `item.wav` | picking up a powerup |
+| `equip.wav` | choosing a weapon or armour |
+
+All cut from the rip pack with `ffmpeg`. Swap any file for another clip of the
+same name and that clip plays instead.
+
+### Per-fighter takes
+The pack also has character-specific takes on the same effect, so
+`CombatKit.KIT_SFX` overrides the shared file for one kit instead of adding a
+second name to `ABILITY_SFX`:
+
+| file | fighter and effect |
+| --- | --- |
+| `chara_knife.wav` | Chara's knife (Frisk keeps `slash.wav`) |
+| `spear_rise.wav` | Undyne's spear flurry |
+| `floweylaugh.wav` | Flowey's SOUL wheel |
+| `omegalaugh.wav` | Flowey's vine barrage |
+| `omega_transform.wav` | Flowey going Omega |
+| `blaster_hold.ogg` | Flowey's SOUL blaster (sustained beam) |
+| `spellcast.wav` | Asriel's sword swipe |
+| `asriel_charge.wav` | Asriel's fixed blaster charging |
+| `mtt_yeah.wav` | Mettaton's NEO |
+| `mtt_ohyes.ogg` | Mettaton's views buff |
+
+An effect missing from a kit's entry keeps the shared `ABILITY_SFX` file, so a
+new kit needs no audio wiring at all.
 
 ## Models
 `assets/3DModels/Characters/` holds the character meshes. There are two rig

@@ -18,6 +18,59 @@ const LAYER_ENTITY_HITBOX := 1 << 1
 const FLOWEY_WHEEL = [&"vine_barrage", &"soul_wheel", &"soul_blaster", &"soul_slam"]
 const FLOWEY_WHEEL_NAMES = ["VINE BARRAGE", "SOUL WHEEL", "GASTER BLASTER", "SOUL SLAM"]
 
+## Ability sounds: one file per effect type in assets/sounds/abilities/, so a
+## new fighter (or an AU kit) gets audio without touching this table again.
+## [file, volume_db]; a missing file is silent, never an error.
+const ABILITY_SFX := {
+	&"": [&"impact.wav", -12.0],
+	&"dash": [&"dash.wav", -12.0],
+	&"dash_slash": [&"slash.wav", -8.0],
+	&"teleport": [&"teleport.wav", -8.0],
+	&"heal_pulse": [&"heal.wav", -8.0],
+	&"bone_zone": [&"bone.wav", -8.0],
+	&"damage_boost": [&"charge.wav", -8.0],
+	&"speed_boost": [&"dash.wav", -10.0],
+	&"protective_shield": [&"shield.wav", -6.0],
+	&"charged_beam": [&"blaster.wav", -8.0],
+	&"high_damage_shot": [&"gunshot.wav", -6.0],
+	&"projectile_burst": [&"bullet.wav", -8.0],
+	&"bone_shot": [&"bone.wav", -9.0],
+	&"bone_shot_pierce": [&"bone.wav", -9.0],
+	&"bone_melee": [&"bone.wav", -9.0],
+	&"gaster_blaster": [&"blaster.wav", -8.0],
+	&"blue_soul": [&"blue.wav", -6.0],
+	&"knife": [&"slash.wav", -7.0],
+	&"punch": [&"punch.wav", -8.0],
+	&"pan_hit": [&"pan.wav", -7.0],
+	&"save_load": [&"save.wav", -5.0],
+	&"judgement": [&"judgement.wav", -4.0],
+	&"armor_wheel": [&"equip.wav", -6.0],
+	&"lv20": [&"charge.wav", -5.0],
+	&"fireball": [&"fire.wav", -9.0],
+	&"fire_wall": [&"fire.wav", -7.0],
+	&"fire_tunnel": [&"fire.wav", -7.0],
+	&"spear": [&"spear.wav", -8.0],
+	&"spear_spikes": [&"spear.wav", -7.0],
+	&"spear_flurry": [&"spear.wav", -7.0],
+	&"trident": [&"slash.wav", -6.0],
+	&"break": [&"impact.wav", -4.0],
+	&"trident_spin": [&"spin.wav", -6.0],
+	&"chainsaw_dash": [&"chainsaw.ogg", -8.0],
+	&"healing_spin": [&"heal.wav", -7.0],
+	&"neo": [&"charge.wav", -4.0],
+	&"neo_blaster": [&"blaster.wav", -9.0],
+	&"vine": [&"vine.wav", -9.0],
+	&"spike_floor": [&"vine.wav", -8.0],
+	&"omega": [&"charge.wav", -4.0],
+	&"sword_swipe": [&"slash.wav", -7.0],
+	&"blaster_fixed": [&"blaster.wav", -7.0],
+	&"falling_stars": [&"star.wav", -6.0],
+	&"vine_barrage": [&"vine.wav", -7.0],
+	&"soul_wheel": [&"blue.wav", -6.0],
+	&"soul_blaster": [&"blaster.wav", -8.0],
+	&"soul_slam": [&"impact.wav", -5.0],
+}
+
 # ------------------------------------------------------------------ state
 
 ## Called once per entity from CombatEntity.initialize().
@@ -31,7 +84,8 @@ static func init_state(e) -> void:
 		"spin_tick": 0.0,
 		"dodge_stamina": 1.0,
 		"dodge_held": false,
-		"hold_timer": 0.0,
+		"dodge_last": -100.0,
+		"tired_timer": 0.0,
 		"weapon_index": 0,
 		"weapons": [
 			{"name": "Toy Knife", "damage": 11.0, "reach": 2.6, "style": "toy_knife"},
@@ -43,6 +97,33 @@ static func init_state(e) -> void:
 		"armors": ["Bandage", "Stained Apron", "Heart Locket"],
 	}
 
+## The sound pack ships character-specific takes on the same effect - Chara's
+## knife against Frisk's, Asriel's charge against Sans's, Mettaton's voice. A
+## kit listed here plays its own clip instead of the shared one above; effects
+## missing from a kit's entry keep the shared file.
+const KIT_SFX := {
+	&"chara": {
+		&"knife": [&"chara_knife.wav", -7.0],
+	},
+	&"undyne": {
+		&"spear_flurry": [&"spear_rise.wav", -6.0],
+	},
+	&"flowey": {
+		&"soul_blaster": [&"blaster_hold.ogg", -8.0],
+		&"soul_wheel": [&"floweylaugh.wav", -8.0],
+		&"vine_barrage": [&"omegalaugh.wav", -8.0],
+		&"omega": [&"omega_transform.wav", -4.0],
+	},
+	&"asriel": {
+		&"sword_swipe": [&"spellcast.wav", -7.0],
+		&"blaster_fixed": [&"asriel_charge.wav", -8.0],
+	},
+	&"mettaton": {
+		&"neo": [&"mtt_yeah.wav", -4.0],
+		&"views_buff": [&"mtt_ohyes.ogg", -6.0],
+	},
+}
+
 static func _kit(e) -> StringName:
 	if e == null or e.class_data == null:
 		return &""
@@ -52,6 +133,20 @@ static func _gm(e):
 	if e == null or not e.is_inside_tree():
 		return null
 	return e.get_tree().root.get_node_or_null("GameManager")
+
+## Plays an ability's sound at the caster (3D, so bots are heard where they
+## are). Silent when the file is missing.
+static func _ability_sound(e, effect: StringName, offset_db: float = 0.0, pitch: float = 1.0) -> void:
+	if e == null or not is_instance_valid(e):
+		return
+	var entry: Array = ABILITY_SFX.get(effect, [])
+	var own: Dictionary = KIT_SFX.get(_kit(e), {})
+	if own.has(effect):
+		entry = own[effect]
+	if entry.is_empty():
+		return
+	AudioManager.play_sfx_at("res://assets/sounds/abilities/%s" % String(entry[0]), e,
+		float(entry[1]) + offset_db, pitch)
 
 static func _ui_message(e, text: String) -> void:
 	if e == null or not e.is_inside_tree():
@@ -125,6 +220,7 @@ static func wheel_choose(e, slot: StringName, idx: int) -> void:
 				return
 			idx = clampi(idx, 0, weapons.size() - 1)
 			e.kit_state["weapon_index"] = idx
+			AudioManager.play_if_present("res://assets/sounds/abilities/equip.wav", -8.0)
 			if e.is_local_player:
 				_ui_message(e, "* Equipped the %s." % String(weapons[idx].get("name", "weapon")))
 		&"secondary":
@@ -134,6 +230,7 @@ static func wheel_choose(e, slot: StringName, idx: int) -> void:
 			idx = clampi(idx, 0, armors.size() - 1)
 			var old := int(e.kit_state.get("armor_index", 0))
 			e.kit_state["armor_index"] = idx
+			AudioManager.play_if_present("res://assets/sounds/abilities/equip.wav", -8.0)
 			if idx == 2 and old != 2:
 				e.apply_shield(25.0, 0.0)
 			if e.is_local_player:
@@ -204,9 +301,23 @@ static func _tick_dots(e, delta: float) -> void:
 			e.broken_slot = &""
 
 static func _tick_sans(e, delta: float) -> void:
-	# Holding the dodge button skips recovery; letting go refills the stamina.
-	if not bool(e.kit_state.get("dodge_held", false)):
-		e.kit_state["dodge_stamina"] = minf(float(e.kit_state.get("dodge_stamina", 1.0)) + 0.30 * delta, 1.0)
+	# TIRED: no dodging until it wears off, then he gets his breath back in
+	# one go (a fresh bar, so the next exchange starts fair).
+	var tired: float = float(e.kit_state.get("tired_timer", 0.0))
+	if tired > 0.0:
+		tired = maxf(tired - delta, 0.0)
+		e.kit_state["tired_timer"] = tired
+		if tired <= 0.0:
+			e.kit_state["dodge_stamina"] = 1.0
+			if e.is_local_player:
+				_ui_message(e, "* sans got his second wind.")
+	else:
+		# Stamina comes back once he has gone a moment without dodging.
+		# Standing in the stance does not cost anything; only dodges do.
+		var since: float = Time.get_ticks_msec() / 1000.0 - float(e.kit_state.get("dodge_last", -100.0))
+		if since > e.class_data.param("stamina_regen_delay", 1.5):
+			e.kit_state["dodge_stamina"] = minf(float(e.kit_state.get("dodge_stamina", 1.0))
+					+ e.class_data.param("stamina_regen", 0.25) * delta, 1.0)
 	e.kit_state["dodge_held"] = false
 
 static func _tick_frisk(e, delta: float) -> void:
@@ -290,6 +401,12 @@ static func _update_form_body(e) -> void:
 		anim.set_form(e.form)
 
 ## Damage hook. Returns the amount to apply, or -1 to cancel the hit entirely.
+##
+## Sans's dodge only ever fires here, when a hit is actually about to land:
+##   * holding the dodge button (the stance) dodges every hit, for stamina;
+##   * not holding it, he still dodges once on his own, on a long cooldown.
+## Each dodge costs stamina. Run the bar dry and he is TIRED: slowed, unable
+## to dodge at all, and the next hit lands (on 1 HP, that is the kill).
 static func before_damage(e, amount: float, source) -> float:
 	if e == null or e.class_data == null or amount <= 0.0:
 		return amount
@@ -297,44 +414,91 @@ static func before_damage(e, amount: float, source) -> float:
 		return amount
 	if source == null or source == e or not is_instance_valid(source):
 		return amount
-	var now := Time.get_ticks_msec() / 1000.0
-	if now < float(e.kit_state.get("dodge_ready", 0.0)):
+	if is_tired(e):
 		return amount
-	_sans_dodge(e, source)
+	var now := Time.get_ticks_msec() / 1000.0
+	var stance := is_dodge_stance(e)
+	if not stance and now < float(e.kit_state.get("dodge_ready", 0.0)):
+		return amount
+	_sans_dodge(e, source, stance)
 	return -1.0
 
-static func _sans_dodge(e, source) -> void:
+static func _sans_dodge(e, source, stance: bool) -> void:
 	if not e.is_inside_tree() or not is_instance_valid(source):
 		return
+	# Sidestep across the line of fire rather than straight back along it, so
+	# a dodge actually gets him out of the way of the next shot. The stance
+	# uses the way he is steering if he is steering.
 	var away: Vector3 = e.global_position - source.global_position
 	away.y = 0.0
 	if away.length() < 0.1:
 		away = -e.global_basis.z
 	away = away.normalized()
-	_sans_blink(e, away, e.class_data.param("dodge_distance", 6.0), e.class_data.param("dodge_invuln", 0.4))
-	e.kit_state["dodge_ready"] = Time.get_ticks_msec() / 1000.0 + e.class_data.param("dodge_cooldown", 1.2)
+	var dir := away.cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0) + away * 0.35
+	if stance:
+		var wish: Vector3 = e.get("wish_dir") if e.get("wish_dir") != null else Vector3.ZERO
+		wish.y = 0.0
+		if wish.length() > 0.1:
+			dir = wish
+	var now := Time.get_ticks_msec() / 1000.0
+	var stamina: float = float(e.kit_state.get("dodge_stamina", 1.0))
+	var cost: float = e.class_data.param("dodge_cost", 0.26)
+	var distance: float = e.class_data.param("dodge_distance", 5.5)
+	if stamina < 0.35:
+		distance *= 0.7   # winded: shorter hops
+	_sans_blink(e, dir, distance, e.class_data.param("dodge_invuln", 0.35))
+	e.kit_state["dodge_last"] = now
+	e.kit_state["dodge_ready"] = now + e.class_data.param("dodge_cooldown", 2.6)
+	stamina = maxf(stamina - cost, 0.0)
+	e.kit_state["dodge_stamina"] = stamina
+	if stamina <= 0.001:
+		_make_tired(e)
 
-## Hold-to-dodge: Sans blinks repeatedly while the button is held, and tires
-## out if he keeps it up. Tired dodges are slower and shorter, never disabled.
-static func manual_dodge(e, wish: Vector3, delta: float) -> bool:
+## Out of stamina: a debuff he has to wait out.
+static func _make_tired(e) -> void:
+	var seconds: float = e.class_data.param("tired_seconds", 4.0)
+	e.kit_state["tired_timer"] = seconds
+	e.kit_state["dodge_stamina"] = 0.0
+	e.kit_state["dodge_stance"] = false
+	SoulFX.ring(e, e.global_position + Vector3.UP * 0.1, Color(0.55, 0.55, 0.7, 1.0), 2.2)
+	if e.is_local_player:
+		_ui_message(e, "* sans is getting tired. (no dodging for %ds)" % int(seconds))
+	else:
+		GameManager.announce("* %s is getting tired." % String(e.get("display_name")), Color(0.6, 0.8, 1.0))
+
+static func is_tired(e) -> bool:
+	return e != null and e.kit_state != null and float(e.kit_state.get("tired_timer", 0.0)) > 0.0
+
+## True while Sans is holding the dodge button this frame (or last frame).
+static func is_dodge_stance(e) -> bool:
+	return e != null and e.kit_state != null and bool(e.kit_state.get("dodge_stance", false)) \
+			and not is_tired(e)
+
+## Called every physics frame with whether the dodge button is held. Holding
+## it puts Sans in his dodge stance: he moves a little slower and will blink
+## away from the next hit that would land. It never teleports him by itself.
+static func manual_dodge(e, _wish: Vector3, _delta: float) -> bool:
 	if e == null or not is_instance_valid(e) or e.is_dead or e.class_data == null:
 		return false
-	if _kit(e) != &"sans" or not e.is_inside_tree():
+	if _kit(e) != &"sans":
 		return false
 	e.kit_state["dodge_held"] = true
-	var stamina: float = clampf(float(e.kit_state.get("dodge_stamina", 1.0)), 0.0, 1.0)
-	var interval: float = 0.30 if stamina > 0.35 else lerpf(0.36, 0.95, 1.0 - stamina / 0.35)
-	var wait: float = float(e.kit_state.get("hold_timer", 0.0)) - delta
-	if wait > 0.0:
-		e.kit_state["hold_timer"] = wait
-		return false
-	var dir := Vector3(wish.x, 0.0, wish.z)
-	if dir.length() < 0.1:
-		dir = _away_from_threat(e)
-	_sans_blink(e, dir, 3.8 if stamina > 0.15 else 2.2, 0.32)
-	e.kit_state["hold_timer"] = interval
-	e.kit_state["dodge_stamina"] = maxf(stamina - 0.16, 0.0)
-	return true
+	e.kit_state["dodge_stance"] = not is_tired(e)
+	return false
+
+## Clears the stance when the button is let go (player.gd calls this).
+static func release_dodge(e) -> void:
+	if e != null and e.kit_state != null:
+		e.kit_state["dodge_stance"] = false
+
+## On respawn: a fresh bar and no leftover debuff.
+static func reset_sans(e) -> void:
+	if e == null or e.kit_state == null:
+		return
+	e.kit_state["dodge_stamina"] = 1.0
+	e.kit_state["tired_timer"] = 0.0
+	e.kit_state["dodge_stance"] = false
+	e.kit_state["dodge_ready"] = 0.0
 
 static func _away_from_threat(e) -> Vector3:
 	var nearest = null
@@ -409,6 +573,7 @@ static func cast(e, slot: StringName, dir: Vector3, point: Vector3, target) -> v
 		return
 
 	var effect: StringName = _effect_of(e, slot)
+	_ability_sound(e, effect)
 	_resolve(e, slot, effect, dir, point, target)
 
 static func _effect_of(e, slot: StringName) -> StringName:
@@ -488,10 +653,14 @@ static func _resolve(e, slot: StringName, effect: StringName, dir: Vector3, poin
 
 		# ---- Sans ----
 		&"bone_shot":
-			_shoot(e, dir, e.class_data.primary_projectile_speed, e.class_data.primary_damage,
-				reach, 1.2, &"karma", e.class_data.param("karma_dps", 2.6))
+			_side_bone(e, dir, point, reach)
 		&"gaster_blaster":
-			_beam(e, dir, e.class_data.param("blaster_dps", 70.0), maxf(duration, 0.8), reach, true)
+			# The blaster hangs above his head and fires down at the aim point.
+			var overhead: float = float(e.class_data.get("rigged_height")) \
+					+ e.class_data.param("blaster_overhead", 0.9)
+			var top: Vector3 = e.global_position + Vector3.UP * maxf(overhead, 2.2)
+			_beam_at(e, top, _aim_toward(e, top, dir, point),
+				e.class_data.param("blaster_dps", 70.0), maxf(duration, 0.8), reach)
 			e.spawn_cast_ring(Color(0.4, 0.8, 1.0, 1.0), 3.0)
 
 		# ---- Papyrus ----
@@ -588,7 +757,7 @@ static func _resolve(e, slot: StringName, effect: StringName, dir: Vector3, poin
 		&"sword_swipe":
 			_melee(e, dir, e.class_data.primary_range, e.class_data.primary_damage)
 		&"blaster_fixed":
-			_beam(e, dir, value, maxf(duration, 0.9), reach, false)
+			_asriel_blasters(e, dir, point, value, maxf(duration, 0.9), reach)
 		&"falling_stars":
 			_asriel_stars(e)
 		_:
@@ -672,10 +841,18 @@ static func _shoot(e, dir: Vector3, speed: float, dmg: float, reach: float,
 static func _shoot_scene(e, scene, dir: Vector3, speed: float, dmg: float, reach: float,
 		scale: float = 1.0, hit_kind: StringName = &"", hit_value: float = 0.0,
 		pierce: int = 0) -> Node:
+	var origin: Vector3 = e.global_position + Vector3.UP * 1.25
+	return _shoot_from(e, scene, origin + dir * 0.7, dir, speed, dmg, reach, scale,
+		hit_kind, hit_value, pierce)
+
+## Fires [param scene] from an explicit point, for shots that don't leave the
+## caster's chest (Sans's side bones).
+static func _shoot_from(e, scene, origin: Vector3, dir: Vector3, speed: float, dmg: float,
+		reach: float, scale: float = 1.0, hit_kind: StringName = &"",
+		hit_value: float = 0.0, pierce: int = 0) -> Node:
 	if scene == null:
 		return null
-	var origin: Vector3 = e.global_position + Vector3.UP * 1.25
-	var p = e._launch_projectile(scene, origin + dir * 0.7, dir, speed,
+	var p = e._launch_projectile(scene, origin, dir, speed,
 		dmg * e.attack_multiplier(), reach, e.class_data.get("projectile_color"), scale)
 	if p != null:
 		p.hit_effect = hit_kind
@@ -759,6 +936,12 @@ static func _fire_tunnel(e, dir: Vector3, dps: float, duration: float) -> void:
 		_place_zone(e, start + dir * (2.0 + float(i) * 1.9), dps, duration, 2.1)
 
 static func _beam(e, dir: Vector3, dps: float, duration: float, reach: float, follow: bool) -> void:
+	_beam_at(e, e.global_position + Vector3.UP * 1.25, dir, dps, duration, reach, follow)
+
+## Fires a beam from an explicit point. Used for the chest-height beams (which
+## can follow the caster) and for blasters that sit beside or above him.
+static func _beam_at(e, origin: Vector3, dir: Vector3, dps: float, duration: float,
+		reach: float, follow: bool = false) -> void:
 	var scene = load("res://scenes/projectiles/charged_beam.tscn")
 	if scene == null:
 		return
@@ -768,12 +951,23 @@ static func _beam(e, dir: Vector3, dps: float, duration: float, reach: float, fo
 		beam.beam_color = tint
 	if follow:
 		beam.follow = e
-	e._spawn_node_at(beam, e.global_position + Vector3.UP * 1.25)
+	e._spawn_node_at(beam, origin)
 	var up := Vector3.UP
 	if absf(dir.normalized().dot(Vector3.UP)) > 0.99:
 		up = Vector3.RIGHT
 	beam.look_at(beam.global_position + dir, up)
 	beam.call_deferred("initialize", dps * e.attack_multiplier(), duration, reach, e)
+
+## Direction from a blaster's muzzle to the aimed point, falling back to the
+## aim direction when the point is on the caster.
+static func _aim_toward(e, origin: Vector3, dir: Vector3, point: Vector3) -> Vector3:
+	var aim: Vector3 = point
+	if aim.distance_to(e.global_position) < 1.5:
+		aim = e.global_position + dir * 12.0
+	var to: Vector3 = aim - origin
+	if to.length() < 0.5:
+		return dir
+	return to.normalized()
 
 static func _high_damage_shot(e, dir: Vector3, dmg: float, reach: float) -> void:
 	var scene = e.class_data.special_projectile_scene
@@ -801,6 +995,8 @@ static func _entities_in_radius(e, at: Vector3, radius: float) -> Array:
 			continue
 		if ent.get("is_dead") == null or ent.is_dead:
 			continue
+		if e.is_friend(ent):
+			continue
 		out.append(ent)
 	return out
 
@@ -811,10 +1007,48 @@ static func _living_enemies(e) -> Array:
 		return out
 	for ent in gm.all_entities:
 		if ent != e and is_instance_valid(ent) and ent.get("is_dead") != null and not ent.is_dead:
+			if e.is_friend(ent):
+				continue
 			out.append(ent)
 	return out
 
 # ------------------------------------------------------------------ kits
+
+## Asriel: a blaster on each side of him, the two beams crossing on the aim
+## point. Damage is split between them, so the pair hits as hard as one blaster.
+static func _asriel_blasters(e, dir: Vector3, point: Vector3, dps: float,
+		duration: float, reach: float) -> void:
+	var right: Vector3 = e.global_basis.x
+	right.y = 0.0
+	right = right.normalized() if right.length() > 0.01 else Vector3.RIGHT
+	var chest: float = clampf(float(e.class_data.get("rigged_height")) * 0.55, 0.8, 2.2)
+	var side: float = e.class_data.param("blaster_side", 1.6)
+	for s in [-1.0, 1.0]:
+		var origin: Vector3 = e.global_position + right * side * s + Vector3.UP * chest
+		_beam_at(e, origin, _aim_toward(e, origin, dir, point), dps * 0.5, duration, reach)
+
+## Sans: the bone slides in flat from alternating sides instead of flying
+## straight out of his hand, so consecutive shots cross from left and right.
+static func _side_bone(e, dir: Vector3, point: Vector3, reach: float) -> void:
+	var right: Vector3 = e.global_basis.x
+	right.y = 0.0
+	right = right.normalized() if right.length() > 0.01 else Vector3.RIGHT
+	var side: float = -float(e.kit_state.get("bone_side", 1.0))
+	e.kit_state["bone_side"] = side
+	var origin: Vector3 = e.global_position + right * side * e.class_data.param("bone_side", 1.2) \
+			+ Vector3.UP * e.class_data.param("bone_height", 0.45)
+	var flat := Vector3(point.x - origin.x, 0.0, point.z - origin.z)
+	if flat.length() < 1.0:
+		flat = Vector3(dir.x, 0.0, dir.z)
+	if flat.length() < 0.01:
+		flat = -e.global_basis.z
+	flat = flat.normalized()
+	var bone = _shoot_from(e, _shot_scene(e), origin, flat, e.class_data.primary_projectile_speed,
+		e.class_data.primary_damage, reach, 1.2, &"karma", e.class_data.param("karma_dps", 2.6))
+	if bone != null:
+		# Barrel roll: locked to the flight path, but turning, so it reads as a
+		# thrown bone rather than a model sliding along the floor.
+		bone.set(&"model_spin", e.class_data.param("bone_spin", 9.0))
 
 ## Papyrus: melee bone (generic _melee), piercing bone, blue SOUL slam.
 
@@ -870,9 +1104,16 @@ static func _frisk_weapons(e, dir: Vector3) -> void:
 	var dmg: float = float(w.get("damage", 10.0)) * e.attack_multiplier()
 	if bool(w.get("ranged", false)):
 		_shoot(e, dir, 72.0, dmg, float(w.get("reach", 26.0)), 1.0)
+		_ability_sound(e, &"high_damage_shot")
 	else:
 		var kind: StringName = &"burn" if w.has("burn") else &""
 		_melee(e, dir, float(w.get("reach", 2.6)), dmg, kind, float(w.get("burn", 0.0)))
+		# Each weapon sounds like itself: blade, glove punch or the Burnt Pan.
+		var swing: StringName = &"knife"
+		match String(w.get("style", "")):
+			"tough_glove": swing = &"punch"
+			"burnt_pan": swing = &"pan_hit"
+		_ability_sound(e, swing)
 	if e.is_local_player:
 		_ui_message(e, "* You used the %s." % String(w.get("name", "weapon")))
 		e.spawn_cast_ring(Color(0.75, 0.9, 1.0, 1.0), 1.6)
@@ -976,6 +1217,7 @@ static func _flowey_wheel(e, dir: Vector3, point: Vector3, target) -> void:
 		idx = (idx + 1) % FLOWEY_WHEEL.size()
 		e.kit_state["wheel_index"] = idx
 	var effect: StringName = FLOWEY_WHEEL[idx]
+	_ability_sound(e, effect)
 	match effect:
 		&"vine_barrage":
 			for i in 9:

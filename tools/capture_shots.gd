@@ -10,6 +10,7 @@ extends Node
 ## Writes to res://_shots/ and res://assets/ui/maps/.
 
 const MapList := preload("res://scripts/map_list.gd")
+const BiomeLook := preload("res://scripts/BiomeLook.gd")
 const CharacterAnimatorScript := preload("res://scripts/anim/character_animator.gd")
 
 const VIEWS := {
@@ -18,13 +19,20 @@ const VIEWS := {
 	&"waterfall": [Vector3(38, 20, 44), Vector3(-12, 2, -2)],
 	&"new_home": [Vector3(26, 24, 52), Vector3(0, 2, -12)],
 	&"judgement_hall": [Vector3(-66, 13, 16), Vector3(20, 4, -4)],
+	&"hotland_core": [Vector3(-8, 24, 52), Vector3(-20, 2, 4)],
+	&"snowdin_delivery": [Vector3(-60, 22, 44), Vector3(-30, 3, 6)],
+	&"ruins_granary": [Vector3(-30, 22, 44), Vector3(0, 1, 0)],
+	&"snowdin_granary": [Vector3(30, 22, 44), Vector3(0, 1, 0)],
+	&"new_home_granary": [Vector3(-30, 22, -44), Vector3(0, 1, 0)],
+	&"waterfall_badlands": [Vector3(34, 20, 44), Vector3(0, -1, 0)],
+	&"judgement_badlands": [Vector3(-34, 20, 44), Vector3(0, 1, 0)],
 }
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://_shots"))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/ui/maps"))
 	await _frames(3)
-	for m in MapList.MAPS:
+	for m in MapList.all():
 		await _shoot_map(m)
 	await _shoot_lineup()
 	await _shoot_menus()
@@ -46,6 +54,8 @@ func _save(path: String) -> Image:
 func _shoot_map(m: Dictionary) -> void:
 	var arena: Node3D = load(m["scene"]).instantiate()
 	add_child(arena)
+	# Previews show the same biome lighting the match will.
+	BiomeLook.apply(arena, m["id"])
 	var cam := Camera3D.new()
 	cam.fov = 70
 	arena.add_child(cam)

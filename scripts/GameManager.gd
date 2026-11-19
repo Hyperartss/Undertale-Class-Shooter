@@ -2,6 +2,13 @@ extends Node
 class_name GameManagerClass
 
 const MapList := preload("res://scripts/map_list.gd")
+const BiomeLook := preload("res://scripts/BiomeLook.gd")
+const MatchModeScript := preload("res://scripts/MatchMode.gd")
+
+## Team ids. -1 is free-for-all (deathmatch).
+const TEAM_BLUE := 0
+const TEAM_RED := 1
+const TEAM_NAMES: Array[String] = ["BLUE", "RED"]
 
 ## Match configuration. start_match() refreshes these from Settings (the match
 ## setup screen), so the values here are only the fallbacks tests start from.
@@ -12,8 +19,19 @@ const MapList := preload("res://scripts/map_list.gd")
 @export var respawn_time: float = 3.0
 @export var bot_count: int = 5
 @export var default_camera_third_person: bool = true
+## deathmatch / capture_points / payload, refreshed from Settings.
+var game_mode: StringName = &"deathmatch"
 ## 0 = easy, 1 = normal, 2 = hard (see Settings.Difficulty).
 var bot_difficulty: int = 1
+
+## Objective controller for the current match (see scripts/MatchMode.gd). Null
+## in menus and while a deathmatch is being set up. Untyped on purpose: see the
+## parse-order conventions in README.md.
+var mode = null
+## Team scores for the objective modes; index 0 is BLUE, 1 RED.
+var team_scores: Array[int] = [0, 0]
+## Winning team of the last match, or -2 when nobody won / not a team mode.
+var winning_team: int = -2
 
 ## The loaded map, its play bounds (anything outside is put back on a spawn).
 var current_arena: Node3D = null
@@ -41,6 +59,24 @@ signal entity_spawned(entity: CharacterBody3D)
 signal entity_died(victim_id: int, killer_id: int)
 signal score_updated(entity_id: int, kills: int, deaths: int)
 signal state_changed(new_state: MatchState)
+signal team_score_updated(blue: int, red: int)
+signal objective_message(text: String, color: Color)
+## A big centre-screen call-out: the countdown, FIGHT!, OVERTIME, first blood.
+signal banner(text: String, color: Color, hold: float)
+
+## Seconds of countdown before a match goes live. Everyone can move (a Quake
+## warm-up) but nobody can attack or be hurt until it reaches zero.
+@export var prematch_seconds: float = 4.0
+var prematch_left: float = 0.0
+## True once the clock has run out but the match is still undecided (TF2).
+var overtime: bool = false
+const OVERTIME_CAP: float = 120.0
+var _overtime_left: float = 0.0
+var _first_blood: bool = false
+var _intro_banner: String = ""
+var _time_calls: Array[int] = []
+const UT_YELLOW := Color(1.0, 1.0, 0.0, 1.0)
+const UT_RED := Color(1.0, 0.25, 0.25, 1.0)
 
 func _ready() -> void:
 	_load_class_data()
@@ -141,6 +177,100 @@ func _apply_match_settings() -> void:
 	match_time_seconds = settings.time_limit_minutes * 60
 	bot_count = settings.bot_count
 	bot_difficulty = settings.bot_difficulty
+	game_mode = StringName(settings.game_mode)
+
+func is_team_mode() -> bool:
+	return game_mode != &"deathmatch"
+
+func get_team_score(team: int) -> int:
+	if team < 0 or team >= team_scores.size():
+		return 0
+	return team_scores[team]
+
+func add_team_score(team: int, amount: int) -> void:
+	if team < 0 or team >= team_scores.size():
+		return
+	team_scores[team] += amount
+	emit_signal("team_score_updated", team_scores[TEAM_BLUE], team_scores[TEAM_RED])
+
+func get_team_name(team: int) -> String:
+	if team < 0 or team >= TEAM_NAMES.size():
+		return "-"
+	return TEAM_NAMES[team]
+
+## A short Undertale-style line in the centre of the HUD (objective changes).
+func announce(text: String, color: Color = Color.WHITE) -> void:
+	emit_signal("objective_message", text, color)
+
+## Creates the mode controller for a fresh match and builds its objective.
+func _setup_mode() -> void:
+	if mode != null and is_instance_valid(mode):
+		mode.queue_free()
+	mode = MatchModeScript.new()
+	mode.name = "MatchMode"
+	mode.configure(game_mode, self)
+	get_tree().current_scene.add_child(mode)
+	# setup() waits for the navmesh internally; callers don't need to await it.
+	mode.setup()
+
+func show_banner(text: String, color: Color = Color.WHITE, hold: float = 1.2) -> void:
+	emit_signal("banner", text, color, hold)
+
+## False during the pre-match countdown: attacks and damage are switched off.
+func is_combat_live() -> bool:
+	return prematch_left <= 0.0
+
+func _process(delta: float) -> void:
+	if current_state != MatchState.MATCH_RUNNING:
+		return
+	if prematch_left > 0.0:
+		_tick_prematch(delta)
+		return
+	if mode != null and is_instance_valid(mode):
+		mode.tick(delta)
+	if current_state != MatchState.MATCH_RUNNING:
+		return
+	_tick_time_calls()
+	if overtime:
+		_overtime_left -= delta
+		if _overtime_left <= 0.0 or not _wants_overtime():
+			_finish_on_time()
+
+func _tick_prematch(delta: float) -> void:
+	var before := int(ceil(prematch_left))
+	prematch_left -= delta
+	if _intro_banner != "" and prematch_left < prematch_seconds - 0.3:
+		show_banner(_intro_banner, UT_YELLOW, 0.55)
+		_intro_banner = ""
+	if prematch_left <= 0.0:
+		prematch_left = 0.0
+		_start_match_timer()
+		show_banner("* FIGHT!", UT_YELLOW, 1.0)
+		AudioManager.blip("kill", -8.0)
+		for e in all_entities:
+			if is_instance_valid(e) and e.has_method(&"end_spawn_protection"):
+				e.invuln_timer = 1.0
+	elif int(ceil(prematch_left)) != before:
+		show_banner(str(int(ceil(prematch_left))), Color.WHITE, 0.8)
+		AudioManager.blip("type", -10.0)
+
+## "60 seconds remain" and friends, once each.
+func _tick_time_calls() -> void:
+	if overtime or _match_timer == null or not is_instance_valid(_match_timer):
+		return
+	var left := _match_timer.time_left
+	for mark in [60, 30, 10]:
+		if left <= float(mark) and left > float(mark) - 1.0 and not _time_calls.has(mark) \
+				and match_time_seconds > mark:
+			_time_calls.append(mark)
+			announce("* %d seconds remain." % mark, UT_YELLOW if mark > 10 else UT_RED)
+
+## Adds time to the running match clock (payload checkpoints).
+func add_match_time(seconds: float) -> void:
+	if _match_timer == null or not is_instance_valid(_match_timer) or overtime:
+		return
+	_match_timer.start(_match_timer.time_left + seconds)
+	_time_calls.clear()
 
 ## The scene to load: an explicit arena_scene_path wins, otherwise the map
 ## picked in Settings.
@@ -154,7 +284,10 @@ func get_selected_map_scene() -> String:
 func start_match(selected_class) -> void:
 	_apply_match_settings()
 	current_state = MatchState.MATCH_RUNNING
+	team_scores = [0, 0]
+	winning_team = -2
 	emit_signal("state_changed", current_state)
+	emit_signal("team_score_updated", 0, 0)
 
 	await _ensure_arena()
 
@@ -164,10 +297,25 @@ func start_match(selected_class) -> void:
 		emit_signal("state_changed", current_state)
 		return
 
+	overtime = false
+	_overtime_left = 0.0
+	_first_blood = false
+	_time_calls.clear()
+	# Team modes use a slightly longer respawn so a won fight buys ground.
+	respawn_time = 5.0 if is_team_mode() else 3.0
+
+	_setup_mode()
 	_spawn_local_player(selected_class)
 	_spawn_bots()
-	_start_match_timer()
+	prematch_left = maxf(prematch_seconds, 0.0)
+	if prematch_left > 0.0:
+		# Shown a beat later by _tick_prematch(): the HUD does not exist yet.
+		var title := current_map_name.to_upper() if current_map_name != "" else "BATTLE"
+		_intro_banner = "* %s\n* %s" % [title, mode.mode_title()]
+	else:
+		_start_match_timer()
 
+	AudioManager.blip("loadbattle", -6.0)
 	emit_signal("match_started")
 
 ## Loads the arena scene into the current scene if it isn't already there,
@@ -186,6 +334,9 @@ func _ensure_arena() -> void:
 	arena.name = "Arena"
 	current_arena = arena
 	get_tree().current_scene.add_child(arena)
+	# Biome sky, sun, fog and SSAO/SSIL, applied here so every map (including
+	# custom ones) is lit without editing the generated scenes.
+	BiomeLook.apply(arena, BiomeLook.id_for_path(path))
 
 	# arena.gd registers spawn points in its own _ready(), which needs one frame.
 	await get_tree().process_frame
@@ -199,6 +350,13 @@ func _clear_entities() -> void:
 	all_entities.clear()
 	local_player = null
 	scoreboard.clear()
+	if mode != null and is_instance_valid(mode):
+		mode.queue_free()
+	mode = null
+	team_scores = [0, 0]
+	winning_team = -2
+	overtime = false
+	prematch_left = 0.0
 	if current_arena != null and is_instance_valid(current_arena):
 		current_arena.queue_free()
 	current_arena = null
@@ -214,7 +372,7 @@ func _clear_entities() -> void:
 	UIManager.close_overlays()
 
 func _spawn_local_player(class_data) -> void:
-	var spawn_point = pick_spawn_point(null)
+	var spawn_point = pick_spawn_point(null, TEAM_BLUE if is_team_mode() else -1)
 	if not spawn_point:
 		push_error("No spawn points available!")
 		return
@@ -229,6 +387,8 @@ func _spawn_local_player(class_data) -> void:
 	# The player body never rotates (the camera rig and model carry the yaw),
 	# so the spawn's facing becomes the starting look direction instead.
 	player.set(&"spawn_yaw", spawn_point.global_rotation.y)
+	# The human is always on BLUE (the attackers, in payload).
+	player.set(&"team", TEAM_BLUE if is_team_mode() else -1)
 	var settings = get_node_or_null(^"/root/Settings")
 	player.display_name = settings.player_name if settings != null else "YOU"
 
@@ -246,13 +406,16 @@ func _spawn_bots() -> void:
 	# three Sanses; reshuffle once the whole roster has been used.
 	var deck: Array = []
 	var name_counts: Dictionary = {}
+	# Alternate teams so the lobby is balanced: RED gets the odd bot, BLUE the
+	# even ones, which pairs with the human on BLUE.
+	var next_team := TEAM_RED
 	
 	for i in range(bot_count):
 		if deck.is_empty():
 			deck = available_classes.duplicate()
 			deck.shuffle()
 		var class_data = deck.pop_back()
-		var spawn_point = pick_spawn_point(null)
+		var spawn_point = pick_spawn_point(null, next_team if is_team_mode() else -1)
 		if not spawn_point:
 			continue
 		
@@ -265,6 +428,8 @@ func _spawn_bots() -> void:
 		get_tree().current_scene.add_child(bot)
 		bot.global_position = spawn_point.global_position
 		bot.rotation.y = spawn_point.global_rotation.y
+		bot.team = next_team if is_team_mode() else -1
+		next_team = TEAM_RED if next_team == TEAM_BLUE else TEAM_BLUE
 
 		bot.call_deferred("initialize", class_data, false)
 		all_entities.append(bot)
@@ -273,25 +438,93 @@ func _spawn_bots() -> void:
 
 ## Picks a spawn point for [param for_entity], Quake-style: spawns far from
 ## every living opponent score best, and one of the best few is chosen at random
-## so respawns aren't predictable. Returns null if the arena isn't loaded.
-func pick_spawn_point(for_entity = null) -> Node3D:
+## so respawns aren't predictable. In team modes the choice is limited to the
+## team's own end of the map (see _team_spawn_pool). Returns null if the arena
+## isn't loaded.
+func pick_spawn_point(for_entity = null, team: int = -1) -> Node3D:
 	if spawn_points.is_empty():
 		return null
+	if for_entity != null and is_instance_valid(for_entity) and for_entity.get("team") != null:
+		team = int(for_entity.get("team"))
+	var pool: Array = _team_spawn_pool(team)
 	var others: Array = []
 	for e in all_entities:
-		if is_instance_valid(e) and e != for_entity and not e.is_dead:
-			others.append(e.global_position)
+		if not is_instance_valid(e) or e == for_entity or e.is_dead:
+			continue
+		# Only opponents push a spawn away; teammates are fine to appear beside.
+		if team >= 0 and int(e.get("team")) == team:
+			continue
+		others.append(e.global_position)
 	if others.is_empty():
-		return spawn_points.pick_random()
+		return pool.pick_random()
 	var scored: Array = []
-	for sp in spawn_points:
+	for sp in pool:
 		var nearest := INF
 		for p in others:
 			nearest = minf(nearest, sp.global_position.distance_to(p))
 		scored.append([nearest, sp])
 	scored.sort_custom(func(a, b): return a[0] > b[0])
-	var pool := mini(3, scored.size())
-	return scored[randi() % pool][1]
+	var take := mini(3, scored.size())
+	return scored[randi() % take][1]
+
+## Spawns the map tagged for [param team] ("blue" / "red" metadata), or []
+## when the map has no tags. In Payload the tags also carry a stage:
+##   BLUE uses its furthest-forward room that is open (stage <= checkpoints
+##   taken); RED uses its furthest-forward room still in play (stage >=
+##   checkpoints taken), so both sides move up the map with the cart.
+func _tagged_spawn_pool(team: int) -> Array:
+	var tag := "blue" if team == TEAM_BLUE else "red"
+	var mine: Array = []
+	for sp in spawn_points:
+		if is_instance_valid(sp) and String(sp.get_meta(&"team", "")) == tag:
+			mine.append(sp)
+	if mine.is_empty():
+		return []
+	var taken := 0
+	if game_mode == &"payload" and mode != null and is_instance_valid(mode) and mode.has_method(&"checkpoints_taken"):
+		taken = mode.checkpoints_taken()
+	var best_stage := -1
+	for sp in mine:
+		var stage := int(sp.get_meta(&"stage", 0))
+		if team == TEAM_BLUE:
+			if stage <= taken and stage > best_stage:
+				best_stage = stage
+		else:
+			if stage >= taken and (best_stage < 0 or stage < best_stage):
+				best_stage = stage
+	if best_stage < 0:
+		return mine
+	return mine.filter(func(sp): return int(sp.get_meta(&"stage", 0)) == best_stage)
+
+func _long_axis() -> int:
+	return 0 if map_bounds.size.x >= map_bounds.size.z else 2
+
+## The spawn points a team may use. BLUE owns the low end of the map's long
+## axis and RED the high end, which is also the way the payload travels (BLUE
+## pushes low to high). In payload, BLUE's spawn moves up behind the cart as it
+## advances, like TF2's forward spawns.
+func _team_spawn_pool(team: int) -> Array:
+	if not is_team_mode() or team < 0 or spawn_points.size() < 6:
+		return spawn_points
+	# Maps built for a team mode tag their spawn rooms; use those.
+	var tagged := _tagged_spawn_pool(team)
+	if not tagged.is_empty():
+		return tagged
+	var axis := _long_axis()
+	var sorted: Array = spawn_points.duplicate()
+	sorted.sort_custom(func(a, b): return a.global_position[axis] < b.global_position[axis])
+	var n := maxi(3, int(ceil(sorted.size() * 0.26)))
+	if team == TEAM_RED:
+		return sorted.slice(sorted.size() - n)
+	var pool: Array = sorted.slice(0, n)
+	if game_mode == &"payload" and mode != null and is_instance_valid(mode) and mode.has_cart():
+		var cart_v: float = mode.cart_position()[axis]
+		var behind: Array = sorted.filter(func(sp): return sp.global_position[axis] < cart_v - 8.0)
+		# Never hand BLUE the defenders' own spawn band.
+		behind = behind.filter(func(sp): return sorted.find(sp) < sorted.size() - n)
+		if behind.size() >= 3:
+			pool = behind.slice(maxi(0, behind.size() - n))
+	return pool
 
 func _get_random_spawn_point() -> Node3D:
 	if spawn_points.is_empty():
@@ -303,10 +536,15 @@ func _init_scoreboard_entry(entity: CharacterBody3D, class_data) -> void:
 	scoreboard[id] = {
 		"kills": 0,
 		"deaths": 0,
+		"team": int(entity.get("team")),
 		"class_name": class_data.class_display_name,
 		"name": String(entity.get("display_name")) if entity.get("display_name") else String(entity.name),
 		"color": class_data.soul_color,
-		"entity": entity
+		"entity": entity,
+		"streak": 0,
+		"best_streak": 0,
+		# victim id -> kills on them since they last killed us (domination)
+		"dom": {},
 	}
 
 func register_spawn_points(points) -> void:
@@ -347,6 +585,7 @@ func on_entity_death(victim, killer = null) -> void:
 	var counted_kill: bool = killer_id != -1 and killer_id != victim_id and scoreboard.has(killer_id)
 	if counted_kill:
 		scoreboard[killer_id].kills += 1
+	_track_streaks(victim_id, killer_id if counted_kill else -1)
 	
 	emit_signal("entity_died", victim_id, killer_id)
 	if counted_kill:
@@ -361,6 +600,53 @@ func on_entity_death(victim, killer = null) -> void:
 	else:
 		# Local player respawns via UI
 		UIManager.show_respawn_screen(respawn_time)
+
+## Kill streaks, first blood, domination and revenge: TF2's call-outs, spoken
+## in Undertale's voice.
+func _track_streaks(victim_id: int, killer_id: int) -> void:
+	var v: Dictionary = scoreboard[victim_id]
+	var vname := String(v.get("name", "???"))
+	var ended := int(v.get("streak", 0))
+	v["streak"] = 0
+	if killer_id == -1:
+		return
+	var k: Dictionary = scoreboard[killer_id]
+	var kname := String(k.get("name", "???"))
+	var kcol: Color = k.get("color", Color.WHITE)
+	k["streak"] = int(k.get("streak", 0)) + 1
+	var killer_entity = k.get("entity")
+	if is_instance_valid(killer_entity) and killer_entity.has_method(&"on_scored_kill"):
+		killer_entity.on_scored_kill()
+	k["best_streak"] = maxi(int(k.get("best_streak", 0)), int(k["streak"]))
+	if not _first_blood:
+		_first_blood = true
+		show_banner("* FIRST BLOOD\n* %s" % kname, UT_RED, 1.6)
+	if ended >= 3:
+		announce("* %s ended %s's streak of %d." % [kname, vname, ended], kcol)
+	match int(k["streak"]):
+		3:
+			announce("* %s is on a streak. LOVE x3." % kname, kcol)
+		5:
+			announce("* %s can't be stopped. LOVE x5." % kname, kcol)
+		8:
+			announce("* %s. In this world, it's kill or be killed. (x8)" % kname, UT_RED)
+		12:
+			announce("* %s has reached LV 20 in spirit. (x12)" % kname, UT_RED)
+	# Domination: three kills on the same fighter without an answer.
+	var kd: Dictionary = k["dom"]
+	var vd: Dictionary = v["dom"]
+	if int(vd.get(killer_id, 0)) >= 3:
+		announce("* %s got REVENGE on %s!" % [kname, vname], kcol)
+	vd[killer_id] = 0
+	kd[victim_id] = int(kd.get(victim_id, 0)) + 1
+	if int(kd[victim_id]) == 3:
+		announce("* %s is DOMINATING %s." % [kname, vname], kcol)
+
+## True when [param killer_id] currently dominates [param victim_id].
+func is_dominating(killer_id: int, victim_id: int) -> bool:
+	if not scoreboard.has(killer_id):
+		return false
+	return int(scoreboard[killer_id]["dom"].get(victim_id, 0)) >= 3
 
 func _respawn_entity(entity: CharacterBody3D) -> void:
 	await get_tree().create_timer(respawn_time).timeout
@@ -379,6 +665,9 @@ func _respawn_entity(entity: CharacterBody3D) -> void:
 func _check_win_condition(killer_id: int) -> void:
 	if current_state != MatchState.MATCH_RUNNING:
 		return
+	# Objective modes are won by the objective, not by the kill race.
+	if is_team_mode():
+		return
 	if scoreboard[killer_id].kills >= target_kills:
 		end_match(killer_id)
 
@@ -394,14 +683,51 @@ func _start_match_timer() -> void:
 	timer.start()
 	_match_timer = timer
 
-## Seconds left in the match, or 0 when no match is running.
+## Seconds left in the match, or 0 when no match is running. During the
+## countdown the full match length is reported so the clock reads right.
 func get_time_left() -> float:
+	if prematch_left > 0.0 and current_state == MatchState.MATCH_RUNNING:
+		return float(match_time_seconds)
 	if _match_timer == null or not is_instance_valid(_match_timer):
 		return 0.0
 	return _match_timer.time_left
 
 func _on_match_time_expired() -> void:
 	if current_state != MatchState.MATCH_RUNNING:
+		return
+	if _wants_overtime():
+		overtime = true
+		_overtime_left = OVERTIME_CAP
+		show_banner("* OVERTIME!", UT_RED, 1.8)
+		if is_team_mode():
+			announce("* The clock is out, but the objective is still live.", UT_RED)
+		else:
+			announce("* SUDDEN DEATH. Next kill takes it.", UT_RED)
+		return
+	_finish_on_time()
+
+## Should the match keep going past the clock? Team modes ask the objective
+## (a cart being pushed, a tied or contested point); deathmatch goes to sudden
+## death while the lead is shared.
+func _wants_overtime() -> bool:
+	if is_team_mode():
+		return mode != null and is_instance_valid(mode) and mode.wants_overtime()
+	var best := -1
+	var leaders := 0
+	for id in scoreboard:
+		var kills: int = scoreboard[id].kills
+		if kills > best:
+			best = kills
+			leaders = 1
+		elif kills == best:
+			leaders += 1
+	return leaders > 1 and scoreboard.size() > 1
+
+func _finish_on_time() -> void:
+	if current_state != MatchState.MATCH_RUNNING:
+		return
+	if is_team_mode() and mode != null and is_instance_valid(mode):
+		end_match_for_team(mode._timeout_winner())
 		return
 	var winner_id = -1
 	var max_kills = 0
@@ -411,15 +737,48 @@ func _on_match_time_expired() -> void:
 			winner_id = id
 	end_match(winner_id)
 
+## Ends the match with a team winner (objective modes). Picks a scoreboard
+## entity on that team so the existing results screen has someone to name.
+func end_match_for_team(team: int) -> void:
+	if current_state != MatchState.MATCH_RUNNING:
+		return
+	winning_team = team
+	var winner_id := -1
+	if team >= 0:
+		var local_team := int(local_player.get("team")) if is_instance_valid(local_player) else -1
+		if local_team == team and is_instance_valid(local_player):
+			winner_id = local_player.get_instance_id()
+		else:
+			for id in scoreboard:
+				var e = scoreboard[id].get("entity")
+				if is_instance_valid(e) and int(e.get("team")) == team:
+					winner_id = id
+					break
+	end_match(winner_id)
+
 func end_match(winner_id: int) -> void:
 	if current_state != MatchState.MATCH_RUNNING:
 		return
 	current_state = MatchState.RESULTS
+	overtime = false
+	prematch_left = 0.0
 	emit_signal("state_changed", current_state)
 	emit_signal("match_ended", winner_id)
+	_winners_taunt(winner_id)
 	
 	# Show results screen
 	UIManager.show_results_screen(scoreboard, winner_id)
+
+## The winning side strikes a pose as the results come up.
+func _winners_taunt(winner_id: int) -> void:
+	for e in all_entities:
+		if not is_instance_valid(e) or e.is_dead or not e.has_method(&"taunt"):
+			continue
+		var won: bool = e.get_instance_id() == winner_id
+		if is_team_mode() and winning_team >= 0:
+			won = int(e.get("team")) == winning_team
+		if won:
+			e.taunt()
 
 func return_to_main_menu() -> void:
 	current_state = MatchState.MAIN_MENU
@@ -435,6 +794,14 @@ func rematch() -> void:
 	var previous_class = local_player.class_data
 	_clear_entities()
 	start_match(previous_class)
+
+## Bots ask the mode where to go when they have no target. Null in deathmatch.
+func get_bot_objective(entity) -> Variant:
+	if mode == null or not is_instance_valid(mode) or not is_team_mode():
+		return null
+	if not mode.has_method("get_bot_objective"):
+		return null
+	return mode.get_bot_objective(entity)
 
 ## How hard bots hit the human player, by difficulty. Bots hit each other
 ## at full strength.

@@ -29,16 +29,29 @@ const CLIPS := {
 	&"idle": [3.2, true],
 	&"walk": [0.9, true],
 	&"run": [0.6, true],
+	&"jump": [0.45, false],
 	&"fall": [1.0, true],
+	&"land": [0.30, false],
 	&"attack_melee": [0.5, false],
 	&"attack_ranged": [0.4, false],
 	&"attack_heavy": [0.9, false],
 	&"cast": [0.8, false],
 	&"dash": [0.35, false],
+	# Second melee swing (a backhand), alternated with attack_melee.
+	&"attack_melee_2": [0.5, false],
+	# Flinch when hit: layered, so the legs keep running.
+	&"hurt": [0.32, false],
+	# Going limp; CharacterAnimator's fall tips the body over on top of this.
+	&"death": [0.9, false],
+	# Rising out of a crouch as the SOUL reforms.
+	&"spawn": [0.55, false],
+	# Victory flex: the taunt key, a bot after a kill, the winners at the end.
+	&"taunt": [1.7, false],
 }
 
 ## Clips that only move the upper body; they layer over the leg cycle.
-const UPPER_ONLY: Array[StringName] = [&"attack_melee", &"attack_ranged", &"attack_heavy", &"cast"]
+const UPPER_ONLY: Array[StringName] = [&"attack_melee", &"attack_melee_2", &"attack_ranged",
+		&"attack_heavy", &"cast", &"hurt"]
 
 var _skel: Skeleton3D
 var _part_bone: Dictionary = {}     # part name -> bone index
@@ -51,6 +64,7 @@ var _up_basis := Quaternion.IDENTITY
 var _copies: Array = []             # [dest bone, source bone, weight]
 var _body_height: float = 20.0
 var _center_rest: Vector3 = Vector3.ZERO
+var _bob_dir: Vector3 = Vector3.UP
 var _lower_bones: Dictionary = {}   # bone index -> true for hips, legs and their copies
 ## Key the animation editor saves this rig's edits under (its file name).
 var _model_key: StringName = &""
@@ -180,6 +194,23 @@ func _resolve(sidecar: Dictionary) -> bool:
 		if up_dir.length() > 0.001:
 			_up_basis = Quaternion(up_dir.normalized(), Vector3.UP)
 
+	# The bounce has to travel along that same "up", in the root bone's own
+	# parent frame and in the skeleton's own units. A Z-up FBX rig bounced
+	# along Y otherwise slides forward and back instead of up and down, and a
+	# sidecar measured in the source file's units (centimetres) makes that
+	# slide metres long.
+	_bob_dir = Vector3.UP
+	if _part_bone.has("hips") and _part_bone.has("head"):
+		var span := _global_rest(_part_bone["head"]).origin - _global_rest(_part_bone["hips"]).origin
+		if span.length() > 0.001:
+			_bob_dir = span.normalized()
+			# Hips to head is roughly a third of a body or more.
+			_body_height = minf(_body_height, span.length() / 0.33)
+	if root_bone >= 0:
+		var root_parent := _skel.get_bone_parent(root_bone)
+		if root_parent >= 0:
+			_bob_dir = (_global_rest(root_parent).basis.orthonormalized().inverse() * _bob_dir).normalized()
+
 	# Which side of the body each limb sits on.
 	for side in ["L", "R"]:
 		if not _part_bone.has("arm_" + side):
@@ -292,19 +323,39 @@ func _mix(a: Dictionary, b: Dictionary, f: float) -> Dictionary:
 func _pose_for(clip: StringName, t: float) -> Dictionary:
 	match clip:
 		&"idle":
+			# A slow, asymmetric weight shift: breathing in the spine, a small
+			# head turn, and relaxed arms that drift a beat behind the body.
 			var a := TAU * t
+			var sway := sin(a)
+			var breath := sin(a * 2.0)
 			return _p({
-				"spine": Vector3(0.02 + 0.015 * sin(a), 0.0, 0.0),
-				"spine2": Vector3(0.01 * sin(a + 0.5), 0.0, 0.0),
-				"head": Vector3(-0.02 - 0.012 * sin(a), 0.03 * sin(a * 0.5), 0.0),
-				"arm_L": Vector3(0.03 * sin(a + 0.4), 0.0, 0.06 + 0.02 * sin(a)),
-				"arm_R": Vector3(0.03 * sin(a + 0.4), 0.0, 0.06 + 0.02 * sin(a)),
-				"bob": 0.004 * sin(a * 2.0),
+				"hips": Vector3(0.0, 0.035 * sway, 0.02 * sway),
+				"spine": Vector3(0.02 + 0.022 * breath, -0.02 * sway, 0.015 * sway),
+				"spine2": Vector3(0.012 * sin(a + 0.5), 0.0, -0.01 * sway),
+				"neck": Vector3(0.01 * sin(a + 0.9), 0.02 * sin(a * 0.5), 0.0),
+				"head": Vector3(-0.02 - 0.02 * sin(a + 0.3), 0.06 * sin(a * 0.5), 0.0),
+				"arm_L": Vector3(0.04 * sin(a + 0.4), 0.0, 0.07 + 0.025 * sin(a + 0.7)),
+				"arm_R": Vector3(0.04 * sin(a + 1.1), 0.0, 0.07 + 0.025 * sin(a + 1.4)),
+				"elbow_L": Vector3(0.22 + 0.04 * sin(a + 0.3), 0, 0),
+				"elbow_R": Vector3(0.26 + 0.04 * sin(a + 1.0), 0, 0),
+				"bob": 0.004 * breath,
 			})
 		&"walk":
 			return _gait(t, 0.5, 0.65, 0.55, 0.45, 0.08, 0.35)
 		&"run":
 			return _gait(t, 0.95, 1.7, 1.0, 1.35, 0.2, 0.9)
+		&"jump":
+			# Push-off, then tuck: knees up, arms back and up.
+			var push := _p({"spine": Vector3(0.25, 0, 0), "head": Vector3(-0.15, 0, 0),
+					"arm_L": Vector3(-0.7, 0, 0.45), "arm_R": Vector3(-0.7, 0, 0.45),
+					"thigh_L": Vector3(0.7, 0, 0.03), "thigh_R": Vector3(0.5, 0, 0.03),
+					"knee_L": Vector3(1.2, 0, 0), "knee_R": Vector3(1.0, 0, 0), "bob": -0.02})
+			var tuck := _p({"spine": Vector3(0.12, 0, 0), "head": Vector3(0.05, 0, 0),
+					"arm_L": Vector3(-0.45, 0, 0.7), "arm_R": Vector3(-0.45, 0, 0.7),
+					"elbow_L": Vector3(0.7, 0, 0), "elbow_R": Vector3(0.7, 0, 0),
+					"thigh_L": Vector3(1.0, 0, 0.05), "thigh_R": Vector3(0.7, 0, 0.05),
+					"knee_L": Vector3(1.6, 0, 0), "knee_R": Vector3(1.3, 0, 0), "bob": 0.01})
+			return _sample_keys([[0.0, _p()], [0.18, push], [0.55, tuck], [1.0, tuck]], t)
 		&"fall":
 			var wob := sin(TAU * t)
 			return _p({
@@ -316,23 +367,45 @@ func _pose_for(clip: StringName, t: float) -> Dictionary:
 				"knee_L": Vector3(0.9, 0, 0), "knee_R": Vector3(0.5, 0, 0),
 			})
 		&"attack_melee":
+			# Anticipation (coil away from the target, weapon high), a fast cut
+			# through the centre with the hips turning first, then a slow recovery.
 			var ready := _p({"arm_R": Vector3(0.5, 0, 0.1), "elbow_R": Vector3(1.0, 0, 0),
 					"spine": Vector3(0.05, 0.0, 0.0)})
-			var wind := _p({"arm_R": Vector3(2.3, 0, 0.45), "elbow_R": Vector3(0.9, 0, 0),
-					"spine": Vector3(-0.1, -0.45, 0.0), "spine2": Vector3(0.0, -0.25, 0.0),
-					"head": Vector3(-0.05, 0.2, 0.0)})
-			var cut := _p({"arm_R": Vector3(0.7, 0, -0.35), "elbow_R": Vector3(0.25, 0, 0),
-					"spine": Vector3(0.25, 0.5, 0.0), "spine2": Vector3(0.0, 0.25, 0.0),
-					"arm_L": Vector3(-0.3, 0, 0.3), "head": Vector3(0.05, -0.2, 0.0)})
-			return _sample_keys([[0.0, ready], [0.3, wind], [0.55, cut], [1.0, ready]], t)
+			var wind := _p({"hips": Vector3(0, -0.35, 0),
+					"arm_R": Vector3(2.3, 0, 0.45), "elbow_R": Vector3(0.9, 0, 0),
+					"spine": Vector3(-0.12, -0.5, 0.0), "spine2": Vector3(0.0, -0.28, 0.0),
+					"head": Vector3(-0.05, 0.24, 0.0),
+					"arm_L": Vector3(-0.45, 0, 0.35), "thigh_R": Vector3(-0.22, 0, 0)})
+			var cut := _p({"hips": Vector3(0, 0.4, 0),
+					"arm_R": Vector3(0.7, 0, -0.35), "elbow_R": Vector3(0.25, 0, 0),
+					"spine": Vector3(0.3, 0.55, 0.0), "spine2": Vector3(0.0, 0.28, 0.0),
+					"arm_L": Vector3(-0.3, 0, 0.3), "head": Vector3(0.08, -0.24, 0.0),
+					"thigh_L": Vector3(0.3, 0, 0.02), "knee_L": Vector3(0.35, 0, 0)})
+			var settle := _p({"hips": Vector3(0, 0.12, 0),
+					"arm_R": Vector3(0.9, 0, -0.05), "elbow_R": Vector3(0.7, 0, 0),
+					"spine": Vector3(0.16, 0.18, 0.0), "head": Vector3(0.02, -0.08, 0.0)})
+			return _sample_keys([[0.0, ready], [0.24, wind], [0.44, cut], [0.7, settle], [1.0, ready]], t)
 		&"attack_ranged":
+			# Raise the arm, snap the shot, let the recoil rock the torso back.
 			var aim := _p({"arm_R": Vector3(1.55, 0, 0.05), "elbow_R": Vector3(0.1, 0, 0),
 					"arm_L": Vector3(0.4, 0, 0.25), "spine": Vector3(0.05, -0.2, 0.0),
-					"head": Vector3(0.0, 0.15, 0.0)})
-			var kick := _p({"arm_R": Vector3(1.75, 0, 0.05), "elbow_R": Vector3(0.05, 0, 0),
-					"arm_L": Vector3(0.3, 0, 0.3), "spine": Vector3(-0.08, -0.2, 0.0),
-					"head": Vector3(0.0, 0.15, 0.0)})
-			return _sample_keys([[0.0, _p()], [0.2, aim], [0.4, kick], [1.0, aim]], t)
+					"head": Vector3(0.0, 0.15, 0.0), "hips": Vector3(0, -0.08, 0)})
+			var kick := _p({"arm_R": Vector3(1.9, 0, 0.05), "elbow_R": Vector3(0.02, 0, 0),
+					"arm_L": Vector3(0.55, 0, 0.35), "spine": Vector3(-0.14, -0.28, 0.0),
+					"head": Vector3(-0.03, 0.18, 0.0), "hips": Vector3(0, -0.12, 0),
+					"thigh_L": Vector3(0.12, 0, 0.02)})
+			var recover := _p({"arm_R": Vector3(1.35, 0, 0.06), "elbow_R": Vector3(0.2, 0, 0),
+					"arm_L": Vector3(0.35, 0, 0.28), "spine": Vector3(0.12, -0.15, 0.0),
+					"head": Vector3(0.02, 0.12, 0.0)})
+			return _sample_keys([[0.0, _p()], [0.18, aim], [0.32, kick], [0.6, recover], [1.0, aim]], t)
+		&"land":
+			# Absorb the fall, then straighten up.
+			var crouch := _p({"spine": Vector3(0.42, 0, 0), "head": Vector3(-0.1, 0, 0),
+					"thigh_L": Vector3(0.75, 0, 0.06), "thigh_R": Vector3(0.75, 0, 0.06),
+					"knee_L": Vector3(1.4, 0, 0), "knee_R": Vector3(1.4, 0, 0),
+					"ankle_L": Vector3(0.5, 0, 0), "ankle_R": Vector3(0.5, 0, 0),
+					"arm_L": Vector3(0.3, 0, 0.1), "arm_R": Vector3(0.3, 0, 0.1), "bob": -0.035})
+			return _sample_keys([[0.0, crouch], [0.55, crouch], [1.0, _p()]], t)
 		&"attack_heavy":
 			var up := _p({"arm_L": Vector3(2.7, 0, 0.1), "arm_R": Vector3(2.7, 0, 0.1),
 					"elbow_L": Vector3(0.5, 0, 0), "elbow_R": Vector3(0.5, 0, 0),
@@ -342,10 +415,16 @@ func _pose_for(clip: StringName, t: float) -> Dictionary:
 					"spine": Vector3(0.55, 0.0, 0.0), "head": Vector3(0.2, 0.0, 0.0)})
 			return _sample_keys([[0.0, _p()], [0.4, up], [0.6, slam], [1.0, slam]], t)
 		&"cast":
-			var raise := _p({"arm_L": Vector3(1.3, 0, 0.7), "arm_R": Vector3(1.3, 0, 0.7),
-					"elbow_L": Vector3(0.5, 0, 0), "elbow_R": Vector3(0.5, 0, 0),
-					"spine": Vector3(-0.1, 0.0, 0.0), "head": Vector3(-0.25, 0.0, 0.0)})
-			return _sample_keys([[0.0, _p()], [0.45, raise], [1.0, raise]], t)
+			# Gather inward, then throw the arms out as the ability lands.
+			var gather := _p({"arm_L": Vector3(1.25, 0, 0.55), "arm_R": Vector3(1.25, 0, 0.55),
+					"elbow_L": Vector3(1.4, 0, 0), "elbow_R": Vector3(1.4, 0, 0),
+					"spine": Vector3(0.2, 0.0, 0.0), "head": Vector3(-0.2, 0.0, 0.0),
+					"knee_L": Vector3(0.15, 0, 0), "knee_R": Vector3(0.15, 0, 0), "bob": -0.01})
+			var release := _p({"arm_L": Vector3(0.95, 0, 1.05), "arm_R": Vector3(0.95, 0, 1.05),
+					"elbow_L": Vector3(0.12, 0, 0), "elbow_R": Vector3(0.12, 0, 0),
+					"spine": Vector3(-0.22, 0.0, 0.0), "head": Vector3(-0.3, 0.0, 0.0),
+					"thigh_L": Vector3(0.18, 0, 0.03), "thigh_R": Vector3(0.18, 0, 0.03)})
+			return _sample_keys([[0.0, _p()], [0.35, gather], [0.55, release], [1.0, release]], t)
 		&"dash":
 			var lunge := _p({"spine": Vector3(0.55, 0.0, 0.0), "head": Vector3(-0.3, 0.0, 0.0),
 					"arm_R": Vector3(-0.9, 0, 0.1), "arm_L": Vector3(0.7, 0, 0.2),
@@ -354,6 +433,77 @@ func _pose_for(clip: StringName, t: float) -> Dictionary:
 					"thigh_R": Vector3(-0.7, 0, 0.0), "knee_R": Vector3(0.9, 0, 0),
 					"bob": -0.02})
 			return _sample_keys([[0.0, _p()], [0.25, lunge], [1.0, lunge]], t)
+		&"attack_melee_2":
+			# The return stroke: weapon low on the off side, a rising backhand
+			# across the body, finishing high and open.
+			var low := _p({"hips": Vector3(0, 0.3, 0),
+					"arm_R": Vector3(0.55, 0, -0.5), "elbow_R": Vector3(0.9, 0, 0),
+					"spine": Vector3(0.22, 0.45, 0.0), "spine2": Vector3(0.0, 0.25, 0.0),
+					"head": Vector3(0.05, -0.2, 0.0), "arm_L": Vector3(-0.2, 0, 0.3)})
+			var rise := _p({"hips": Vector3(0, -0.38, 0),
+					"arm_R": Vector3(1.9, 0, 0.75), "elbow_R": Vector3(0.15, 0, 0),
+					"spine": Vector3(-0.1, -0.5, 0.0), "spine2": Vector3(0.0, -0.3, 0.0),
+					"head": Vector3(-0.06, 0.22, 0.0), "arm_L": Vector3(-0.5, 0, 0.4),
+					"thigh_R": Vector3(0.28, 0, 0.02), "knee_R": Vector3(0.3, 0, 0)})
+			var open := _p({"hips": Vector3(0, -0.12, 0),
+					"arm_R": Vector3(1.3, 0, 0.5), "elbow_R": Vector3(0.6, 0, 0),
+					"spine": Vector3(0.05, -0.18, 0.0), "head": Vector3(0.0, 0.08, 0.0)})
+			return _sample_keys([[0.0, low], [0.22, low], [0.46, rise], [0.72, open], [1.0, _p()]], t)
+		&"hurt":
+			# Head and shoulders snap back and twist, arms jerk in, then recover.
+			var hit := _p({"spine": Vector3(-0.3, 0.22, 0.06), "spine2": Vector3(-0.15, 0.12, 0.0),
+					"neck": Vector3(-0.15, 0, 0), "head": Vector3(-0.3, -0.18, 0.08),
+					"arm_L": Vector3(0.5, 0, 0.5), "arm_R": Vector3(0.3, 0, 0.35),
+					"elbow_L": Vector3(1.2, 0, 0), "elbow_R": Vector3(1.0, 0, 0)})
+			return _sample_keys([[0.0, _p()], [0.25, hit], [0.5, hit], [1.0, _p()]], t)
+		&"death":
+			# Stagger, then everything lets go: head back, arms wide, knees give.
+			var stagger := _p({"spine": Vector3(-0.35, 0.15, 0.0), "head": Vector3(-0.4, 0.1, 0.0),
+					"arm_L": Vector3(0.6, 0, 0.9), "arm_R": Vector3(0.4, 0, 0.8),
+					"elbow_L": Vector3(0.9, 0, 0), "elbow_R": Vector3(0.7, 0, 0),
+					"thigh_L": Vector3(0.25, 0, 0.05), "knee_L": Vector3(0.5, 0, 0),
+					"thigh_R": Vector3(-0.2, 0, 0.05), "knee_R": Vector3(0.3, 0, 0)})
+			var limp := _p({"spine": Vector3(-0.2, 0.05, 0.0), "spine2": Vector3(-0.15, 0, 0),
+					"neck": Vector3(-0.25, 0, 0), "head": Vector3(-0.45, 0.25, 0.0),
+					"arm_L": Vector3(-0.3, 0, 1.15), "arm_R": Vector3(-0.2, 0, 1.0),
+					"elbow_L": Vector3(0.35, 0, 0), "elbow_R": Vector3(0.5, 0, 0),
+					"wrist_L": Vector3(0.4, 0, 0), "wrist_R": Vector3(0.4, 0, 0),
+					"thigh_L": Vector3(0.45, 0, 0.12), "knee_L": Vector3(0.9, 0, 0),
+					"thigh_R": Vector3(0.15, 0, 0.1), "knee_R": Vector3(0.55, 0, 0),
+					"ankle_L": Vector3(-0.4, 0, 0), "ankle_R": Vector3(-0.4, 0, 0)})
+			return _sample_keys([[0.0, _p()], [0.22, stagger], [0.7, limp], [1.0, limp]], t)
+		&"spawn":
+			# Kneeling with the head down, then standing up into the fight.
+			var kneel := _p({"spine": Vector3(0.6, 0, 0), "head": Vector3(0.35, 0, 0),
+					"thigh_L": Vector3(0.95, 0, 0.06), "thigh_R": Vector3(0.95, 0, 0.06),
+					"knee_L": Vector3(1.7, 0, 0), "knee_R": Vector3(1.7, 0, 0),
+					"ankle_L": Vector3(0.55, 0, 0), "ankle_R": Vector3(0.55, 0, 0),
+					"arm_L": Vector3(0.5, 0, 0.15), "arm_R": Vector3(0.5, 0, 0.15),
+					"elbow_L": Vector3(0.9, 0, 0), "elbow_R": Vector3(0.9, 0, 0), "bob": -0.05})
+			var rise_up := _p({"spine": Vector3(-0.1, 0, 0), "head": Vector3(-0.12, 0, 0),
+					"arm_L": Vector3(-0.2, 0, 0.45), "arm_R": Vector3(-0.2, 0, 0.45),
+					"bob": 0.004})
+			return _sample_keys([[0.0, kneel], [0.3, kneel], [0.8, rise_up], [1.0, _p()]], t)
+		&"taunt":
+			# Wind down, then throw one fist at the sky and hold it, weight on
+			# the back leg, with two small pumps before relaxing.
+			var coil := _p({"spine": Vector3(0.35, 0.2, 0.0), "head": Vector3(0.2, 0, 0),
+					"arm_R": Vector3(0.3, 0, 0.2), "elbow_R": Vector3(1.7, 0, 0),
+					"arm_L": Vector3(0.3, 0, 0.2), "elbow_L": Vector3(1.4, 0, 0),
+					"thigh_L": Vector3(0.4, 0, 0.08), "knee_L": Vector3(0.8, 0, 0),
+					"thigh_R": Vector3(0.4, 0, 0.08), "knee_R": Vector3(0.8, 0, 0), "bob": -0.03})
+			var up := _p({"hips": Vector3(0, -0.15, 0), "spine": Vector3(-0.22, -0.15, 0.0),
+					"head": Vector3(-0.3, 0.1, 0.0),
+					"arm_R": Vector3(2.9, 0, 0.15), "elbow_R": Vector3(0.1, 0, 0),
+					"arm_L": Vector3(-0.3, 0, 0.5), "elbow_L": Vector3(1.1, 0, 0),
+					"thigh_L": Vector3(0.2, 0, 0.1), "thigh_R": Vector3(-0.15, 0, 0.1), "bob": 0.012})
+			var pump := _p({"hips": Vector3(0, -0.15, 0), "spine": Vector3(-0.12, -0.15, 0.0),
+					"head": Vector3(-0.2, 0.1, 0.0),
+					"arm_R": Vector3(2.5, 0, 0.2), "elbow_R": Vector3(0.9, 0, 0),
+					"arm_L": Vector3(-0.3, 0, 0.5), "elbow_L": Vector3(1.1, 0, 0),
+					"thigh_L": Vector3(0.2, 0, 0.1), "thigh_R": Vector3(-0.15, 0, 0.1)})
+			return _sample_keys([[0.0, _p()], [0.14, coil], [0.3, up], [0.46, pump], [0.58, up],
+					[0.72, pump], [0.84, up], [1.0, _p()]], t)
 	return _p()
 
 
@@ -495,5 +645,5 @@ func _make_clip(root: Node3D, clip: StringName, length: float, loops: bool) -> A
 				anim.track_set_path(root_track, NodePath("%s:%s" % [skel_path,
 						_skel.get_bone_name(_part_bone["root"])]))
 			var bob: float = float(pose.get("bob", 0.0)) * _body_height
-			anim.position_track_insert_key(root_track, time, _center_rest + Vector3(0.0, bob, 0.0))
+			anim.position_track_insert_key(root_track, time, _center_rest + _bob_dir * bob)
 	return anim

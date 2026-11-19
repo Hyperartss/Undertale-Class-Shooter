@@ -1,11 +1,22 @@
 extends CombatEntity
 
 ## Camera
-@export var third_person_distance: float = 4.0
-@export var third_person_height: float = 1.5
+## Over-the-shoulder camera. There is no first person: the fighters are the
+## point of the game, so the camera always shows yours.
+@export var third_person_distance: float = 2.3
+@export var third_person_height: float = 1.6
 ## Lateral shift of the third-person camera toward the right shoulder, so the
 ## fighter sits beside the crosshair instead of under it. 0 = centred behind.
-@export var shoulder_offset: float = 0.8
+@export var shoulder_offset: float = 0.62
+## Camera lag: how fast the camera catches up with the fighter sideways and
+## vertically (higher is tighter), and the furthest it may trail behind. Only
+## the position lags; where you aim never does.
+@export var camera_lag_speed: float = 13.0
+@export var camera_lag_vertical: float = 8.0
+@export var camera_lag_max: float = 0.85
+## Closer than this to the camera, the body is hidden so a wall at your back
+## does not put the lens inside your own head.
+const BODY_HIDE_DISTANCE := 0.75
 @export var camera_smoothing: float = 10.0
 @export var fov: float = 90.0
 
@@ -16,11 +27,16 @@ extends CombatEntity
 @onready var viewmodel: Node3D = get_node("CameraPivot/SpringArm/Camera/Viewmodel")
 ## Current shoulder shift, eased toward shoulder_offset in third person.
 var shoulder_shift: float = 0.0
+## Extra FOV while dashing, eased in and out so a dash reads as speed.
+var _fov_extra: float = 0.0
 
 ## Input
 var yaw: float = 0.0
 var pitch: float = 0.0
+## Kept for older call sites; always true now.
 var is_third_person: bool = true
+## +1 = over the right shoulder, -1 = over the left (C swaps).
+var shoulder_side: float = 1.0
 var target_yaw: float = 0.0
 var target_pitch: float = 0.0
 ## Starting look direction, from the spawn point.
@@ -59,7 +75,6 @@ func initialize(class_data: ClassData, is_local: bool) -> void:
 		var settings = get_node_or_null(^"/root/Settings")
 		if settings != null:
 			fov = settings.fov
-			is_third_person = settings.third_person
 		_setup_camera()
 		_setup_viewmodel()
 		camera.current = true
@@ -70,13 +85,18 @@ func initialize(class_data: ClassData, is_local: bool) -> void:
 
 func _setup_camera() -> void:
 	camera.fov = fov
-	spring_arm.spring_length = third_person_distance if is_third_person else 0.0
-	shoulder_shift = shoulder_offset if is_third_person else 0.0
+	is_third_person = true
+	spring_arm.spring_length = third_person_distance
+	shoulder_shift = shoulder_offset * shoulder_side
 	spring_arm.position.x = shoulder_shift
 	if animator:
-		animator.enabled = is_third_person
+		animator.enabled = true
 	if viewmodel:
-		viewmodel.visible = not is_third_person
+		viewmodel.visible = false
+	# The pivot follows the fighter by itself (see _follow_camera), so it can
+	# trail behind instead of being bolted to the body.
+	camera_pivot.top_level = true
+	camera_pivot.global_position = global_position + Vector3(0.0, third_person_height, 0.0)
 	rotation = Vector3.ZERO
 	yaw = spawn_yaw
 	pitch = 0.0
@@ -85,9 +105,35 @@ func _setup_camera() -> void:
 		third_person_mesh.rotation.y = yaw
 
 func _setup_viewmodel() -> void:
-	if class_data.viewmodel_model and viewmodel:
-		var vm = class_data.viewmodel_model.instantiate()
-		viewmodel.add_child(vm)
+	# First person is gone, so there is no viewmodel to build.
+	pass
+
+func _process(delta: float) -> void:
+	if is_local_player and camera_pivot != null:
+		_follow_camera(delta)
+
+## Camera lag. The pivot chases the fighter with a little give - quicker
+## sideways than vertically, so jumps and landings read as weight - and is never
+## allowed to trail further than camera_lag_max, so a bunnyhop at full speed
+## cannot outrun it. A respawn or teleport snaps instead of sweeping across
+## the map.
+func _follow_camera(delta: float) -> void:
+	var target := global_position + Vector3(0.0, third_person_height, 0.0)
+	var cur := camera_pivot.global_position
+	if cur.distance_to(target) > 5.0:
+		cur = target
+	var side := 1.0 - exp(-camera_lag_speed * delta)
+	var up := 1.0 - exp(-camera_lag_vertical * delta)
+	cur.x = lerpf(cur.x, target.x, side)
+	cur.z = lerpf(cur.z, target.z, side)
+	cur.y = lerpf(cur.y, target.y, up)
+	var trail := cur - target
+	if trail.length() > camera_lag_max:
+		cur = target + trail.normalized() * camera_lag_max
+	camera_pivot.global_position = cur
+	# Backed against a wall the spring arm pulls the camera right up to the
+	# body; hide it rather than look out through its face.
+	camera_hides_body = spring_arm.get_hit_length() < BODY_HIDE_DISTANCE
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
@@ -142,10 +188,16 @@ func _handle_input(delta: float) -> void:
 	wish_dir = InputManager.get_move_direction(camera_pivot.global_basis)
 	_update_ability_wheel(delta)
 
+	# Sans: holding dodge is a stance; the blink itself only fires when a hit
+	# would land (CombatKit.before_damage).
 	if InputManager.dodge_pressed and not AbilityWheel.is_open:
 		CombatKit.manual_dodge(self, wish_dir, delta)
+	else:
+		CombatKit.release_dodge(self)
 
-	if InputManager.jump_just_pressed:
+	# Holding jump keeps hopping (Quake 3 style), which is what makes
+	# bunnyhopping playable without frame-perfect presses.
+	if InputManager.jump_just_pressed or (InputManager.jump_pressed and not AbilityWheel.is_open):
 		jump_buffer = JUMP_BUFFER_MAX
 	else:
 		jump_buffer -= delta
@@ -157,6 +209,9 @@ func _handle_input(delta: float) -> void:
 
 	if InputManager.toggle_camera_just_pressed:
 		toggle_camera()
+
+	if InputManager.taunt_just_pressed and not AbilityWheel.is_open:
+		taunt()
 
 	if InputManager.respawn_just_pressed and is_dead:
 		request_respawn()
@@ -254,7 +309,8 @@ func _slot_just_pressed(slot: StringName) -> bool:
 	return false
 
 func _handle_movement(delta: float) -> void:
-	apply_horizontal(wish_dir, delta)
+	var hop := jump_buffer > 0.0 and blue_timer <= 0.0 and root_timer <= 0.0
+	apply_horizontal(wish_dir, delta, hop)
 	var jumped := apply_vertical(jump_buffer > 0.0, coyote_time > 0.0 and launch_timer <= 0.0, delta)
 	if jumped:
 		jump_buffer = 0.0
@@ -262,12 +318,17 @@ func _handle_movement(delta: float) -> void:
 
 func _update_camera(delta: float) -> void:
 	var t := minf(camera_smoothing * delta, 1.0)
-	var want := third_person_distance if is_third_person else 0.0
-	spring_arm.spring_length = lerp(spring_arm.spring_length, want, t)
-	# Ease the shoulder shift too, so switching to first person slides the
-	# camera back behind the eyes instead of snapping sideways.
-	var want_shift := shoulder_offset if is_third_person else 0.0
-	shoulder_shift = lerp(shoulder_shift, want_shift, t)
+	spring_arm.spring_length = lerp(spring_arm.spring_length, third_person_distance, t)
+	# Dash FOV kick: a short widening that settles back on its own.
+	var want_kick := 7.0 if dash_timer > 0.0 else 0.0
+	# Bunnyhop speed widens the view a little too, so going fast feels fast.
+	var run := run_speed()
+	if run > 0.1:
+		want_kick = maxf(want_kick, clampf((horizontal_speed() - run) / run, 0.0, 1.0) * 9.0)
+	_fov_extra = lerp(_fov_extra, want_kick, minf(delta * 9.0, 1.0))
+	camera.fov = fov + _fov_extra
+	# Ease the shoulder shift, so swapping shoulders slides across.
+	shoulder_shift = lerp(shoulder_shift, shoulder_offset * shoulder_side, t)
 	spring_arm.position.x = shoulder_shift
 	# Screen shake when hurt.
 	if _shake > 0.0:
@@ -285,16 +346,10 @@ func add_shake(amount: float) -> void:
 		return
 	_shake = clampf(_shake + amount, 0.0, 1.2)
 
+## The camera key swaps shoulders (it used to switch to first person), which
+## is what you want when a corner is on the wrong side.
 func toggle_camera() -> void:
-	is_third_person = not is_third_person
-	if animator:
-		animator.enabled = is_third_person
-	if viewmodel:
-		viewmodel.visible = not is_third_person
-	var settings = get_node_or_null(^"/root/Settings")
-	if settings != null:
-		settings.third_person = is_third_person
-		settings.save_settings()
+	shoulder_side = -shoulder_side
 
 func _handle_attacks() -> void:
 	# A wheel slot is handled on release by _update_ability_wheel().

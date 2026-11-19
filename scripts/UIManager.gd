@@ -157,11 +157,13 @@ func show_item_message(text: String) -> void:
 	_hud_call(&"show_message", [text])
 
 func on_local_player_hurt(amount: float, max_hp: float) -> void:
-	_hud_call(&"flash_hurt", [amount / maxf(max_hp, 1.0)])
+	var ratio := amount / maxf(max_hp, 1.0)
+	_hud_call(&"flash_hurt", [ratio])
 	var p = GameManager.local_player
 	if p != null and is_instance_valid(p) and p.has_method(&"add_shake"):
-		p.add_shake(clampf(amount / maxf(max_hp, 1.0) * 3.0, 0.15, 0.8))
-	AudioManager.blip("hurt", -12.0)
+		p.add_shake(clampf(ratio * 3.0, 0.15, 0.8))
+	# A heavy hit gets its own clip (assets/sounds/ui_heavy.wav).
+	AudioManager.blip("heavy" if ratio >= 0.3 else "hurt", -12.0)
 
 ## Undertale's red damage numbers, floating above whoever you hit.
 func show_damage_number(world_pos: Vector3, amount: float) -> void:

@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1")
 rigged_model = ExtResource("1_euywy")
-rigged_height = 0.85
+rigged_height = 0.65
 form_models = {
 &"omega": ExtResource("2_omega")
 }

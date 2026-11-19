@@ -24,15 +24,15 @@ func _ready() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	box.add_child(col)
-	col.add_child(UTStyle.label("* PAUSED", 34, UTStyle.WHITE))
-	col.add_child(UTStyle.label("* The fight can wait.", 18, UTStyle.DIM))
+	col.add_child(UTStyle.label("* PAUSED", UTStyle.TEXT_HEADING, UTStyle.WHITE))
+	col.add_child(UTStyle.label("* The fight can wait.", UTStyle.TEXT_BODY, UTStyle.DIM))
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
 	col.add_child(gap)
 	for entry in [["RESUME", _on_resume], ["OPTIONS", _on_settings], ["MAIN MENU", _on_main_menu], ["QUIT GAME", _on_quit]]:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(0, 42)
-		UTStyle.soul_button(b, entry[0], 28)
+		UTStyle.soul_button(b, entry[0], UTStyle.TEXT_MENU)
 		b.pressed.connect(entry[1])
 		col.add_child(b)
 		if _first == null:

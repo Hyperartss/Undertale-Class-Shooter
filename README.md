@@ -1,11 +1,74 @@
 # Undertale PvP Arena - Godot 4 Prototype
 
-Undertale-style class-based deathmatch: 10 fighters, 5 big Quake/Half-Life
-style maps, bots with three difficulty levels, and an Undertale-flavoured
-menu and HUD. Built and tested on Godot 4.7.
+Undertale-style class-based arena shooter: 10 fighters, 12 maps built for
+their modes (5 Quake/Half-Life deathmatch arenas, 5 TF2-style five-point
+Capture Points maps, 2 TF2-style Payload routes), bots with three difficulty
+levels, an in-editor map editor (Map Tools) and animation editor, and an
+Undertale-flavoured menu and HUD. Built and tested on Godot 4.7.
 
-**Flow:** title (FIGHT / OPTIONS / MERCY) -> *Prepare for battle* (map, bots,
-difficulty, kill and time limit) -> fighter select -> match -> results.
+## Quake meets TF2 (the revamp)
+
+Movement and items are Quake's, the match structure is TF2's, and everything
+is spoken in Undertale's voice.
+
+**Quake**
+
+- **Air-strafing and bunnyhopping.** In the air you keep your momentum. Hold a
+  strafe key and turn into it to gain speed; hold jump to keep hopping, and the
+  landing frame skips ground friction so the speed carries. Capped at 1.9x run
+  speed. Below run speed the air still steers freely, so a standing jump goes
+  where you point it. A `SPEED 140%` readout appears under the crosshair while
+  you are faster than a run, and the view widens with it.
+- **Knockback.** Every hit shoves its target away from the attacker and pops
+  them off the floor, scaled by damage and by how heavy the fighter is (HP).
+  Big hits throw people off catwalks.
+- **Powerups** on every map, on long timers, announced to the whole lobby and
+  listed with their countdowns on the left of the HUD:
+
+  | Powerup | Effect | Respawn |
+  |---|---|---|
+  | **DETERMINATION** (a red SOUL) | Double damage for 20 s | 75 s |
+  | **Sea Tea** | Speed x1.35 for 18 s | 50 s |
+  | **Temmie Armor** | +75 shield (not for 1 HP fighters) | 45 s |
+
+  Bots detour for them, more often on higher difficulties.
+
+**TF2**
+
+- **Countdown.** Four seconds of warm-up before every match: you can run about
+  but nobody can attack or be hurt until `* FIGHT!`.
+- **Overtime.** The clock cannot end a round that is still live. Payload: not
+  while BLUE is on the cart (3 s grace). Capture Points: not while a point is
+  contested or the scores are level. Deathmatch: a tied lead goes to sudden
+  death. Capped at two minutes.
+- **Team spawn rooms.** Maps tag their spawn rooms BLUE or RED. In Payload
+  the rooms also carry a stage, so BLUE moves up to a forward spawn after each
+  checkpoint and RED falls back (maps without tags: BLUE gets the low end of
+  the long axis, RED the high end).
+- **Payload checkpoints** where the map puts them: +45 s each, and an
+  abandoned cart rolls back only as far as the last one. **Rollback slopes**
+  (striped track) send an unpushed cart straight back to their foot.
+- **5CP rules** on five-point maps: points are taken in order, holding all five
+  wins, and locked points say LOCKED.
+- **Call-outs.** First blood, kill streaks (3 / 5 / 8 / 12), ended streaks,
+  DOMINATION after three unanswered kills on the same fighter and REVENGE when
+  they answer, plus 60 / 30 / 10 second warnings. Lines queue in the message
+  box instead of overwriting each other.
+- **Taunt** with G (d-pad up). Bots sometimes gloat after a kill and the
+  winners pose when the results come up.
+
+Tuning lives at the top of `scripts/CombatEntity.gd` (movement, knockback),
+`scripts/maps/pickup.gd` (`KINDS`), `scripts/MatchMode.gd` (cart rules) and
+`scripts/GameManager.gd` (`prematch_seconds`, `OVERTIME_CAP`).
+
+**Camera.** Over the shoulder, close in, third person only. The camera's
+position lags a little behind the fighter (tighter sideways than vertically,
+never more than 0.85 m) while aim stays instant; C swaps shoulders; and the
+body is hidden if a wall pushes the lens right up against it. Distance, shoulder
+offset and the lag values are exports at the top of `scripts/entities/player.gd`.
+
+**Flow:** title (FIGHT / OPTIONS / MERCY) -> *Prepare for battle* (mode, map,
+bots, difficulty, kill and time limit) -> fighter select -> match -> results.
 
 ## Project Structure
 
@@ -33,7 +96,8 @@ difficulty, kill and time limit) -> fighter select -> match -> results.
 │       ├── respawn_screen.tscn   # Respawn countdown
 │       └── results_screen.tscn   # Match results
 ├── scripts/
-│   ├── GameManager.gd            # Autoload: Match flow, spawning, scoreboard
+│   ├── GameManager.gd            # Autoload: Match flow, spawning, team scores
+│   ├── MatchMode.gd              # Objectives: capture points / payload
 │   ├── InputManager.gd           # Autoload: Input handling
 │   ├── AudioManager.gd           # Autoload: Audio playback
 │   ├── UIManager.gd              # Autoload: UI scene management + overlays
@@ -82,6 +146,7 @@ difficulty, kill and time limit) -> fighter select -> match -> results.
 │   ├── build_maps.py             # Generates scenes/maps/*.tscn
 │   ├── pmx_to_glb.py             # PMX -> skinned GLB + .rig.json sidecar
 │   ├── fbx_to_glb.gd             # Rigged FBX -> GLB + sidecar (Godot exporter)
+│   ├── cut_sprites.py            # Cuts the SOUL / GAME OVER sprite sheets
 │   ├── make_map_textures.py      # Pixel textures for the maps
 │   ├── capture_shots.tscn        # Screenshot + map preview renderer
 │   ├── anim_editor.tscn          # Blender-style animation editor
@@ -114,7 +179,7 @@ difficulty, kill and time limit) -> fighter select -> match -> results.
 
 | Fighter | HP | Spd | M1 | M2 | Q | Model |
 |---|---|---|---|---|---|---|
-| Sans | 1 | 9.5 | Bone (applies KARMA) | Teleport | Gaster Blaster | `Armature.glb` |
+| Sans | 1 | 9.5 | Side bone, horizontal (applies KARMA) | Teleport | Gaster Blaster (overhead) | `Armature.glb` |
 | Papyrus | 130 | 7.8 | Melee Bone | Range Bone (pierces) | Blue SOUL | `Papyrus.glb` |
 | Chara | 120 | 9.8 | Melee Knife | Save & Load | 9999 (skill check) | `Chara.glb` |
 | Frisk | 110 | 8.2 | Weapon wheel (hold M1) | Armor wheel (hold M2) | LV 20 (Real Knife) | `Frisk.glb` |
@@ -123,7 +188,7 @@ difficulty, kill and time limit) -> fighter select -> match -> results.
 | Asgore | 190 | 7 | Trident Melee (burn) | Break | Trident Spin (reflects) | `Asgore.glb` |
 | Mettaton | 110 | 9.5 | Chainsaw Dash | Healing Spin | Mettaton NEO | `MettatonEX.glb`, `MettatonNEO.glb` for NEO |
 | Flowey | 90 | 8.5 | Vine Stun | Spike Floor | Omega Flowey (7 SOULs, Q wheel) | `Flowey.glb`, `OmegaFlowey.glb` for OMEGA |
-| Asriel | 125 | 9 | Sword Swipe | Blaster (fixed line) | Falling Stars | `GodAsriel.glb` |
+| Asriel | 125 | 9 | Sword Swipe | Blasters (one each side, fixed lines) | Falling Stars | `GodAsriel.glb` |
 
 Every body is a skinned GLB under `assets/3DModels/Characters`: PMX sources go
 through `tools/pmx_to_glb.py`, rigged FBX sources through `tools/fbx_to_glb.gd`
@@ -133,6 +198,13 @@ through `tools/pmx_to_glb.py`, rigged FBX sources through `tools/fbx_to_glb.gd`
 `rigged_model` (or `model`); the procedural stand-in (see *Stand-in models*
 below) is only used when there is none or the file is missing.
 
+The fighter select does not fit everybody to the same frame: `SELECT_HEIGHTS`
+in `scripts/ui/class_select.gd` holds each fighter's standing height from the
+roster height chart (Flowey 0.65 m up to Asgore 3.25 m, with Asriel at
+Toriel's 2.90 m), and the stage scales each body to it against one fixed
+camera. The same values are the fighters' `rigged_height`, so a match builds
+each body at the size the select screen shows.
+
 Kits and their passives live in `scripts/CombatKit.gd`. Every ability is cast
 through `CombatKit.cast(entity, slot, aim, point, target)`, so players and bots
 run the same code. Generic effect types (`dash`, `teleport`, `bone_zone`,
@@ -140,19 +212,47 @@ run the same code. Generic effect types (`dash`, `teleport`, `bone_zone`,
 looks: `projectile_color`, `projectile_scale`, `primary_pellets`, `zone_color`,
 `burst_count`, `burst_fan_degrees`, plus `kit` and `kit_params` on the `.tres`.
 
+## Game Modes
+
+Chosen on *Prepare for battle* with the MODE row. The mode owns its objective,
+scoring and win condition; `GameManager` still owns the fighters and the
+scoreboard.
+
+| Mode | Teams | Objective | Winning |
+|---|---|---|---|
+| **Deathmatch** | free-for-all | Kill race, unchanged | First to the kill limit, or most kills at time-out |
+| **Capture Points** | BLUE vs RED | Five points A-E (TF2 5CP): each team starts holding its last and second point, the middle is neutral. Points must be taken in order: you need your second point and the middle before you can touch theirs. Score = points held | Hold all five, or hold more at time-out (overtime while level or contested) |
+| **Payload** | BLUE (player) vs RED | BLUE escorts a cart along the map's route through its checkpoints; RED contests it by standing in its radius | Cart reaches the end (BLUE), or the clock runs out (RED) |
+
+Each map is built for one mode, and the setup screen only lists the maps for
+the mode you pick. Objectives come from markers the map places
+(`Objectives/Point_*`, `Objectives/CartRoute/Cart_*`). A map without markers
+still works: three capture points (score race to 150) and a navmesh cart route
+are guessed from its spawn points, which is how a deathmatch arena plays a team
+mode in the tests. Capture points show a coloured floor ring and light column;
+the payload cart is a lit heart on wheels with a world-space progress label.
+The cart mends nearby BLUE fighters.
+
+The human is always on BLUE. Bots are split evenly between the teams; RED bots
+stand in the cart's path or take the nearest enemy point, BLUE bots push the
+cart and take points. Teammates cannot damage each other: melee, projectiles
+and area abilities all skip friends. Fighters get a BLUE/RED ring at their feet
+so teams read at a glance, and the HUD and scoreboard list each fighter's team.
+
 ## Controls
 
 | Action | Keyboard | Gamepad |
 |--------|----------|---------|
 | Move | WASD | Left Stick |
-| Jump | Space | A / South |
+| Jump (hold to keep hopping) | Space | A / South |
+| Taunt | G | D-pad Up |
 | Dodge (Sans, hold to keep dodging) | Shift | B / East |
 | Primary Attack (hold for auto-fire; hold as Frisk for the weapon wheel) | Mouse 1 | RB / R1 |
 | Secondary Ability (hold as Frisk for the armour wheel) | Mouse 2 | LB / L1 |
 | Special Ability (hold as Omega Flowey for the SOUL wheel) | Q | Y / Triangle |
 | Skill check (when prompted) | Space | A / South |
 | Scoreboard (hold) | Tab | Back / Select |
-| Toggle Camera (1st/3rd person) | C | - |
+| Swap camera shoulder | C | - |
 | Pause | Escape | Start |
 
 Menus: arrows / WASD / stick to move the SOUL, Enter / A to pick, Escape to go
@@ -163,9 +263,20 @@ back. On *Prepare for battle*, Left/Right (or click / right-click) changes a rul
 - Gravity is 26 m/s^2 (project setting), so jumps are snappy 2-4 m hops.
 - Ground movement is quick to start and stop; in the air you keep momentum
   and can steer, so jump pads and dashes carry you (Quake-ish).
-- Sans blinks while the dodge button is held; stamina drains fast and tired
-  blinks are slower and shorter, but never stop. He also teleports once
-  automatically when hit, on a cooldown.
+- Sans's dodge only fires when a hit would actually land. Holding the dodge
+  button (Shift) is a stance: 15% slower, and he blinks sideways out of every
+  hit, steering the blink if you are moving. Each dodge costs a quarter of his
+  stamina; the fourth one in a row leaves him **TIRED** for 4 s (40% slower, no
+  dodging at all), then the bar refills. Stamina also comes back on its own
+  once he goes 1.5 s without dodging. Without the button he still dodges one
+  hit on his own every 2.6 s. Karma, fire and other damage over time is never
+  dodged. Tuning: `kit_params` in `resources/classes/sans.tres`.
+- **DETERMINATION (DT)** is the ability resource, shown as the red bar under
+  HP. It fills from damage dealt (0.55 per point), damage taken (0.40 per point)
+  and a slow 2/s trickle. Primaries are free; secondary abilities cost 25 DT and
+  specials 75, so abilities are committed choices instead of a second auto-fire
+  button. Respawning refills the meter. Omega Flowey's SOUL wheel is exempt
+  while the form lasts.
 - Abilities with several options open a wheel while you hold the button:
   Frisk's M1 (weapons) and M2 (armour), and Omega Flowey's Q (SOUL attacks).
   The cursor appears while a wheel is open: move it over a wedge and release
@@ -195,21 +306,118 @@ floors, and roofs you can cross.
 | New Home | 128 x 112 m | Quake city block: Asgore's house with an internal mezzanine, two enterable street houses, a two-storey archive, golden flower throne garden, grey street of rooftops and terraces |
 | Judgement Hall | 152 x 84 m | Quake cathedral: golden nave and pillars, three north side chapels, balcony aisles, stained-glass windows throwing sunset shadows, end halls with ramps, and a walled south courtyard |
 
+### Capture Points maps (TF2 five-point layouts)
+
+Mirrored, 180 x 76 m, BLUE at low x and RED at high x, points A-E in a line
+(`five_cp()` in `tools/build_maps.py`). Each base has two spawn rooms, the last
+point on a dais in front of them, and a gate wall with a battlement looking
+down on it. Jump pads in midfield throw flankers onto the enemy battlement.
+
+| Map | Layout | Second points | Middle |
+|---|---|---|---|
+| Ruins: Leaf Granary | Granary | inside warehouses (doors on all sides, a loft, a pad to the roof) | open yard between two barns with balconies |
+| Snowdin: Shed Yards | Granary | as above, log sheds | as above, Grillby's and the library |
+| New Home: Grey Granary | Granary | as above, stone | as above, flower beds by the bases |
+| Waterfall: Echo Chasm | Badlands | on rock spires with ramps | a bridge over a glowing pit, ledges either side, powerups at the bottom |
+| Judgement Hall: Golden Spires | Badlands | golden spires | as above, under stained glass |
+
+### Payload maps (TF2 routes)
+
+| Map | After | Route |
+|---|---|---|
+| Hotland: CORE Delivery | Badwater Basin | A: out through the lab yard under RED's cliff house. B: up the rollback hill onto the plateau, past the two-storey B house. C: down past the spiral tower. D: across the basin and down into the pit under RED's balcony, where the cart drops in. |
+| Snowdin: Gyftmas Delivery | Upward | Uphill all the way over three levels joined by rollback ramps: past Papyrus's house (A), under Papyrus's bridge and up the second slope (B), along the ridge (C), then up the silo to the rocket (D). |
+
+Both have four BLUE spawn rooms (base, then one behind each checkpoint) and
+four RED ones (three forward rooms used in turn, then the last room by the
+end), high ground for RED beside every stage, and cover and flanks for BLUE.
+The builder refuses to write a payload map with anything solid on the cart
+route or a spawn inside geometry (`check_route_clear`, `check_spawns_clear`).
+
 Every map has 16+ spawn points, jump pads to the high ground, and healing
 items that respawn: **Monster Candy** (+25, 12 s), **Nice Cream** (+50, 20 s),
 **Butterscotch Pie** (full heal, 40 s). Spawns are chosen far from enemies.
 
-### Authoring a map
+### Lighting and sky
+
+Each map gets its biome's lighting when it loads (`scripts/BiomeLook.gd`), so
+the generated scenes stay untouched and a map built with Map Tools is lit the
+same way. One table holds, per biome: the procedural sky
+(`assets/shaders/biome_sky.gdshader` - gradient, horizon haze, sun disc and
+halo, stars, a cloud layer, and rock-ceiling mottling for caves), the sun's
+angle, colour, energy and four-split shadows, the ambient source, ACES tonemap
+exposure, glow, depth fog, SSAO/SSIL and a small colour grade. Waterfall and
+Hotland also enable volumetric fog, which the sun and the map's own lights
+scatter through.
+
+| Biome | Sky |
+|---|---|
+| Ruins | purple cavern haze, dust and a dim lavender sun |
+| Snowdin | night sky with stars and thin cloud, cold moonlight |
+| Waterfall | dark cave roof with crystal specks, cyan volumetric fog |
+| Hotland | red rock ceiling and smoky air, orange volumetric fog |
+| New Home | overcast grey-violet dusk |
+| Judgement Hall | golden-hour sunset, long shadows and warm haze |
+
+Tune a biome in `BiomeLook.LOOKS` rather than in a `.tscn`: the values are
+copied onto the scene's Environment at load, so two matches never share them.
+Set `sky.panorama` to a 2:1 equirectangular texture to replace that biome's
+procedural sky with a painted one. A map whose id matches no biome (a custom
+map called `my_arena`) uses `DEFAULT_BIOME`; ids containing a theme word
+(`snow`, `hot`, `water`...) still land on the right look. The editor's 3D view
+keeps showing whatever is saved in the scene - the look is applied in game and
+when `tools/capture_shots.gd` renders the map previews (shoot those with
+`--rendering-driver vulkan`; the OpenGL fallback skips SSAO/SSIL and volumetric
+fog).
+
+### Map Tools (the map editor)
+
+`addons/map_tools` adds a **Map Tools** panel to the Godot editor (right dock,
+enabled in `project.godot`). Open any map from `scenes/maps/` in the 3D view:
+
+- **Add** spawns (Anyone / BLUE / RED, with a payload stage), capture points
+  (next letter, radius, starting owner), cart route corners (checkpoint,
+  rollback slope), items, jump pads, blocks and ramps in the map's own
+  materials. Each appears where the camera is looking, already selected so
+  you can move it with the gizmos, and Ctrl+Z undoes it.
+- **Inspector:** spawns, points and route corners have proper Inspector fields
+  (team, stage, letter, radius, owner, checkpoint, rollback). In the 3D view
+  points draw their capture ring and the cart route draws as a line, with
+  rollback stretches in orange and posts at checkpoints.
+- **Map picture:** the top of the panel shows the whole map from above - solid
+  things as footprints, spawns as team-coloured dots, capture rings with their
+  letters, and the cart route (orange on rollback stretches, crosses at
+  checkpoints). Click anything in the picture to select it in the 3D view.
+- **Check map** lists problems for the map's modes: too few spawns per team,
+  spawns inside geometry, duplicate point letters, missing route or
+  checkpoints, and anything solid on the cart route.
+- **Save and test play** starts a match on the open map in the chosen mode,
+  as the chosen fighter, with bots (`tools/quick_play.tscn`).
+- **Map info** sets the name, modes, blurb and colour shown in the setup
+  screen. **New map** copies a lit, walled template
+  (`scenes/maps/_template.tscn`) into `scenes/maps/custom/` and adds it to the
+  list. Your maps are kept in `resources/maps/custom_maps.json`, merged into
+  `MapList.all()`, so `scripts/map_list.gd` never needs editing by hand.
+
+The core logic is in `addons/map_tools/map_tools_core.gd` and is tested
+without the editor by `tests/map_tools_test.tscn`.
+
+### Authoring a map in code
 
 ```sh
 python3 tools/make_map_textures.py   # once, or after changing a palette
 python3 tools/build_maps.py          # all maps (or: build_maps.py snowdin)
 ```
 
+The generator remembers what it wrote (`scenes/maps/.generated.json`). A map
+whose file has changed since (because you edited it with Map Tools) is kept
+and reported, not overwritten; `--force` overwrites it anyway.
+
 Each map is a `build_<name>()` function using the `Map` helpers: `box`,
 `block`, `cyl`, `ramp` (solid wedge, max ~32 degrees), `wall_x`/`wall_z` (with
 door gaps and lintels), decoration (`d_box`, `d_cyl`, `d_sphere`, `d_prism`),
-`spawn`, `pickup`, `pad`, lights. Register it in `MAPS` at the bottom of the
+`spawn` (with `team=` and `stage=`), `point`, `cart` (with `checkpoint=` and
+`rollback=`), `pickup`, `pad`, lights. Register it in `MAPS` at the bottom of the
 builder and in `scripts/map_list.gd`. Then run `tests/map_test.tscn` - it fails
 if a spawn or item is inside geometry or unreachable on the navmesh.
 
@@ -307,8 +515,11 @@ The class resource maps game clips to those animations:
 | `hurt` | *not in the GLB* - procedural recoil |
 | `death` | *not in the GLB* - procedural fall |
 
-`rigged_height` scales the rig using the **posed bone span** (not the mesh AABB,
-which is the larger bind pose); feet land on the entity origin. `rigged_yaw_degrees`
+`rigged_height` scales the rig using the **posed mesh span** (not the mesh AABB,
+which is the larger bind pose), so the drawn body - skull, hair and boots
+included - matches the height; feet land on the entity origin.
+`CharacterAnimator.get_visible_height()` returns that drawn height, which the
+fighter select uses to match the roster height chart. `rigged_yaw_degrees`
 aligns the model's forward with Godot's -Z (180 for every converted PMX model).
 `rigged_anim_speed` multiplies every clip's playback rate (`2.0` for the
 imported Sans clips, `1.0` for the generated ones, which are authored at speed).
@@ -363,7 +574,11 @@ In the 3D preview:
 
 | Input | Does |
 | --- | --- |
-| Left/right drag | Orbit the camera around the body |
+| Click a dot on the body | Select that body part |
+| Drag a dot | Turn the part: up/down bends it, left/right swings it (twists the spine and head) |
+| Shift-drag / Ctrl-drag a dot | Swing it sideways / twist it |
+| Drag with an item in the hand ("Drag item" on) | Move the item; Shift-drag moves it in / out, Ctrl-drag turns it |
+| Drag empty space, or right-drag | Orbit the camera around the body |
 | Wheel | Zoom in and out |
 | Middle-drag | Pan the view |
 | Click an axis on the corner gizmo | Look from that side (-X/+X, top/bottom, front/back) |
@@ -373,33 +588,97 @@ Inside the editor, `Ctrl+S` belongs to Godot, so the shortcuts above only
 fire while focus is inside the tool - save with the **Save** button.
 
 
-The X/Y/Z fields rotate the selected part in degrees, coloured by axis. With
-**Auto-Key** on, editing a part on a frame that has no key writes one there;
-**Snap** keeps everything on the 24 fps frame grid. The preview interpolates
-with the same smoothstep curve the game uses, so what the viewport shows is what
-plays.
+The usual way to pose is to click a dot on the body and drag it. The **Bend /
+Twist / Side** sliders on the left do the same with exact degrees, and **Whole
+body up / down** raises or lowers the body on a key (a crouch, a hop, the bounce
+in a run). With **Auto-Key** on, editing a part on a frame that has no key
+writes one there; **Snap** keeps everything on the 24 fps frame grid. The
+preview interpolates with the same smoothstep curve the game uses, so what the
+viewport shows is what plays.
+
+| Button / key | Does |
+| --- | --- |
+| Undo / Redo (Ctrl+Z, Ctrl+Y) | Step back and forward through your changes to this clip |
+| Copy / Paste (Ctrl+C, Ctrl+V) | Copy the whole pose at the playhead; paste it as a key somewhere else |
+| Mirror | Swap left and right on this key (pose one step, paste it half a cycle later, mirror it) |
+| Reset part / Reset pose | Put the selected part, or every part, back to rest on this key |
+| Start blank | Replace the clip with two rest-pose keys, to animate from nothing |
+| From generated | Replace the clip with keys sampled from the generated animation |
+
+A clip you have not edited opens with a key about every sixth of a second
+taken from the generated animation, so you start from the real motion and can
+reshape it instead of rebuilding it.
+
+**Held item placement.** The HELD ITEM panel puts an item in the preview
+body's hand (the fighter's own weapon, or any slot from
+`resources/items/models.json`) and lets you move it (cm), turn it (degrees) and
+resize it. Drag the item in the 3D view to move it, or type exact numbers; the
+boxes follow the drag either way. The placement is stored per body, per hand
+and per item in `resources/anim/items.json` (`scripts/anim/item_store.gd`) and
+`HeldItem` reads the same file, so the weapon sits in game exactly where the
+editor shows it. The offset is on top of the default grip, which already keeps
+the item on the wrist.
+
+**MODEL...** replaces the selected slot's model file: pick a `.glb`, `.gltf`
+or `.obj` and the tool writes it into `resources/items/models.json`, which is
+the same file the game and the floor pickups read, so a new model shows up
+without code. **Clear** goes back to the built-in stand-in. The item list
+itself comes from that manifest, so adding a slot there adds it to the panel.
+
+Sans is the exception: his model file came with its own baked animations and
+no part map, so the editor can play him back but not pose him. His clips are
+edited in Blender.
 
 Save writes the clip to `resources/anim/clips.json`
-(`scripts/anim/anim_store.gd`), and both back-ends read that file when they
+(`scripts/anim/anim_store.gd`) and the item placements to
+`resources/anim/items.json`, and both back-ends read that file when they
 build clips - so the game plays the edited version, and a clip you never touch
 keeps its placeholder animation. "Revert" drops one clip's edit, "Reload"
 re-reads the file.
 
 The converted PMX bodies get their clips from `scripts/anim/mmd_rig.gd`
-(`idle`, `walk`, `run`, `fall`, `attack_melee`, `attack_ranged`, `attack_heavy`,
-`cast`, `dash`), so every fighter has placeholder animation from day one.
+(`idle`, `walk`, `run`, `jump`, `fall`, `land`, `attack_melee`,
+`attack_melee_2`, `attack_ranged`, `attack_heavy`, `cast`, `dash`, `hurt`,
+`death`, `spawn`, `taunt`), so every fighter has animation from day one.
+`attack_melee_2` is a backhand that alternates with `attack_melee`; `hurt` is
+an upper-body flinch layered over the legs like every other action; `death` goes limp while the
+procedural fall tips the body; `spawn` rises out of a kneel on respawn. All of
+them show up in the animation editor like any other clip. Bodies that ship
+their own clips (Sans, Chara, Frisk) fall back to what they have.
+
+**Held items** ride the wrist bone. `CharacterAnimator._update_hand_slots()`
+moves each hand slot onto the wrist every frame, in world space, and turns it
+with the forearm (weapon at right angles to the arm), so a bone, knife, spear
+or trident stays in the fist through every clip. Nothing is parented into
+bone space, which is what used to scale and scatter props. Long weapons are
+gripped a third of the way up the shaft.
+
+The item itself comes from `resources/items/models.json`
+(`scripts/ItemModels.gd`): set a slot's `model` to a GLB/GLTF/OBJ and it is
+used instead of the procedural stand-in, or drop a file named after the item in
+`assets/3DModels/Items&Powers/` (`.../Weapons/` works too) and leave the slot
+empty. `scale`, `rotation` (degrees) and `offset` (metres) are per slot; the
+same manifest covers the floor pickups (Monster Candy, Nice Cream, pie and the
+three powerups), which are seated on the floor automatically. Empty slots keep
+the stand-ins, so nothing disappears while you fill them in.
 
 Idle is the rig's default pose: the AnimationPlayer's `autoplay` is set to it,
 it is applied before the model's first frame, and `stop()` is never called (that
 snaps a skeleton back to its bind pose). Missing clips fall back to idle, so the
 character never appears in a T-pose.
 
-**Layered actions:** attacks and casts blend over the locomotion player on the
-upper-body bones only, so the walk/run cycle keeps driving the legs while a hand
-raises. `dash`/teleport is a full-body clip and temporarily replaces locomotion.
-The imported clips already contain their weight shift, so the procedural strafe
-lean is disabled for the skinned back-end (a global roll on top read as a
-static tilt).
+**Layered actions:** every one-shot - attacks, casts, dashes, taunts and flinches
+- blends over the locomotion player on the upper-body bones only, so the
+walk/run cycle keeps driving the legs while a hand raises. The layer fades in
+over `LAYER_FADE` (0.12 s), holds for the clip's length, then fades its final
+pose back into the locomotion cycle, so nothing snaps. Only `death`, `jump`,
+`land` and `spawn` (`CharacterAnimator.FULL_BODY_CLIPS`) own the legs, because
+those crouch or topple on them. The mask is derived from the skeleton hierarchy
+(the highest ancestor of the head with no leg bone beneath it), so converted MMD
+rigs with `下半身`/`足` bones mask the same way as English ones, and a clip with
+nothing to layer falls back to full-body playback. The imported clips already
+contain their weight shift, so the procedural strafe lean is disabled for the
+skinned back-end (a global roll on top read as a static tilt).
 
 ### Shared behaviour
 
@@ -512,19 +791,24 @@ match setup screen; profiles are the `PROFILES` table at the top):
 Assets (see `assets/PLACEHOLDERS.md`) - the game runs without these:
 - [ ] Font: drop Determination Mono at `assets/fonts/DeterminationMono.ttf`
       (a system monospace font is used until then)
-- [ ] Sounds and music (`assets/sounds/`, `assets/sounds/music/`). Menu blips,
-      hits and heals are synthesised square waves until real files exist.
+- [x] Sounds and music (`assets/sounds/`, `assets/sounds/music/`): UI blips,
+      pads, pickups, victory/defeat and per-ability/item sounds are real files
+      now. No music track ships (the pack has none); the title screen is silent.
+- [x] SOUL sprite and GAME OVER art, cut by `tools/cut_sprites.py` into
+      `assets/ui/`. The room and effect sheets in `replacementassets/` are
+      hand-labelled rips with no reliable frame boundaries, so they are left
+      out; the raw packs are `.gdignore`d and only used pieces are copied out.
 - [x] Models for Mettaton NEO and Omega Flowey
 - [ ] Viewmodels for first person
 
 Gameplay:
-- [ ] Team modes (everything is free-for-all)
+- [x] Team modes (capture points, payload)
 - [ ] Online multiplayer
 - [ ] Deltarune and AU fighters (drop `.tres` files in `resources/classes/`)
 
 ## Tests
 
-Eight headless harnesses, all runnable from the command line (exit non-zero
+Thirteen headless harnesses, all runnable from the command line (exit non-zero
 on failure):
 
 ```sh
@@ -534,9 +818,21 @@ godot --headless --path . res://tests/model_test.tscn    # rigid + skinned model
 godot --headless --path . res://tests/anim_test.tscn     # animation coverage
 godot --headless --path . res://tests/results_test.tscn  # results screen
 godot --headless --path . res://tests/map_test.tscn      # every map: spawns, items, pads, navmesh reachability
+godot --headless --path . res://tests/modes_test.tscn    # capture points + payload: teams, capture, cart, HUD
+godot --headless --path . res://tests/revamp_test.tscn   # air-strafe, knockback, countdown, overtime,
+                                                          # powerups, streaks, checkpoints, new clips,
+                                                          # held items on the wrist, Sans's dodge,
+                                                          # 5CP order and win, payload checkpoints,
+                                                          # rollback slopes, forward spawns
+godot --headless --path . res://tests/editor_test.tscn   # the animation editor: dots, drag, undo,
+                                                          # pose tools, held item placement
+godot --headless --path . res://tests/map_tools_test.tscn # Map Tools: checker on every map, blocked
+                                                          # route / buried spawn caught, new map, registry
+godot --headless --path . res://tests/lighting_test.tscn # biome sky/sun/fog/SSAO on every map, item slots
 godot --headless --path . res://tests/soak_test.tscn -- --seconds=60 --difficulty=1
-                                                          # live match on every map; reports kills,
-                                                          # bot travel, stuck bots, idle-player deaths
+                                                          # live match on every map in its own mode;
+                                                          # reports kills, bot travel, stuck bots,
+                                                          # captures / cart progress
 ```
 
 Screenshots (needs a renderer, not `--headless`):
@@ -650,7 +946,7 @@ Kept here because each one cost real debugging time:
 
 1. Open in Godot 4.x (4.7 tested)
 2. Press F5 (runs `main_menu.tscn`)
-3. FIGHT -> pick a map and rules -> pick a fighter
+3. FIGHT -> pick a mode, map and rules -> pick a fighter
 4. Options (mouse speed, FOV, volume, name, camera, fullscreen) are saved to
    `user://settings.cfg`
 

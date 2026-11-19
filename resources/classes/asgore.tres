@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 rigged_model = ExtResource("1_8sf2t")
-rigged_height = 2.3
+rigged_height = 3.25
 rigged_yaw_degrees = 180.0
 rigged_anim_speed = 1.0
 temp_model_id = &"asgore"

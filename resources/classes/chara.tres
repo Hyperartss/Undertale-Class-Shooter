@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1")
 rigged_model = ExtResource("2")
-rigged_height = 1.7
+rigged_height = 1.65
 rigged_yaw_degrees = 180.0
 rigged_anim_speed = 1.0
 max_hp = 120.0

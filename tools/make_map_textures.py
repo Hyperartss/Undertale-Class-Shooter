@@ -226,7 +226,17 @@ def judgement():
     save(f, "trim.png", bricks([0xc79a3c, 0xb88c32, 0xd2a648], 0x6e5218, rows=4, cols=2, seed=54))
 
 
+def hotland():
+    f = "hotland"
+    save(f, "rock.png", rock(0x8a2e1c, 0xb4442a, 0x4e160c, seed=61))
+    save(f, "floor.png", checker(0x5a4a48, 0x4a3c3a, 0x2a1e1c, n=4, seed=62))
+    save(f, "metal.png", bricks([0x6c6a74, 0x63616b, 0x75737e], 0x34323a, rows=4, cols=2, seed=63, grain=4))
+    save(f, "grate.png", tiles(0x3a3438, 0x2c272a, 0x141012, n=8, seed=64, cracks=0))
+    save(f, "pipe.png", stripes([0xd0702a, 0xb85e20, 0xe0843a, 0xa45218], seed=65))
+
+
 if __name__ == "__main__":
+    hotland()
     snowdin()
     waterfall()
     new_home()

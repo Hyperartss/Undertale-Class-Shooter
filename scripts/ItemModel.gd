@@ -31,6 +31,9 @@ static func build(model: PackedScene, length: float = 0.0) -> Node3D:
 	if length > 0.0:
 		s = length / maxf(box.size[longest], 0.0001)
 	holder.basis = Basis(Quaternion(axis, Vector3.FORWARD)).scaled(Vector3.ONE * s)
+	# Which local axis the model is long on, so a projectile can roll it around
+	# its own length without tipping it out of its flight path.
+	holder.set_meta(&"long_axis", axis)
 	holder.position = -(holder.basis * box.get_center())
 	holder.add_child(inst)
 	return holder

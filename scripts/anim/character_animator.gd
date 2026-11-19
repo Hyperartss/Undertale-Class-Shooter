@@ -55,6 +55,17 @@ const HURT_RECOIL_ANGLE := 0.30
 const SKINNED_HURT_ANGLE := 0.08
 ## Seconds for an upper-body action blend to fade in/out.
 const LAYER_FADE := 0.12
+## Clips that move the legs on purpose and therefore own the whole body: death
+## topples it, jump/land crouch and absorb on it, spawn rises out of a crouch.
+## Every other one-shot only drives the upper body and layers over the
+## locomotion cycle, so an attack, dash, taunt or flinch never freezes the legs.
+const FULL_BODY_CLIPS: Array[StringName] = [&"death", &"jump", &"land", &"spawn"]
+## Bone-name prefixes/fragments that start a leg chain. Used to find the legs in
+## a rig whose bones are not named in English (converted MMD rigs use 足/もも).
+const LEG_HINTS: Array[String] = [
+	"thigh", "upperleg", "upper_leg", "upper leg", "leg", "shin", "calf",
+	"knee", "ankle", "foot", "toe", "足", "もも", "ひざ", "すね", "腿", "脚",
+]
 ## True when an AnimationPlayer playing state is externally paused (unused).
 const DEATH_FALL_TIME := 0.75
 const DEATH_FALL_ANGLE := 1.40
@@ -107,6 +118,9 @@ var _temp = null
 
 ## "/R"/"/L" -> node riding that hand (see hand_slot()).
 var _hand_slots: Dictionary = {}
+## Wrist bone per side for the current skeleton (looked up once per body).
+var _hand_bone_cache: Dictionary = {}
+var _hand_bone_owner = null
 var _backend: int = Backend.NONE
 var _rig: Node3D = null
 ## True while configure() is assigning several properties, so the setters don't
@@ -497,9 +511,11 @@ func _find_animation_player(n: Node) -> AnimationPlayer:
 ## its feet on the animator's origin.
 ##
 ## Skinned meshes report a bind-pose AABB, and this GLB's bind pose is bigger
-## than the posed model, so the height is measured from the bones with the idle
-## animation applied - in the rig's own space, which includes the Armature
-## node's own scale.
+## than the posed model, so the height is measured with the idle animation
+## applied - in the rig's own space, which includes the Armature node's own
+## scale. It measures the posed meshes rather than the bones: a skull, hair or
+## boot can hang past the last bone, and scaling by the bone span alone then
+## draws the body taller than [member rigged_height].
 func _compute_fit(inst: Node3D) -> Transform3D:
 	var yaw := deg_to_rad(rigged_yaw_degrees)
 	var basis := Basis(Vector3.UP, yaw)
@@ -512,7 +528,8 @@ func _compute_fit(inst: Node3D) -> Transform3D:
 		span = Vector2(float(_mmd_info.get("min_y", 0.0)), float(_mmd_info.get("max_y", 1.0)))
 	var height := span.y - span.x
 	# The soles of a skinned mesh usually sit below the lowest bone. Ground on
-	# the posed mesh instead, or the character hovers by that gap.
+	# the posed mesh instead, or the character hovers by that gap - and measure
+	# the drawn height from those same bounds.
 	var ground := span.x
 	if height > 0.01:
 		var mesh_bounds := Vector2(INF, -INF)
@@ -520,6 +537,8 @@ func _compute_fit(inst: Node3D) -> Transform3D:
 			mesh_bounds = _posed_mesh_bounds_total(inst)
 		if is_finite(mesh_bounds.x):
 			ground = mesh_bounds.x
+			if is_finite(mesh_bounds.y) and mesh_bounds.y > ground:
+				height = mesh_bounds.y - ground
 		if rigged_height > 0.0:
 			scale_factor = rigged_height / height
 			basis = basis.scaled(Vector3.ONE * scale_factor)
@@ -619,19 +638,106 @@ func _posed_mesh_bounds(mi: MeshInstance3D, to_inst: Transform3D) -> Vector2:
 	return Vector2(lo, hi)
 
 ## Bones that a layered upper-body action is allowed to drive. The hips and
-## the whole leg chain stay on the locomotion clip, so attacks can play while
+## the whole leg chain stay on the locomotion clip, so an action can play while
 ## walking without freezing or sliding the feet.
+##
+## The mask comes from the skeleton's own hierarchy rather than a list of bone
+## names: it is every descendant of the highest ancestor of the head that has no
+## leg bone under it. On an English rig that is the spine, on a converted MMD rig
+## it is 上半身 - and 下半身, 足, the skirts and the root bone all fall outside it
+## either way. Only a rig with no recognisable head or legs falls back to names.
 func _collect_upper_bones(skel: Skeleton3D) -> PackedInt32Array:
-	var out := PackedInt32Array()
+	var head := _head_bone(skel)
+	var legs := _leg_bones(skel)
+	if head >= 0 and not legs.is_empty():
+		var blocked := {}
+		for b in legs:
+			_mark_subtree(skel, b, blocked)
+		# Climb from the head while the parent's subtree still holds no leg.
+		var root := head
+		var node := head
+		while node >= 0:
+			var parent := skel.get_bone_parent(node)
+			if parent < 0:
+				break
+			if blocked.has(parent) or _subtree_touches(skel, parent, blocked):
+				break
+			root = parent
+			node = parent
+		var out := PackedInt32Array()
+		var stack: Array[int] = [root]
+		while not stack.is_empty():
+			var b: int = stack.pop_back()
+			if blocked.has(b):
+				continue
+			out.append(b)
+			for c in skel.get_bone_children(b):
+				stack.append(c)
+		if out.size() >= 3:
+			return out
+
+	# No head/leg chain (a prop, a flower): fall back to names.
+	var by_name := PackedInt32Array()
 	for i in skel.get_bone_count():
 		var n := skel.get_bone_name(i).to_lower()
-		if n == "hips" or n.begins_with("thigh") or n.begins_with("shin") \
-				or n.begins_with("foot") or n.begins_with("toe") or n.begins_with("leg") \
-				or n.begins_with("knee") or n.begins_with("ankle") or n.begins_with("lower") \
-				or n == "center" or n == "groove" or n == "mother":
+		if _is_legation(n) or n == "hips" or n == "center" or n == "centre" \
+				or n == "groove" or n == "mother" or n == "master" or n == "root" \
+				or n.begins_with("lower") or n == "下半身" or n == "センター" \
+				or n == "waist" or n == "pelvis":
 			continue
-		out.append(i)
+		by_name.append(i)
+	return by_name
+
+
+## True when a bone name starts a leg chain (or is part of one).
+func _is_legation(bone_name: String) -> bool:
+	for hint in LEG_HINTS:
+		if bone_name.begins_with(hint):
+			return true
+	return false
+
+
+## Bone indices whose names look like a leg root; their subtrees are the legs.
+func _leg_bones(skel: Skeleton3D) -> Array[int]:
+	var out: Array[int] = []
+	for i in skel.get_bone_count():
+		if _is_legation(skel.get_bone_name(i).to_lower()):
+			out.append(i)
 	return out
+
+
+## The rig's head bone, by exact then partial name (MMD calls it 頭).
+func _head_bone(skel: Skeleton3D) -> int:
+	var partial := -1
+	for i in skel.get_bone_count():
+		var n := skel.get_bone_name(i).to_lower()
+		if n == "head" or n == "頭":
+			return i
+		if partial < 0 and (n.contains("head") or n.contains("頭")):
+			partial = i
+	return partial
+
+
+## Marks [param root] and every bone below it in [param out].
+func _mark_subtree(skel: Skeleton3D, root: int, out: Dictionary) -> void:
+	var stack: Array[int] = [root]
+	while not stack.is_empty():
+		var b: int = stack.pop_back()
+		out[b] = true
+		for c in skel.get_bone_children(b):
+			stack.append(c)
+
+
+## True when any bone in [param root]'s subtree is in [param set].
+func _subtree_touches(skel: Skeleton3D, root: int, set: Dictionary) -> bool:
+	var stack: Array[int] = [root]
+	while not stack.is_empty():
+		var b: int = stack.pop_back()
+		if set.has(b):
+			return true
+		for c in skel.get_bone_children(b):
+			stack.append(c)
+	return false
 
 ## Puts the rig into its idle pose (or the first available one) so bone-driven
 ## measurements reflect what the player will actually see.
@@ -720,7 +826,11 @@ func _is_cycle(clip: StringName) -> bool:
 # ------------------------------------------------------------ state machine
 
 func _process(delta: float) -> void:
-	if not enabled or manual_pose:
+	if not enabled:
+		return
+	if manual_pose:
+		# The animation editor poses the rig itself; props still follow it.
+		_update_hand_slots()
 		return
 
 	if _backend == Backend.TEMP:
@@ -731,6 +841,61 @@ func _process(delta: float) -> void:
 		_apply_layered_action()
 	else:
 		_update_rigid(delta)
+	_update_hand_slots()
+
+## Puts each hand slot on its wrist bone and turns it with the forearm, every
+## frame. Done in world space instead of with a BoneAttachment3D: the slot never
+## inherits bone space, so the per-rig scale and rest-pose differences that used
+## to throw props around cannot reach it. Only position and direction are read
+## from the skeleton.
+func _update_hand_slots() -> void:
+	if _hand_slots.is_empty():
+		return
+	for side in _hand_slots:
+		var holder = _hand_slots[side]
+		if holder == null or not is_instance_valid(holder) or not holder.is_inside_tree():
+			continue
+		var bone := _cached_hand_bone(side)
+		if _backend != Backend.SKINNED or _skeleton == null or bone < 0:
+			holder.set_meta(&"bone_driven", false)
+			continue
+		var skel_xf := _skeleton.global_transform
+		var wrist: Vector3 = skel_xf * _skeleton.get_bone_global_pose(bone).origin
+		# Forearm direction: from the nearest ancestor that is not sitting on
+		# the wrist itself (MMD rigs put a twist bone in between).
+		var fore := -global_basis.y.normalized()
+		var up_chain := _skeleton.get_bone_parent(bone)
+		for hop in 3:
+			if up_chain < 0:
+				break
+			var joint: Vector3 = skel_xf * _skeleton.get_bone_global_pose(up_chain).origin
+			if joint.distance_to(wrist) > 0.02:
+				fore = (wrist - joint).normalized()
+				break
+			up_chain = _skeleton.get_bone_parent(up_chain)
+		# A gripped weapon stands at right angles to the forearm: arm hanging
+		# down, it points ahead; arm raised to the front, it points up; arm
+		# overhead, it lies back for the swing.
+		var body := global_basis.orthonormalized()
+		var point := body.x.cross(fore) + body.y * 0.3
+		if point.length() < 0.05:
+			point = body.y
+		point = point.normalized()
+		var roll := -fore
+		if absf(roll.dot(point)) > 0.95:
+			roll = body.y if absf(body.y.dot(point)) < 0.95 else -body.z
+		var palm := wrist + fore * 0.05
+		holder.global_transform = Transform3D(Basis.looking_at(point, roll), palm)
+		holder.set_meta(&"bone_driven", true)
+
+func _cached_hand_bone(side: String) -> int:
+	if _hand_bone_cache.has(side) and _hand_bone_owner == _skeleton:
+		return int(_hand_bone_cache[side])
+	if _hand_bone_owner != _skeleton:
+		_hand_bone_cache.clear()
+		_hand_bone_owner = _skeleton
+	_hand_bone_cache[side] = _hand_bone(side)
+	return int(_hand_bone_cache[side])
 
 # --- rigid ---
 
@@ -803,13 +968,13 @@ func _update_skinned(delta: float) -> void:
 	if _locked.is_empty():
 		_play_skinned_locomotion()
 	else:
-		if _is_layered_action(_locked):
+		if not _tracks.is_empty():
 			# Upper-body action: keep re-picking the leg cycle from the live
 			# speed, so walk/run/airborne stays moving under the arm motion.
 			_play_skinned_locomotion()
 		_locked_time += delta
 		if _locked_time >= _locked_duration:
-			var was_layered := _is_layered_action(_locked)
+			var was_layered := not _tracks.is_empty()
 			_locked = &""
 			_locked_time = 0.0
 			if was_layered:
@@ -1053,10 +1218,20 @@ func _sample_action(anim: Animation, track: int, time: float) -> Variant:
 		return (a as Vector3).lerp(b as Vector3, f)
 	return b
 
-## Attacks and casts blend over locomotion; dashes and reactions own the body.
+## True when [param clip] should only drive the upper body, leaving the legs on
+## their locomotion cycle. Every clip layers unless it deliberately moves the
+## legs as well (see [constant FULL_BODY_CLIPS]), so a new attack, dash, cast,
+## taunt or flinch never freezes the walk cycle underneath it.
 func _is_layered_action(clip: StringName) -> bool:
-	return clip == &"attack_melee" or clip == &"attack_ranged" \
-			or clip == &"attack_heavy" or clip == &"cast"
+	return not FULL_BODY_CLIPS.has(clip)
+
+## True when this body can actually play [param clip] (a skinned rig that ships
+## or generates it). Lets callers pick an optional clip (a second swing, a
+## taunt) and fall back when the model has none.
+func has_clip(clip: StringName) -> bool:
+	if _backend != Backend.SKINNED:
+		return false
+	return _clip_name(clip) != &""
 
 ## Bakes the upper-body track list of [param anim] into pairs, filtered to what
 ## the layer can chase, so the per-frame loop skips unused tracks entirely.
@@ -1114,22 +1289,29 @@ func play_once(clip_name: StringName, restart: bool = false) -> void:
 	if _backend == Backend.SKINNED:
 		if _locked == clip_name and not restart:
 			return
+		# A hit always rocks the whole body back; a rig with a hurt clip
+		# adds its upper-body flinch on top.
+		if clip_name == &"hurt":
+			_effect_kind = &"hurt"
+			_effect_time = 0.0
 		var anim := _clip_name(clip_name)
 		if anim == &"":
-			# The model has no such clip: react procedurally where it matters.
-			if clip_name == &"hurt":
-				_effect_kind = &"hurt"
-				_effect_time = 0.0
 			return
 		# A new one-shot replaces the old one.
 		_locked = clip_name
 		_locked_time = 0.0
 		_locked_duration = _player.get_animation(String(anim)).length / maxf(rigged_anim_speed, 0.01)
 		_layer_fade_time = 0.0
+		var tracks := []
 		if _is_layered_action(clip_name):
+			tracks = _bake_layer_tracks(_player.get_animation(String(anim)))
+		if not tracks.is_empty():
+			# Layered: the player keeps running the locomotion clip, and the
+			# action only re-mixes the upper-body bones on top of it.
 			_type_lock = clip_name
-			_tracks = _bake_layer_tracks(_player.get_animation(String(anim)))
+			_tracks = tracks
 			return
+		# Full-body clip, or one with no upper-body tracks to layer.
 		_type_lock = &""
 		_tracks = []
 		_play_anim(anim, 1.0, clip_name)
@@ -1186,10 +1368,9 @@ func hand_slot(side: String = "R") -> Node3D:
 	var cached = _hand_slots.get(side)
 	if cached != null and is_instance_valid(cached) and cached.is_inside_tree():
 		return cached as Node3D
-	# A body-relative grip rather than a BoneAttachment3D: bone space is scaled
-	# and rotated differently on every rig (MMD parts, FBX rest poses), which
-	# threw props metres away from the hands. This offset matches the rest pose
-	# of both back-ends, so the prop sits in the hand on every class.
+	# The slot starts at a body-relative grip, which is where it stays for a
+	# body with no skeleton. On a skinned rig _update_hand_slots() moves it
+	# onto the wrist bone every frame, so the prop follows the arm.
 	var holder := Node3D.new()
 	holder.name = "Hand_" + side
 	(_rig if _rig != null else self).add_child(holder)
@@ -1248,6 +1429,19 @@ func _collect_meshes(n: Node, out: Array[MeshInstance3D]) -> void:
 		out.append(n)
 	for c in n.get_children():
 		_collect_meshes(c, out)
+
+## Height of the body as drawn, in metres, before any parent scale. Measured
+## from the posed mesh bounds so it includes what the rig scale doesn't (a
+## skull or hair above the top bone, a bind pose bigger than the idle pose).
+## Falls back to the world AABB for bodies without skinned meshes.
+func get_visible_height() -> float:
+	if _backend == Backend.SKINNED and _fit != null and _skeleton != null and _fit.get_child_count() > 0:
+		var inst := _fit.get_child(0) as Node3D
+		if inst != null:
+			var span := _posed_mesh_bounds_total(inst)
+			if is_finite(span.x) and is_finite(span.y):
+				return (span.y - span.x) * _fit.transform.basis.get_scale().y
+	return get_world_aabb().size.y
 
 ## World-space bounds of the body, for diagnostics.
 ##
@@ -1517,6 +1711,27 @@ func get_clip_length(clip: StringName) -> float:
 	elif _backend == Backend.RIGID and _library.has(String(clip)):
 		return float(_library[String(clip)].get("duration", 0.0))
 	return 0.0
+
+
+## Where [param part]'s joint is in the world right now, or null when this body
+## has no such part. The animation editor draws its clickable handles here.
+func get_part_position(part: String) -> Variant:
+	if _backend == Backend.SKINNED and _mmd_rig != null and _skeleton != null:
+		if not _mmd_rig._part_bone.has(part):
+			return null
+		var bone: int = _mmd_rig._part_bone[part]
+		return _skeleton.global_transform * _skeleton.get_bone_global_pose(bone).origin
+	if _backend == Backend.RIGID:
+		var index := ["head", "torso", "arm_l", "arm_r", "leg_l", "leg_r"].find(part)
+		if index >= 0 and index < _pivots.size() and _pivots[index] != null:
+			return (_pivots[index] as Node3D).global_position
+	return null
+
+
+## Moves the hand slots onto the wrists now. The game does this every frame in
+## _process(); the animation editor poses by hand and calls it itself.
+func update_hand_slots_now() -> void:
+	_update_hand_slots()
 
 
 ## Body parts this body can pose, for the animation editor's sliders.

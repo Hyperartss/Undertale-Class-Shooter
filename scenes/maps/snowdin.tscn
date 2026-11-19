@@ -7615,7 +7615,7 @@ kind = "candy"
 [node name="Item13" type="Area3D" parent="Items"]
 position = Vector3(7, 0.0, 10)
 script = ExtResource("pickup")
-kind = "candy"
+kind = "determination"
 
 [node name="Item14" type="Area3D" parent="Items"]
 position = Vector3(-7, 0.0, -10)
@@ -7625,12 +7625,12 @@ kind = "candy"
 [node name="Item15" type="Area3D" parent="Items"]
 position = Vector3(-60, 0.0, 30)
 script = ExtResource("pickup")
-kind = "candy"
+kind = "sea_tea"
 
 [node name="Item16" type="Area3D" parent="Items"]
 position = Vector3(60, 0.0, -30)
 script = ExtResource("pickup")
-kind = "candy"
+kind = "temmie_armor"
 
 [node name="Item17" type="Area3D" parent="Items"]
 position = Vector3(-47, 6.0, -22)

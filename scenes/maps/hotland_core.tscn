@@ -1,0 +1,3409 @@
+[gd_scene format=3 uid="uid://c8r3xj1aso534"]
+
+[ext_resource type="Script" uid="uid://jpjo0ap0c5my" path="res://scripts/arena/arena.gd" id="arena"]
+[ext_resource type="Script" uid="uid://bngrfcak1wtge" path="res://scripts/maps/cart_route.gd" id="cart_route"]
+[ext_resource type="Script" uid="uid://cnyjuog1m25wj" path="res://scripts/maps/jump_pad.gd" id="pad"]
+[ext_resource type="Script" uid="uid://xn1luxknej8q" path="res://scripts/maps/pickup.gd" id="pickup"]
+[ext_resource type="Script" uid="uid://bdfuypms1f83b" path="res://scripts/maps/route_corner.gd" id="route_corner"]
+[ext_resource type="PackedScene" path="res://scenes/entities/spawn_point.tscn" id="spawn"]
+[ext_resource type="Texture2D" uid="uid://buoi17ut3sxxg" path="res://assets/textures/hotland/floor.png" id="tex_Mat_Floor"]
+[ext_resource type="Texture2D" uid="uid://b5168vh7n8jlp" path="res://assets/textures/hotland/grate.png" id="tex_Mat_Grate"]
+[ext_resource type="Texture2D" uid="uid://bj85rxcblpgx5" path="res://assets/textures/hotland/metal.png" id="tex_Mat_Metal"]
+[ext_resource type="Texture2D" uid="uid://t1legxeuxyko" path="res://assets/textures/hotland/rock.png" id="tex_Mat_Rock"]
+
+[sub_resource type="NavigationMesh" id="NavMesh_1"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+cell_size = 0.3
+agent_height = 2.0
+agent_radius = 0.6
+agent_max_climb = 0.5
+agent_max_slope = 40.0
+region_min_size = 4.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_texture = ExtResource("tex_Mat_Floor")
+roughness = 0.6
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 4
+
+[sub_resource type="BoxMesh" id="Mesh_Floor_W"]
+size = Vector3(170, 4, 100)
+
+[sub_resource type="BoxShape3D" id="Shape_Floor_W"]
+size = Vector3(170, 4, 100)
+
+[sub_resource type="BoxMesh" id="Mesh_Floor_E"]
+size = Vector3(14, 4, 100)
+
+[sub_resource type="BoxShape3D" id="Shape_Floor_E"]
+size = Vector3(14, 4, 100)
+
+[sub_resource type="BoxMesh" id="Mesh_Floor_N"]
+size = Vector3(16, 4, 76)
+
+[sub_resource type="BoxShape3D" id="Shape_Floor_N"]
+size = Vector3(16, 4, 76)
+
+[sub_resource type="BoxMesh" id="Mesh_Floor_S"]
+size = Vector3(16, 4, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_Floor_S"]
+size = Vector3(16, 4, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_Floor_Pit"]
+size = Vector3(16, 1, 16)
+
+[sub_resource type="BoxShape3D" id="Shape_Floor_Pit"]
+size = Vector3(16, 1, 16)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Rock"]
+albedo_texture = ExtResource("tex_Mat_Rock")
+uv1_scale = Vector3(0.2, 0.2, 0.2)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 4
+
+[sub_resource type="BoxMesh" id="Mesh_Wall_N"]
+size = Vector3(204, 12, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_Wall_N"]
+size = Vector3(204, 12, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_Wall_S"]
+size = Vector3(204, 12, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_Wall_S"]
+size = Vector3(204, 12, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_Wall_W"]
+size = Vector3(2, 12, 100)
+
+[sub_resource type="BoxShape3D" id="Shape_Wall_W"]
+size = Vector3(2, 12, 100)
+
+[sub_resource type="BoxMesh" id="Mesh_Wall_E"]
+size = Vector3(2, 12, 100)
+
+[sub_resource type="BoxShape3D" id="Shape_Wall_E"]
+size = Vector3(2, 12, 100)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Metal"]
+albedo_texture = ExtResource("tex_Mat_Metal")
+roughness = 0.5
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 4
+
+[sub_resource type="BoxMesh" id="Mesh_GatePillar"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePillar"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePillar_2"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePillar_2"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_GateBeam"]
+size = Vector3(1, 0.8, 12.2)
+
+[sub_resource type="BoxShape3D" id="Shape_GateBeam"]
+size = Vector3(1, 0.8, 12.2)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePillar_3"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePillar_3"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePillar_4"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePillar_4"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_GateBeam_2"]
+size = Vector3(1, 0.8, 12.2)
+
+[sub_resource type="BoxShape3D" id="Shape_GateBeam_2"]
+size = Vector3(1, 0.8, 12.2)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePillar_5"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePillar_5"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePillar_6"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_GatePillar_6"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_GateBeam_3"]
+size = Vector3(1, 0.8, 12.2)
+
+[sub_resource type="BoxShape3D" id="Shape_GateBeam_3"]
+size = Vector3(1, 0.8, 12.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Plateau"]
+size = Vector3(44, 4, 28)
+
+[sub_resource type="BoxShape3D" id="Shape_Plateau"]
+size = Vector3(44, 4, 28)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Grate"]
+albedo_texture = ExtResource("tex_Mat_Grate")
+uv1_scale = Vector3(0.35, 0.35, 0.35)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 4
+
+[sub_resource type="PrismMesh" id="Mesh_HillRamp"]
+left_to_right = 0.0
+size = Vector3(24, 4, 8)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_HillRamp"]
+points = PackedVector3Array(-12, -2, -4, 12, -2, -4, -12, 2, -4, -12, -2, 4, 12, -2, 4, -12, 2, 4)
+
+[sub_resource type="PrismMesh" id="Mesh_DownRamp"]
+left_to_right = 0.0
+size = Vector3(16, 4, 8)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_DownRamp"]
+points = PackedVector3Array(-8, -2, -4, 8, -2, -4, -8, 2, -4, -8, -2, 4, 8, -2, 4, -8, 2, 4)
+
+[sub_resource type="PrismMesh" id="Mesh_PlateauRampN"]
+left_to_right = 0.0
+size = Vector3(8, 4, 5)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_PlateauRampN"]
+points = PackedVector3Array(-4, -2, -2.5, 4, -2, -2.5, -4, 2, -2.5, -4, -2, 2.5, 4, -2, 2.5, -4, 2, 2.5)
+
+[sub_resource type="PrismMesh" id="Mesh_PlateauRampS"]
+left_to_right = 0.0
+size = Vector3(8, 4, 5)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_PlateauRampS"]
+points = PackedVector3Array(-4, -2, -2.5, 4, -2, -2.5, -4, 2, -2.5, -4, -2, 2.5, 4, -2, 2.5, -4, 2, 2.5)
+
+[sub_resource type="PrismMesh" id="Mesh_PitRamp"]
+left_to_right = 0.0
+size = Vector3(10, 4, 8)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_PitRamp"]
+points = PackedVector3Array(-5, -2, -4, 5, -2, -4, -5, 2, -4, -5, -2, 4, 5, -2, 4, -5, 2, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_Balcony"]
+size = Vector3(14, 5, 50)
+
+[sub_resource type="BoxShape3D" id="Shape_Balcony"]
+size = Vector3(14, 5, 50)
+
+[sub_resource type="PrismMesh" id="Mesh_BalconyRampN"]
+left_to_right = 0.0
+size = Vector3(10, 5, 6)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_BalconyRampN"]
+points = PackedVector3Array(-5, -2.5, -3, 5, -2.5, -3, -5, 2.5, -3, -5, -2.5, 3, 5, -2.5, 3, -5, 2.5, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_2"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_2"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_3"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_3"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnRoof"]
+size = Vector3(8.6, 0.4, 10.6)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnRoof"]
+size = Vector3(8.6, 0.4, 10.6)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_4"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_4"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_6"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_6"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_7"]
+size = Vector3(0.6, 4, 1.6689453)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_7"]
+size = Vector3(0.6, 4, 1.6610107)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_8"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_8"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnRoof_3"]
+size = Vector3(8.6, 0.4, 10.6)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnRoof_3"]
+size = Vector3(8.6, 0.4, 10.6)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_13"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_13"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_16"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_16"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_17"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_17"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_19"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_19"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_20"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_20"]
+size = Vector3(8, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_22"]
+size = Vector3(0.6, 7.2963867, 29.552246)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_22"]
+size = Vector3(0.6, 4, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_SpawnWall_24"]
+size = Vector3(10.903564, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_SpawnWall_24"]
+size = Vector3(11.408081, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Lab"]
+size = Vector3(14, 6, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_Lab"]
+size = Vector3(14, 6, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_CliffHouse"]
+size = Vector3(16, 4.5, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_CliffHouse"]
+size = Vector3(16, 4.5, 8)
+
+[sub_resource type="PrismMesh" id="Mesh_CliffHouseRamp"]
+left_to_right = 0.0
+size = Vector3(10, 4.5, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_CliffHouseRamp"]
+points = PackedVector3Array(-5, -2.25, -2, 5, -2.25, -2, -5, 2.25, -2, -5, -2.25, 2, 5, -2.25, 2, -5, 2.25, 2)
+
+[sub_resource type="PrismMesh" id="Mesh_CliffHouseRampE"]
+left_to_right = 0.0
+size = Vector3(10, 4.5, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_CliffHouseRampE"]
+points = PackedVector3Array(-5, -2.25, -2, 5, -2.25, -2, -5, 2.25, -2, -5, -2.25, 2, 5, -2.25, 2, -5, 2.25, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_HutWall"]
+size = Vector3(16, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_HutWall"]
+size = Vector3(16, 3, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_HutWall_2"]
+size = Vector3(0.6, 3, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_HutWall_2"]
+size = Vector3(0.6, 3, 6)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate_2"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate_2"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_BHouse_0"]
+size = Vector3(6.6, 5, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_BHouse_0"]
+size = Vector3(6.6, 5, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_BHouse_1"]
+size = Vector3(6.6, 5, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_BHouse_1"]
+size = Vector3(6.6, 5, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_BHouse_0_2"]
+size = Vector3(6.6, 5, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_BHouse_0_2"]
+size = Vector3(6.6, 5, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_BHouse_1_2"]
+size = Vector3(6.6, 5, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_BHouse_1_2"]
+size = Vector3(6.6, 5, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_BHouse_0_3"]
+size = Vector3(0.6, 5, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_BHouse_0_3"]
+size = Vector3(0.6, 5, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_BHouse_0_4"]
+size = Vector3(0.6, 5, 2.8)
+
+[sub_resource type="BoxShape3D" id="Shape_BHouse_0_4"]
+size = Vector3(0.6, 5, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_BHouse_1_3"]
+size = Vector3(0.6, 5, 2.8)
+
+[sub_resource type="BoxShape3D" id="Shape_BHouse_1_3"]
+size = Vector3(0.6, 5, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_BHouseRoof"]
+size = Vector3(16.6, 0.5, 8.6)
+
+[sub_resource type="BoxShape3D" id="Shape_BHouseRoof"]
+size = Vector3(16.6, 0.5, 8.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate_3"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate_3"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate_4"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate_4"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_SpiralTower"]
+size = Vector3(10, 4, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_SpiralTower"]
+size = Vector3(10, 4, 10)
+
+[sub_resource type="PrismMesh" id="Mesh_SpiralTowerRamp"]
+left_to_right = 0.0
+size = Vector3(7, 4, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_SpiralTowerRamp"]
+points = PackedVector3Array(-3.5, -2, -2, 3.5, -2, -2, -3.5, 2, -2, -3.5, -2, 2, 3.5, -2, 2, -3.5, 2, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_CHouse"]
+size = Vector3(16, 6, 7)
+
+[sub_resource type="BoxShape3D" id="Shape_CHouse"]
+size = Vector3(16, 6, 7)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate_5"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate_5"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate_6"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_Crate_6"]
+size = Vector3(3, 2.2, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_Catwalk"]
+size = Vector3(40, 0.6, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_Catwalk"]
+size = Vector3(40, 0.6, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_CatwalkPost"]
+size = Vector3(0.6, 4.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_CatwalkPost"]
+size = Vector3(0.6, 4.4, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_CatwalkPost_2"]
+size = Vector3(0.6, 4.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_CatwalkPost_2"]
+size = Vector3(0.6, 4.4, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_CatwalkPost_3"]
+size = Vector3(0.6, 4.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_CatwalkPost_3"]
+size = Vector3(0.6, 4.4, 0.6)
+
+[sub_resource type="PrismMesh" id="Mesh_CatwalkRamp"]
+left_to_right = 0.0
+size = Vector3(10, 5, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_CatwalkRamp"]
+points = PackedVector3Array(-5, -2.5, -2, 5, -2.5, -2, -5, 2.5, -2, -5, -2.5, 2, 5, -2.5, 2, -5, 2.5, 2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Checkpoint"]
+albedo_color = Color(1, 0.95, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.9, 0.3, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="BoxMesh" id="Mesh_D_GateSign"]
+size = Vector3(0.98, 0.4, 11.956)
+
+[sub_resource type="BoxMesh" id="Mesh_D_GateStripe"]
+size = Vector3(1.2, 0.05, 7)
+
+[sub_resource type="BoxMesh" id="Mesh_D_GateSign_2"]
+size = Vector3(0.98, 0.4, 11.956)
+
+[sub_resource type="BoxMesh" id="Mesh_D_GateStripe_2"]
+size = Vector3(1.2, 0.05, 7)
+
+[sub_resource type="BoxMesh" id="Mesh_D_GateSign_3"]
+size = Vector3(0.98, 0.4, 11.956)
+
+[sub_resource type="BoxMesh" id="Mesh_D_GateStripe_3"]
+size = Vector3(1.2, 0.05, 7)
+
+[sub_resource type="StandardMaterial3D" id="Mat_TeamBlue"]
+albedo_color = Color(0.3, 0.55, 1, 1)
+emission_enabled = true
+emission = Color(0.25, 0.5, 1, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="BoxMesh" id="Mesh_D_SpawnFloor"]
+size = Vector3(7, 0.04, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SpawnSign"]
+size = Vector3(0.3, 0.45, 10)
+
+[sub_resource type="StandardMaterial3D" id="Mat_TeamRed"]
+albedo_color = Color(1, 0.3, 0.3, 1)
+emission_enabled = true
+emission = Color(1, 0.25, 0.2, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="BoxMesh" id="Mesh_D_SpawnFloor_8"]
+size = Vector3(7, 0.04, 9)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Window"]
+albedo_color = Color(0.6, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0.5, 0.85, 1, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="BoxMesh" id="Mesh_D_LabWindow"]
+size = Vector3(12, 2, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_D_HutRoof"]
+size = Vector3(16.6, 0.3, 4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Magma"]
+albedo_color = Color(1, 0.4, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.35, 0.05, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="CylinderMesh" id="Mesh_D_Vent"]
+top_radius = 2.6
+bottom_radius = 2.6
+height = 0.05
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_D_BHouseWindow"]
+size = Vector3(6, 1.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_D_CHouseWindow"]
+size = Vector3(12, 1.6, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Core"]
+albedo_color = Color(0.95, 0.85, 0.6, 1)
+emission_enabled = true
+emission = Color(1, 0.75, 0.3, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="CylinderMesh" id="Mesh_D_CoreTower"]
+top_radius = 3.0
+bottom_radius = 3.0
+height = 20.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_CoreRing"]
+top_radius = 4.2
+bottom_radius = 4.2
+height = 0.6
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_CoreRing_2"]
+top_radius = 4.2
+bottom_radius = 4.2
+height = 0.6
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PitGlow"]
+top_radius = 6.0
+bottom_radius = 6.0
+height = 0.05
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_Rail"]
+albedo_color = Color(0.75, 0.75, 0.8, 1)
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail"]
+size = Vector3(0.16, 0.12, 40)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_2"]
+size = Vector3(0.16, 0.12, 40)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Tie"]
+albedo_color = Color(0.25, 0.2, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_2"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_3"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_4"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_5"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_6"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_7"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_8"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_9"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_10"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_11"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_12"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_13"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_14"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_15"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_16"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_17"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_18"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_19"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_20"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_21"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_22"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_23"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_24"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_25"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_26"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_3"]
+size = Vector3(0.16, 0.12, 12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_4"]
+size = Vector3(0.16, 0.12, 12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_27"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_28"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_29"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_30"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_31"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_32"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_33"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_34"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_5"]
+size = Vector3(0.16, 0.12, 24.3311)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_6"]
+size = Vector3(0.16, 0.12, 24.3311)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_35"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_36"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_37"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_38"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_39"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_40"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_41"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_42"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_43"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_44"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_45"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_46"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_47"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_48"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_49"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_50"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_7"]
+size = Vector3(0.16, 0.12, 12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_8"]
+size = Vector3(0.16, 0.12, 12)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_51"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_52"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_53"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_54"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_55"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_56"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_57"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_58"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_9"]
+size = Vector3(0.16, 0.12, 14)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_10"]
+size = Vector3(0.16, 0.12, 14)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_59"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_60"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_61"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_62"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_63"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_64"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_65"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_66"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_67"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_11"]
+size = Vector3(0.16, 0.12, 20)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_12"]
+size = Vector3(0.16, 0.12, 20)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_68"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_69"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_70"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_71"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_72"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_73"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_74"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_75"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_76"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_77"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_78"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_79"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_80"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_13"]
+size = Vector3(0.16, 0.12, 16.4924)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_14"]
+size = Vector3(0.16, 0.12, 16.4924)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_81"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_82"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_83"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_84"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_85"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_86"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_87"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_88"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_89"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_90"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_91"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_15"]
+size = Vector3(0.16, 0.12, 28)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_16"]
+size = Vector3(0.16, 0.12, 28)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_92"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_93"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_94"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_95"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_96"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_97"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_98"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_99"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_100"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_101"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_102"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_103"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_104"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_105"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_106"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_107"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_108"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_109"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_17"]
+size = Vector3(0.16, 0.12, 18)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_18"]
+size = Vector3(0.16, 0.12, 18)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_110"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_111"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_112"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_113"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_114"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_115"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_116"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_117"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_118"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_119"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_120"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_121"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_19"]
+size = Vector3(0.16, 0.12, 28)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_20"]
+size = Vector3(0.16, 0.12, 28)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_122"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_123"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_124"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_125"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_126"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_127"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_128"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_129"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_130"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_131"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_132"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_133"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_134"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_135"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_136"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_137"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_138"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_139"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_21"]
+size = Vector3(0.16, 0.12, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_22"]
+size = Vector3(0.16, 0.12, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_140"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_141"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_142"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_143"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_144"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_145"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_23"]
+size = Vector3(0.16, 0.12, 12.6491)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Rail_24"]
+size = Vector3(0.16, 0.12, 12.6491)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_146"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_147"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_148"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_149"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_150"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_151"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_152"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Sleeper_153"]
+size = Vector3(2.4, 0.06, 0.32)
+
+[sub_resource type="CylinderMesh" id="Mesh_D_GoalPit"]
+top_radius = 2.2
+bottom_radius = 2.2
+height = 0.06
+radial_segments = 24
+rings = 1
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 1
+background_color = Color(0.12, 0.03, 0.02, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.42, 0.32, 1)
+ambient_light_energy = 0.75
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.9
+glow_bloom = 0.08
+fog_enabled = true
+fog_light_color = Color(0.35, 0.1, 0.05, 1)
+fog_density = 0.006
+
+[node name="Arena" type="Node3D" unique_id=584945744]
+script = ExtResource("arena")
+map_id = &"hotland_core"
+map_name = "Hotland: CORE Delivery"
+bounds_min = Vector3(-102, -14, -52)
+bounds_max = Vector3(102, 24, 52)
+weather = "motes"
+weather_color = Color(1, 0.55, 0.2, 1)
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=147977005]
+navigation_mesh = SubResource("NavMesh_1")
+
+[node name="WorldGeometry" type="Node3D" parent="NavigationRegion3D" unique_id=532894612]
+
+[node name="Floor_W" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=488927624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Floor_W" unique_id=58901111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015678406, 7.1525574e-07, 0.03545761)
+material_override = SubResource("Mat_Floor")
+mesh = SubResource("Mesh_Floor_W")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Floor_W" unique_id=1238594718]
+shape = SubResource("Shape_Floor_W")
+
+[node name="Floor_E" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1180048090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, -2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Floor_E" unique_id=937335931]
+material_override = SubResource("Mat_Floor")
+mesh = SubResource("Mesh_Floor_E")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Floor_E" unique_id=752973487]
+shape = SubResource("Shape_Floor_E")
+
+[node name="Floor_N" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=477988909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, -2, -12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Floor_N" unique_id=1439227391]
+material_override = SubResource("Mat_Floor")
+mesh = SubResource("Mesh_Floor_N")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Floor_N" unique_id=1961248624]
+shape = SubResource("Shape_Floor_N")
+
+[node name="Floor_S" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=551688324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, -2, 46)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Floor_S" unique_id=35012132]
+material_override = SubResource("Mat_Floor")
+mesh = SubResource("Mesh_Floor_S")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Floor_S" unique_id=1379630703]
+shape = SubResource("Shape_Floor_S")
+
+[node name="Floor_Pit" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1632027394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, -4.5, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Floor_Pit" unique_id=1269369726]
+material_override = SubResource("Mat_Floor")
+mesh = SubResource("Mesh_Floor_Pit")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Floor_Pit" unique_id=351106705]
+shape = SubResource("Shape_Floor_Pit")
+
+[node name="Wall_N" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1897808946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -51)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Wall_N" unique_id=482179334]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_Wall_N")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Wall_N" unique_id=305766508]
+shape = SubResource("Shape_Wall_N")
+
+[node name="Wall_S" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=518276474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 51)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Wall_S" unique_id=62665697]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_Wall_S")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Wall_S" unique_id=1897363788]
+shape = SubResource("Shape_Wall_S")
+
+[node name="Wall_W" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=966191038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101, 6, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Wall_W" unique_id=748051494]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_Wall_W")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Wall_W" unique_id=1413938684]
+shape = SubResource("Shape_Wall_W")
+
+[node name="Wall_E" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=976730367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101, 6, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Wall_E" unique_id=326386534]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_Wall_E")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Wall_E" unique_id=96505295]
+shape = SubResource("Shape_Wall_E")
+
+[node name="GatePillar" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=812488376]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 3.5, -35.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/GatePillar" unique_id=2014833624]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_GatePillar")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GatePillar" unique_id=1113029351]
+shape = SubResource("Shape_GatePillar")
+
+[node name="GatePillar_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=2030067846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 3.5, -24.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_2" unique_id=5836290]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_GatePillar_2")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_2" unique_id=2012782024]
+shape = SubResource("Shape_GatePillar_2")
+
+[node name="GateBeam" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1753012437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 7.4, -30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/GateBeam" unique_id=792666565]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_GateBeam")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GateBeam" unique_id=1261487741]
+shape = SubResource("Shape_GateBeam")
+
+[node name="GatePillar_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=2140093123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 7.5, 0.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_3" unique_id=1953649023]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_GatePillar_3")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_3" unique_id=1671481244]
+shape = SubResource("Shape_GatePillar_3")
+
+[node name="GatePillar_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=550934337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 7.5, 11.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_4" unique_id=2101372417]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_GatePillar_4")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_4" unique_id=566298842]
+shape = SubResource("Shape_GatePillar_4")
+
+[node name="GateBeam_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=207754119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 11.4, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/GateBeam_2" unique_id=1649202912]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_GateBeam_2")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GateBeam_2" unique_id=1460556463]
+shape = SubResource("Shape_GateBeam_2")
+
+[node name="GatePillar_5" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1461536596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 3.5, 28.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_5" unique_id=1874720221]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_GatePillar_5")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_5" unique_id=353718191]
+shape = SubResource("Shape_GatePillar_5")
+
+[node name="GatePillar_6" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=343124219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 3.5, 39.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_6" unique_id=2015935746]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_GatePillar_6")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GatePillar_6" unique_id=1016296742]
+shape = SubResource("Shape_GatePillar_6")
+
+[node name="GateBeam_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=223958695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 7.4, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/GateBeam_3" unique_id=989480231]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_GateBeam_3")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/GateBeam_3" unique_id=1577266293]
+shape = SubResource("Shape_GateBeam_3")
+
+[node name="Plateau" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=772878968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2, 8)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Plateau" unique_id=1603824171]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_Plateau")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Plateau" unique_id=343077448]
+shape = SubResource("Shape_Plateau")
+
+[node name="HillRamp" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1888881121]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -34, 2, -18)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/HillRamp" unique_id=1305133615]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_HillRamp")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/HillRamp" unique_id=238280455]
+shape = SubResource("Shape_HillRamp")
+
+[node name="DownRamp" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=2006817402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/DownRamp" unique_id=1954900399]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_DownRamp")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/DownRamp" unique_id=1654405923]
+shape = SubResource("Shape_DownRamp")
+
+[node name="PlateauRampN" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1206895848]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 2, -10)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/PlateauRampN" unique_id=1778985733]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_PlateauRampN")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/PlateauRampN" unique_id=829050670]
+shape = SubResource("Shape_PlateauRampN")
+
+[node name="PlateauRampS" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1079752161]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 2, 26)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/PlateauRampS" unique_id=1087395422]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_PlateauRampS")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/PlateauRampS" unique_id=486601970]
+shape = SubResource("Shape_PlateauRampS")
+
+[node name="PitRamp" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=418044931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, -2, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/PitRamp" unique_id=1071532668]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_PitRamp")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/PitRamp" unique_id=2020337232]
+shape = SubResource("Shape_PitRamp")
+
+[node name="Balcony" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1321854219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 2.5, 25)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Balcony" unique_id=864284648]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_Balcony")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Balcony" unique_id=1810170124]
+shape = SubResource("Shape_Balcony")
+
+[node name="BalconyRampN" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=2115436378]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 81, 2.5, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/BalconyRampN" unique_id=229607051]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_BalconyRampN")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/BalconyRampN" unique_id=407672335]
+shape = SubResource("Shape_BalconyRampN")
+
+[node name="SpawnWall" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=206416520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98, 2, -30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall" unique_id=1076842134]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall" unique_id=1470150881]
+shape = SubResource("Shape_SpawnWall")
+
+[node name="SpawnWall_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=45206855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, 2, -35)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_2" unique_id=1642702393]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_2")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_2" unique_id=1894527319]
+shape = SubResource("Shape_SpawnWall_2")
+
+[node name="SpawnWall_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1758091166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, 2, -25)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_3" unique_id=1233747190]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_3")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_3" unique_id=1319781217]
+shape = SubResource("Shape_SpawnWall_3")
+
+[node name="SpawnRoof" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=443784488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, 4.2, -30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnRoof" unique_id=1798263609]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnRoof")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnRoof" unique_id=2055759984]
+shape = SubResource("Shape_SpawnRoof")
+
+[node name="SpawnWall_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1538802394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.311436, 2, -12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_4" unique_id=1775725239]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_4")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_4" unique_id=477033038]
+shape = SubResource("Shape_SpawnWall_4")
+
+[node name="SpawnWall_6" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1838690342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 2, -7)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_6" unique_id=1116242008]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_6")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_6" unique_id=241848746]
+shape = SubResource("Shape_SpawnWall_6")
+
+[node name="SpawnWall_7" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=393717847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 2, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_7" unique_id=1798072843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.1655273)
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_7")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_7" unique_id=791305058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015663147, 0.016855717, 4.161957)
+shape = SubResource("Shape_SpawnWall_7")
+
+[node name="SpawnWall_8" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=948719027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 2, 29)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_8" unique_id=650995896]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_8")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_8" unique_id=1792409403]
+shape = SubResource("Shape_SpawnWall_8")
+
+[node name="SpawnWall_9" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1637084920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 2, 39)
+
+[node name="SpawnRoof_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1465160728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 4.2, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnRoof_3" unique_id=2081725856]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnRoof_3")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnRoof_3" unique_id=1081261733]
+shape = SubResource("Shape_SpawnRoof_3")
+
+[node name="SpawnWall_13" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=884982571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2, -40)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_13" unique_id=2029256118]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_13")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_13" unique_id=272928150]
+shape = SubResource("Shape_SpawnWall_13")
+
+[node name="SpawnWall_16" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=732980762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, -20)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_16" unique_id=1381414284]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_16")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_16" unique_id=1351111261]
+shape = SubResource("Shape_SpawnWall_16")
+
+[node name="SpawnWall_17" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1417484419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2, -15)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_17" unique_id=774098236]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_17")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_17" unique_id=187741220]
+shape = SubResource("Shape_SpawnWall_17")
+
+[node name="SpawnWall_19" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1961422290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 2, -8)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_19" unique_id=2027698073]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_19")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_19" unique_id=506965903]
+shape = SubResource("Shape_SpawnWall_19")
+
+[node name="SpawnWall_20" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1540345947]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 2, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_20" unique_id=1766740755]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_20")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_20" unique_id=712638140]
+shape = SubResource("Shape_SpawnWall_20")
+
+[node name="SpawnWall_22" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=828590583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.17817, 7, 34)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_22" unique_id=1273948891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6481934, -4.5563965)
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_22")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_22" unique_id=51574563]
+shape = SubResource("Shape_SpawnWall_22")
+
+[node name="SpawnWall_24" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=2016855276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 7, 29)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_24" unique_id=2072924179]
+transform = Transform3D(1.1228622, 0, 0, 0, 1.4495265, 0, 0, 0, 1, 1.5655518, 0.75854397, -6.465011)
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_SpawnWall_24")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpawnWall_24" unique_id=1252509758]
+transform = Transform3D(1.1228622, 0, 0, 0, 1.4495265, 0, 0, 0, 1, 1.7040405, 0.75854397, -6.465011)
+shape = SubResource("Shape_SpawnWall_24")
+
+[node name="Lab" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=254798051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77, 3, -12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Lab" unique_id=2090313456]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_Lab")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Lab" unique_id=52594980]
+shape = SubResource("Shape_Lab")
+
+[node name="CliffHouse" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=674236440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 2.25, -44)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CliffHouse" unique_id=728855094]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_CliffHouse")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CliffHouse" unique_id=547514795]
+shape = SubResource("Shape_CliffHouse")
+
+[node name="CliffHouseRamp" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=2070069133]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -75, 2.25, -44)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CliffHouseRamp" unique_id=119691995]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_CliffHouseRamp")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CliffHouseRamp" unique_id=1800265339]
+shape = SubResource("Shape_CliffHouseRamp")
+
+[node name="CliffHouseRampE" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=189370626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 2.25, -44)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CliffHouseRampE" unique_id=865634611]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_CliffHouseRampE")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CliffHouseRampE" unique_id=1332562302]
+shape = SubResource("Shape_CliffHouseRampE")
+
+[node name="HutWall" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=844931323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 6, -47.7)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/HutWall" unique_id=850938763]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_HutWall")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/HutWall" unique_id=75093676]
+shape = SubResource("Shape_HutWall")
+
+[node name="HutWall_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1871209969]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.7, 6, -45)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/HutWall_2" unique_id=987598888]
+material_override = SubResource("Mat_Rock")
+mesh = SubResource("Mesh_HutWall_2")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/HutWall_2" unique_id=91295826]
+shape = SubResource("Shape_HutWall_2")
+
+[node name="Crate" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1126227115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 1.1, -21)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Crate" unique_id=1088271947]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_Crate")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate" unique_id=1238069576]
+shape = SubResource("Shape_Crate")
+
+[node name="Crate_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1985107893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 1.1, -38)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Crate_2" unique_id=1255462696]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_Crate_2")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate_2" unique_id=77798063]
+shape = SubResource("Shape_Crate_2")
+
+[node name="BHouse_0" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1441821138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.7, 6.5, 13.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/BHouse_0" unique_id=772293546]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_BHouse_0")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/BHouse_0" unique_id=1736031804]
+shape = SubResource("Shape_BHouse_0")
+
+[node name="BHouse_1" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1737469113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.3, 6.5, 13.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/BHouse_1" unique_id=1979266587]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_BHouse_1")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/BHouse_1" unique_id=1030825109]
+shape = SubResource("Shape_BHouse_1")
+
+[node name="BHouse_0_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=698796585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.7, 6.5, 21.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/BHouse_0_2" unique_id=2078327152]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_BHouse_0_2")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/BHouse_0_2" unique_id=917242068]
+shape = SubResource("Shape_BHouse_0_2")
+
+[node name="BHouse_1_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=410805108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.3, 6.5, 21.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/BHouse_1_2" unique_id=1747272634]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_BHouse_1_2")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/BHouse_1_2" unique_id=441037467]
+shape = SubResource("Shape_BHouse_1_2")
+
+[node name="BHouse_0_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1039725721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 6.5, 17.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/BHouse_0_3" unique_id=1235048045]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_BHouse_0_3")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/BHouse_0_3" unique_id=74211404]
+shape = SubResource("Shape_BHouse_0_3")
+
+[node name="BHouse_0_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=49096056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 6.5, 14.9)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/BHouse_0_4" unique_id=767543985]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_BHouse_0_4")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/BHouse_0_4" unique_id=1275789800]
+shape = SubResource("Shape_BHouse_0_4")
+
+[node name="BHouse_1_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1638212573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 6.5, 20.1)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/BHouse_1_3" unique_id=618978865]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_BHouse_1_3")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/BHouse_1_3" unique_id=917132118]
+shape = SubResource("Shape_BHouse_1_3")
+
+[node name="BHouseRoof" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=2140344978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 9.25, 17.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/BHouseRoof" unique_id=425457568]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_BHouseRoof")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/BHouseRoof" unique_id=766000969]
+shape = SubResource("Shape_BHouseRoof")
+
+[node name="Crate_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1444893446]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.1, -2)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Crate_3" unique_id=1235372864]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_Crate_3")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate_3" unique_id=1453173742]
+shape = SubResource("Shape_Crate_3")
+
+[node name="Crate_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=867734843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.1, 16)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Crate_4" unique_id=43613211]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_Crate_4")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate_4" unique_id=1184027097]
+shape = SubResource("Shape_Crate_4")
+
+[node name="SpiralTower" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=2081436552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.971841, 29, 2, 14.860291)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpiralTower" unique_id=1046629013]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_SpiralTower")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpiralTower" unique_id=178436531]
+shape = SubResource("Shape_SpiralTower")
+
+[node name="SpiralTowerRamp" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1073111201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 2, 25.818281)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SpiralTowerRamp" unique_id=1787794955]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_SpiralTowerRamp")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SpiralTowerRamp" unique_id=1896563360]
+shape = SubResource("Shape_SpiralTowerRamp")
+
+[node name="CHouse" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1355004287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 3, 45.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CHouse" unique_id=10426694]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_CHouse")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CHouse" unique_id=594391848]
+shape = SubResource("Shape_CHouse")
+
+[node name="Crate_5" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1356763031]
+transform = Transform3D(2.4, 0, 0, 0, 2, 0, 0, 0, 2.7, 60, 2.0805383, 22)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Crate_5" unique_id=1802582806]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_Crate_5")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate_5" unique_id=111219759]
+shape = SubResource("Shape_Crate_5")
+
+[node name="Crate_6" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1359189220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 1.1, 46)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Crate_6" unique_id=2005612900]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_Crate_6")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate_6" unique_id=191308570]
+shape = SubResource("Shape_Crate_6")
+
+[node name="Catwalk" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1066428428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 4.7, 12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/Catwalk" unique_id=37422875]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_Catwalk")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Catwalk" unique_id=91233449]
+shape = SubResource("Shape_Catwalk")
+
+[node name="CatwalkPost" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1068201197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 2.2, 12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CatwalkPost" unique_id=1192870845]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_CatwalkPost")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CatwalkPost" unique_id=1720057207]
+shape = SubResource("Shape_CatwalkPost")
+
+[node name="CatwalkPost_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=1868845921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 2.2, 12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CatwalkPost_2" unique_id=802131758]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_CatwalkPost_2")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CatwalkPost_2" unique_id=1941736516]
+shape = SubResource("Shape_CatwalkPost_2")
+
+[node name="CatwalkPost_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=415323681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 2.2, 12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CatwalkPost_3" unique_id=1320056897]
+material_override = SubResource("Mat_Metal")
+mesh = SubResource("Mesh_CatwalkPost_3")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CatwalkPost_3" unique_id=1839338042]
+shape = SubResource("Shape_CatwalkPost_3")
+
+[node name="CatwalkRamp" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry" unique_id=235707213]
+transform = Transform3D(-0.6386689, 0, 0, 0, 1, 0, 0, 0, -1, 42.835052, 2.5, 12)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/CatwalkRamp" unique_id=1537116433]
+material_override = SubResource("Mat_Grate")
+mesh = SubResource("Mesh_CatwalkRamp")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/CatwalkRamp" unique_id=22514]
+shape = SubResource("Shape_CatwalkRamp")
+
+[node name="Decor" type="Node3D" parent="." unique_id=1168359542]
+
+[node name="D_GateSign" type="MeshInstance3D" parent="Decor" unique_id=1686506756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 6.8, -30)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_GateSign")
+
+[node name="D_GateStripe" type="MeshInstance3D" parent="Decor" unique_id=1749331648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0.04, -30)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_GateStripe")
+
+[node name="D_GateSign_2" type="MeshInstance3D" parent="Decor" unique_id=493592176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 10.8, 6)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_GateSign_2")
+
+[node name="D_GateStripe_2" type="MeshInstance3D" parent="Decor" unique_id=951181148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 4.04, 6)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_GateStripe_2")
+
+[node name="D_GateSign_3" type="MeshInstance3D" parent="Decor" unique_id=883498632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 6.8, 34)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_GateSign_3")
+
+[node name="D_GateStripe_3" type="MeshInstance3D" parent="Decor" unique_id=2135933235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0.04, 34)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_GateStripe_3")
+
+[node name="D_SpawnFloor" type="MeshInstance3D" parent="Decor" unique_id=743248825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, 0.03, -30)
+material_override = SubResource("Mat_TeamBlue")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_SpawnFloor")
+
+[node name="D_SpawnSign" type="MeshInstance3D" parent="Decor" unique_id=523231227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 3.7, -30)
+material_override = SubResource("Mat_TeamBlue")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_SpawnSign")
+
+[node name="D_SpawnFloor_8" type="MeshInstance3D" parent="Decor" unique_id=1814565265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 5.03, 34)
+material_override = SubResource("Mat_TeamRed")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_SpawnFloor_8")
+
+[node name="D_LabWindow" type="MeshInstance3D" parent="Decor" unique_id=1576336196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77, 3.5, -7.85)
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_LabWindow")
+
+[node name="D_HutRoof" type="MeshInstance3D" parent="Decor" unique_id=112167068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 7.6, -46)
+material_override = SubResource("Mat_Metal")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_HutRoof")
+
+[node name="D_Vent" type="MeshInstance3D" parent="Decor" unique_id=113371409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, 0.03, -40)
+material_override = SubResource("Mat_Magma")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Vent")
+
+[node name="D_BHouseWindow" type="MeshInstance3D" parent="Decor" unique_id=582231362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 6.6, 13.15)
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_BHouseWindow")
+
+[node name="D_CHouseWindow" type="MeshInstance3D" parent="Decor" unique_id=1678763637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 3.2, 41.85)
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_CHouseWindow")
+
+[node name="D_CoreTower" type="MeshInstance3D" parent="Decor" unique_id=1624517140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 15, 8)
+material_override = SubResource("Mat_Core")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_CoreTower")
+
+[node name="D_CoreRing" type="MeshInstance3D" parent="Decor" unique_id=764798968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 10, 8)
+material_override = SubResource("Mat_Metal")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_CoreRing")
+
+[node name="D_CoreRing_2" type="MeshInstance3D" parent="Decor" unique_id=1907526571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 17, 8)
+material_override = SubResource("Mat_Metal")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_CoreRing_2")
+
+[node name="D_PitGlow" type="MeshInstance3D" parent="Decor" unique_id=1473594939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, -3.95, 34)
+material_override = SubResource("Mat_Magma")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_PitGlow")
+
+[node name="D_Rail" type="MeshInstance3D" parent="Decor" unique_id=1397418852]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -66, 0.08, -30.85)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail")
+
+[node name="D_Rail_2" type="MeshInstance3D" parent="Decor" unique_id=1760338933]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -66, 0.08, -29.15)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_2")
+
+[node name="D_Sleeper" type="MeshInstance3D" parent="Decor" unique_id=1145869539]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -86, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper")
+
+[node name="D_Sleeper_2" type="MeshInstance3D" parent="Decor" unique_id=39611670]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -84.4, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_2")
+
+[node name="D_Sleeper_3" type="MeshInstance3D" parent="Decor" unique_id=1605774794]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -82.8, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_3")
+
+[node name="D_Sleeper_4" type="MeshInstance3D" parent="Decor" unique_id=258821782]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -81.2, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_4")
+
+[node name="D_Sleeper_5" type="MeshInstance3D" parent="Decor" unique_id=316337619]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -79.6, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_5")
+
+[node name="D_Sleeper_6" type="MeshInstance3D" parent="Decor" unique_id=695051350]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -78, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_6")
+
+[node name="D_Sleeper_7" type="MeshInstance3D" parent="Decor" unique_id=1529551973]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -76.4, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_7")
+
+[node name="D_Sleeper_8" type="MeshInstance3D" parent="Decor" unique_id=1879210966]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -74.8, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_8")
+
+[node name="D_Sleeper_9" type="MeshInstance3D" parent="Decor" unique_id=2004754692]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -73.2, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_9")
+
+[node name="D_Sleeper_10" type="MeshInstance3D" parent="Decor" unique_id=484195275]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -71.6, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_10")
+
+[node name="D_Sleeper_11" type="MeshInstance3D" parent="Decor" unique_id=821066808]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -70, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_11")
+
+[node name="D_Sleeper_12" type="MeshInstance3D" parent="Decor" unique_id=325687233]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -68.4, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_12")
+
+[node name="D_Sleeper_13" type="MeshInstance3D" parent="Decor" unique_id=1159129946]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -66.8, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_13")
+
+[node name="D_Sleeper_14" type="MeshInstance3D" parent="Decor" unique_id=1647197887]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65.2, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_14")
+
+[node name="D_Sleeper_15" type="MeshInstance3D" parent="Decor" unique_id=1216749852]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -63.6, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_15")
+
+[node name="D_Sleeper_16" type="MeshInstance3D" parent="Decor" unique_id=1505689405]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_16")
+
+[node name="D_Sleeper_17" type="MeshInstance3D" parent="Decor" unique_id=795454905]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -60.4, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_17")
+
+[node name="D_Sleeper_18" type="MeshInstance3D" parent="Decor" unique_id=1314100489]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -58.8, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_18")
+
+[node name="D_Sleeper_19" type="MeshInstance3D" parent="Decor" unique_id=1558655588]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57.2, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_19")
+
+[node name="D_Sleeper_20" type="MeshInstance3D" parent="Decor" unique_id=928334363]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -55.6, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_20")
+
+[node name="D_Sleeper_21" type="MeshInstance3D" parent="Decor" unique_id=1889301466]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -54, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_21")
+
+[node name="D_Sleeper_22" type="MeshInstance3D" parent="Decor" unique_id=741879768]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.4, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_22")
+
+[node name="D_Sleeper_23" type="MeshInstance3D" parent="Decor" unique_id=1360356908]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -50.8, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_23")
+
+[node name="D_Sleeper_24" type="MeshInstance3D" parent="Decor" unique_id=520256491]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -49.2, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_24")
+
+[node name="D_Sleeper_25" type="MeshInstance3D" parent="Decor" unique_id=1670068233]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -47.6, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_25")
+
+[node name="D_Sleeper_26" type="MeshInstance3D" parent="Decor" unique_id=1939881806]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_26")
+
+[node name="D_Rail_3" type="MeshInstance3D" parent="Decor" unique_id=619349519]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0.08, -30.85)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_3")
+
+[node name="D_Rail_4" type="MeshInstance3D" parent="Decor" unique_id=1817012873]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 0.08, -29.15)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_4")
+
+[node name="D_Sleeper_27" type="MeshInstance3D" parent="Decor" unique_id=228161772]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_27")
+
+[node name="D_Sleeper_28" type="MeshInstance3D" parent="Decor" unique_id=1677697754]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44.2857, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_28")
+
+[node name="D_Sleeper_29" type="MeshInstance3D" parent="Decor" unique_id=1990637336]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -42.5714, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_29")
+
+[node name="D_Sleeper_30" type="MeshInstance3D" parent="Decor" unique_id=1206919443]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40.8571, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_30")
+
+[node name="D_Sleeper_31" type="MeshInstance3D" parent="Decor" unique_id=1689966323]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -39.1429, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_31")
+
+[node name="D_Sleeper_32" type="MeshInstance3D" parent="Decor" unique_id=606297004]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -37.4286, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_32")
+
+[node name="D_Sleeper_33" type="MeshInstance3D" parent="Decor" unique_id=1905063713]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35.7143, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_33")
+
+[node name="D_Sleeper_34" type="MeshInstance3D" parent="Decor" unique_id=446335835]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34, 0.035, -30)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_34")
+
+[node name="D_Rail_5" type="MeshInstance3D" parent="Decor" unique_id=1243914207]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -33.15, 2.08, -18)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_5")
+
+[node name="D_Rail_6" type="MeshInstance3D" parent="Decor" unique_id=900928011]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34.85, 2.08, -18)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_6")
+
+[node name="D_Sleeper_35" type="MeshInstance3D" parent="Decor" unique_id=1106991758]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 0.035, -30)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_35")
+
+[node name="D_Sleeper_36" type="MeshInstance3D" parent="Decor" unique_id=271600979]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 0.3017, -28.4)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_36")
+
+[node name="D_Sleeper_37" type="MeshInstance3D" parent="Decor" unique_id=1869577401]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 0.5683, -26.8)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_37")
+
+[node name="D_Sleeper_38" type="MeshInstance3D" parent="Decor" unique_id=1500818144]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 0.835, -25.2)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_38")
+
+[node name="D_Sleeper_39" type="MeshInstance3D" parent="Decor" unique_id=1569558263]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 1.1017, -23.6)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_39")
+
+[node name="D_Sleeper_40" type="MeshInstance3D" parent="Decor" unique_id=339833223]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 1.3683, -22)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_40")
+
+[node name="D_Sleeper_41" type="MeshInstance3D" parent="Decor" unique_id=895533491]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 1.635, -20.4)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_41")
+
+[node name="D_Sleeper_42" type="MeshInstance3D" parent="Decor" unique_id=687840279]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 1.9017, -18.8)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_42")
+
+[node name="D_Sleeper_43" type="MeshInstance3D" parent="Decor" unique_id=200129808]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 2.1683, -17.2)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_43")
+
+[node name="D_Sleeper_44" type="MeshInstance3D" parent="Decor" unique_id=384807082]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 2.435, -15.6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_44")
+
+[node name="D_Sleeper_45" type="MeshInstance3D" parent="Decor" unique_id=258395580]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 2.7017, -14)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_45")
+
+[node name="D_Sleeper_46" type="MeshInstance3D" parent="Decor" unique_id=809691071]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 2.9683, -12.4)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_46")
+
+[node name="D_Sleeper_47" type="MeshInstance3D" parent="Decor" unique_id=833522722]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 3.235, -10.8)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_47")
+
+[node name="D_Sleeper_48" type="MeshInstance3D" parent="Decor" unique_id=1645730644]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 3.5017, -9.2)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_48")
+
+[node name="D_Sleeper_49" type="MeshInstance3D" parent="Decor" unique_id=865564913]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 3.7683, -7.6)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_49")
+
+[node name="D_Sleeper_50" type="MeshInstance3D" parent="Decor" unique_id=1225542958]
+transform = Transform3D(-1, 0, 0, 0, 0.9864, -0.1644, 0, -0.1644, -0.9864, -34, 4.035, -6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_50")
+
+[node name="D_Rail_7" type="MeshInstance3D" parent="Decor" unique_id=1924045522]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.15, 4.08, 0)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_7")
+
+[node name="D_Rail_8" type="MeshInstance3D" parent="Decor" unique_id=1522939451]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34.85, 4.08, 0)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_8")
+
+[node name="D_Sleeper_51" type="MeshInstance3D" parent="Decor" unique_id=1304707604]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 4.035, -6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_51")
+
+[node name="D_Sleeper_52" type="MeshInstance3D" parent="Decor" unique_id=292125911]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 4.035, -4.2857)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_52")
+
+[node name="D_Sleeper_53" type="MeshInstance3D" parent="Decor" unique_id=467978046]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 4.035, -2.5714)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_53")
+
+[node name="D_Sleeper_54" type="MeshInstance3D" parent="Decor" unique_id=406851679]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 4.035, -0.8571)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_54")
+
+[node name="D_Sleeper_55" type="MeshInstance3D" parent="Decor" unique_id=2146861701]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 4.035, 0.8571)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_55")
+
+[node name="D_Sleeper_56" type="MeshInstance3D" parent="Decor" unique_id=1593638630]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 4.035, 2.5714)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_56")
+
+[node name="D_Sleeper_57" type="MeshInstance3D" parent="Decor" unique_id=1673722554]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 4.035, 4.2857)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_57")
+
+[node name="D_Sleeper_58" type="MeshInstance3D" parent="Decor" unique_id=1330258912]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_58")
+
+[node name="D_Rail_9" type="MeshInstance3D" parent="Decor" unique_id=1250490134]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27, 4.08, 5.15)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_9")
+
+[node name="D_Rail_10" type="MeshInstance3D" parent="Decor" unique_id=427420198]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27, 4.08, 6.85)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_10")
+
+[node name="D_Sleeper_59" type="MeshInstance3D" parent="Decor" unique_id=1427282095]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_59")
+
+[node name="D_Sleeper_60" type="MeshInstance3D" parent="Decor" unique_id=2045470598]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -32.25, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_60")
+
+[node name="D_Sleeper_61" type="MeshInstance3D" parent="Decor" unique_id=208445391]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30.5, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_61")
+
+[node name="D_Sleeper_62" type="MeshInstance3D" parent="Decor" unique_id=1978227877]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28.75, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_62")
+
+[node name="D_Sleeper_63" type="MeshInstance3D" parent="Decor" unique_id=654230908]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_63")
+
+[node name="D_Sleeper_64" type="MeshInstance3D" parent="Decor" unique_id=2040117579]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -25.25, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_64")
+
+[node name="D_Sleeper_65" type="MeshInstance3D" parent="Decor" unique_id=687596343]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -23.5, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_65")
+
+[node name="D_Sleeper_66" type="MeshInstance3D" parent="Decor" unique_id=1436475688]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -21.75, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_66")
+
+[node name="D_Sleeper_67" type="MeshInstance3D" parent="Decor" unique_id=71281655]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_67")
+
+[node name="D_Rail_11" type="MeshInstance3D" parent="Decor" unique_id=666675987]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 4.08, 5.15)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_11")
+
+[node name="D_Rail_12" type="MeshInstance3D" parent="Decor" unique_id=595127712]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 4.08, 6.85)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_12")
+
+[node name="D_Sleeper_68" type="MeshInstance3D" parent="Decor" unique_id=516949342]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_68")
+
+[node name="D_Sleeper_69" type="MeshInstance3D" parent="Decor" unique_id=2060254932]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -18.3333, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_69")
+
+[node name="D_Sleeper_70" type="MeshInstance3D" parent="Decor" unique_id=1429236690]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16.6667, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_70")
+
+[node name="D_Sleeper_71" type="MeshInstance3D" parent="Decor" unique_id=2053360652]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_71")
+
+[node name="D_Sleeper_72" type="MeshInstance3D" parent="Decor" unique_id=1322769780]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.3333, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_72")
+
+[node name="D_Sleeper_73" type="MeshInstance3D" parent="Decor" unique_id=1915085970]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.6667, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_73")
+
+[node name="D_Sleeper_74" type="MeshInstance3D" parent="Decor" unique_id=1500744793]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_74")
+
+[node name="D_Sleeper_75" type="MeshInstance3D" parent="Decor" unique_id=971917827]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.3333, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_75")
+
+[node name="D_Sleeper_76" type="MeshInstance3D" parent="Decor" unique_id=716471025]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.6667, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_76")
+
+[node name="D_Sleeper_77" type="MeshInstance3D" parent="Decor" unique_id=848654892]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_77")
+
+[node name="D_Sleeper_78" type="MeshInstance3D" parent="Decor" unique_id=666323585]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.3333, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_78")
+
+[node name="D_Sleeper_79" type="MeshInstance3D" parent="Decor" unique_id=33773554]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.6667, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_79")
+
+[node name="D_Sleeper_80" type="MeshInstance3D" parent="Decor" unique_id=924897337]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_80")
+
+[node name="D_Rail_13" type="MeshInstance3D" parent="Decor" unique_id=1185647197]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 8, 2.08, 5.15)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_13")
+
+[node name="D_Rail_14" type="MeshInstance3D" parent="Decor" unique_id=1019768356]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 8, 2.08, 6.85)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_14")
+
+[node name="D_Sleeper_81" type="MeshInstance3D" parent="Decor" unique_id=1895373052]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 0, 4.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_81")
+
+[node name="D_Sleeper_82" type="MeshInstance3D" parent="Decor" unique_id=682936323]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 1.6, 3.635, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_82")
+
+[node name="D_Sleeper_83" type="MeshInstance3D" parent="Decor" unique_id=91218766]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 3.2, 3.235, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_83")
+
+[node name="D_Sleeper_84" type="MeshInstance3D" parent="Decor" unique_id=997715627]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 4.8, 2.835, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_84")
+
+[node name="D_Sleeper_85" type="MeshInstance3D" parent="Decor" unique_id=490415229]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 6.4, 2.435, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_85")
+
+[node name="D_Sleeper_86" type="MeshInstance3D" parent="Decor" unique_id=1200914827]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 8, 2.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_86")
+
+[node name="D_Sleeper_87" type="MeshInstance3D" parent="Decor" unique_id=152190476]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 9.6, 1.635, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_87")
+
+[node name="D_Sleeper_88" type="MeshInstance3D" parent="Decor" unique_id=214050220]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 11.2, 1.235, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_88")
+
+[node name="D_Sleeper_89" type="MeshInstance3D" parent="Decor" unique_id=1800804125]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 12.8, 0.835, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_89")
+
+[node name="D_Sleeper_90" type="MeshInstance3D" parent="Decor" unique_id=1508852336]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 14.4, 0.435, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_90")
+
+[node name="D_Sleeper_91" type="MeshInstance3D" parent="Decor" unique_id=313707813]
+transform = Transform3D(0, 0.2425, -0.9701, 0, 0.9701, 0.2425, 1, 0, 0, 16, 0.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_91")
+
+[node name="D_Rail_15" type="MeshInstance3D" parent="Decor" unique_id=609807787]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.85, 0.08, 20)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_15")
+
+[node name="D_Rail_16" type="MeshInstance3D" parent="Decor" unique_id=1804328639]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.15, 0.08, 20)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_16")
+
+[node name="D_Sleeper_92" type="MeshInstance3D" parent="Decor" unique_id=1287998000]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 6)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_92")
+
+[node name="D_Sleeper_93" type="MeshInstance3D" parent="Decor" unique_id=1516121334]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 7.6471)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_93")
+
+[node name="D_Sleeper_94" type="MeshInstance3D" parent="Decor" unique_id=1245664917]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 9.2941)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_94")
+
+[node name="D_Sleeper_95" type="MeshInstance3D" parent="Decor" unique_id=1968877690]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 10.9412)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_95")
+
+[node name="D_Sleeper_96" type="MeshInstance3D" parent="Decor" unique_id=938360772]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 12.5882)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_96")
+
+[node name="D_Sleeper_97" type="MeshInstance3D" parent="Decor" unique_id=1185886068]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 14.2353)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_97")
+
+[node name="D_Sleeper_98" type="MeshInstance3D" parent="Decor" unique_id=1829104892]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 15.8824)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_98")
+
+[node name="D_Sleeper_99" type="MeshInstance3D" parent="Decor" unique_id=1943321636]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 17.5294)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_99")
+
+[node name="D_Sleeper_100" type="MeshInstance3D" parent="Decor" unique_id=1887052352]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 19.1765)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_100")
+
+[node name="D_Sleeper_101" type="MeshInstance3D" parent="Decor" unique_id=584292205]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 20.8235)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_101")
+
+[node name="D_Sleeper_102" type="MeshInstance3D" parent="Decor" unique_id=434886901]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 22.4706)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_102")
+
+[node name="D_Sleeper_103" type="MeshInstance3D" parent="Decor" unique_id=2140867954]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 24.1176)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_103")
+
+[node name="D_Sleeper_104" type="MeshInstance3D" parent="Decor" unique_id=499223321]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 25.7647)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_104")
+
+[node name="D_Sleeper_105" type="MeshInstance3D" parent="Decor" unique_id=1462755041]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 27.4118)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_105")
+
+[node name="D_Sleeper_106" type="MeshInstance3D" parent="Decor" unique_id=111251947]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 29.0588)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_106")
+
+[node name="D_Sleeper_107" type="MeshInstance3D" parent="Decor" unique_id=130374623]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 30.7059)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_107")
+
+[node name="D_Sleeper_108" type="MeshInstance3D" parent="Decor" unique_id=746477981]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 32.3529)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_108")
+
+[node name="D_Sleeper_109" type="MeshInstance3D" parent="Decor" unique_id=84585746]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_109")
+
+[node name="D_Rail_17" type="MeshInstance3D" parent="Decor" unique_id=1256483235]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, 0.08, 33.15)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_17")
+
+[node name="D_Rail_18" type="MeshInstance3D" parent="Decor" unique_id=413571100]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, 0.08, 34.85)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_18")
+
+[node name="D_Sleeper_110" type="MeshInstance3D" parent="Decor" unique_id=960428156]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_110")
+
+[node name="D_Sleeper_111" type="MeshInstance3D" parent="Decor" unique_id=1217682244]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.6364, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_111")
+
+[node name="D_Sleeper_112" type="MeshInstance3D" parent="Decor" unique_id=1824342881]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.2727, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_112")
+
+[node name="D_Sleeper_113" type="MeshInstance3D" parent="Decor" unique_id=1807697617]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.9091, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_113")
+
+[node name="D_Sleeper_114" type="MeshInstance3D" parent="Decor" unique_id=1505476385]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.5455, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_114")
+
+[node name="D_Sleeper_115" type="MeshInstance3D" parent="Decor" unique_id=678615607]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24.1818, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_115")
+
+[node name="D_Sleeper_116" type="MeshInstance3D" parent="Decor" unique_id=1771840576]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.8182, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_116")
+
+[node name="D_Sleeper_117" type="MeshInstance3D" parent="Decor" unique_id=442637347]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.4545, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_117")
+
+[node name="D_Sleeper_118" type="MeshInstance3D" parent="Decor" unique_id=1751129384]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.0909, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_118")
+
+[node name="D_Sleeper_119" type="MeshInstance3D" parent="Decor" unique_id=1956409849]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 30.7273, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_119")
+
+[node name="D_Sleeper_120" type="MeshInstance3D" parent="Decor" unique_id=534093191]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 32.3636, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_120")
+
+[node name="D_Sleeper_121" type="MeshInstance3D" parent="Decor" unique_id=30905715]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 34, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_121")
+
+[node name="D_Rail_19" type="MeshInstance3D" parent="Decor" unique_id=1628476907]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 48, 0.08, 33.15)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_19")
+
+[node name="D_Rail_20" type="MeshInstance3D" parent="Decor" unique_id=221774225]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 48, 0.08, 34.85)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_20")
+
+[node name="D_Sleeper_122" type="MeshInstance3D" parent="Decor" unique_id=952015722]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 34, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_122")
+
+[node name="D_Sleeper_123" type="MeshInstance3D" parent="Decor" unique_id=793515214]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.6471, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_123")
+
+[node name="D_Sleeper_124" type="MeshInstance3D" parent="Decor" unique_id=1598980484]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 37.2941, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_124")
+
+[node name="D_Sleeper_125" type="MeshInstance3D" parent="Decor" unique_id=1943282235]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38.9412, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_125")
+
+[node name="D_Sleeper_126" type="MeshInstance3D" parent="Decor" unique_id=1309564108]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40.5882, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_126")
+
+[node name="D_Sleeper_127" type="MeshInstance3D" parent="Decor" unique_id=2072393992]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 42.2353, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_127")
+
+[node name="D_Sleeper_128" type="MeshInstance3D" parent="Decor" unique_id=1226667088]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.8824, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_128")
+
+[node name="D_Sleeper_129" type="MeshInstance3D" parent="Decor" unique_id=1055077430]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 45.5294, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_129")
+
+[node name="D_Sleeper_130" type="MeshInstance3D" parent="Decor" unique_id=741778226]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47.1765, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_130")
+
+[node name="D_Sleeper_131" type="MeshInstance3D" parent="Decor" unique_id=1317690692]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 48.8235, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_131")
+
+[node name="D_Sleeper_132" type="MeshInstance3D" parent="Decor" unique_id=1923312362]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.4706, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_132")
+
+[node name="D_Sleeper_133" type="MeshInstance3D" parent="Decor" unique_id=1690531761]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 52.1176, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_133")
+
+[node name="D_Sleeper_134" type="MeshInstance3D" parent="Decor" unique_id=246960493]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 53.7647, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_134")
+
+[node name="D_Sleeper_135" type="MeshInstance3D" parent="Decor" unique_id=673574560]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55.4118, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_135")
+
+[node name="D_Sleeper_136" type="MeshInstance3D" parent="Decor" unique_id=160375851]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57.0588, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_136")
+
+[node name="D_Sleeper_137" type="MeshInstance3D" parent="Decor" unique_id=1155502830]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58.7059, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_137")
+
+[node name="D_Sleeper_138" type="MeshInstance3D" parent="Decor" unique_id=1139637231]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 60.3529, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_138")
+
+[node name="D_Sleeper_139" type="MeshInstance3D" parent="Decor" unique_id=1348458617]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 62, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_139")
+
+[node name="D_Rail_21" type="MeshInstance3D" parent="Decor" unique_id=1434188372]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 66, 0.08, 33.15)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_21")
+
+[node name="D_Rail_22" type="MeshInstance3D" parent="Decor" unique_id=1078739288]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 66, 0.08, 34.85)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_22")
+
+[node name="D_Sleeper_140" type="MeshInstance3D" parent="Decor" unique_id=1059519579]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 62, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_140")
+
+[node name="D_Sleeper_141" type="MeshInstance3D" parent="Decor" unique_id=216828817]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 63.6, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_141")
+
+[node name="D_Sleeper_142" type="MeshInstance3D" parent="Decor" unique_id=1542641317]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 65.2, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_142")
+
+[node name="D_Sleeper_143" type="MeshInstance3D" parent="Decor" unique_id=556236978]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 66.8, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_143")
+
+[node name="D_Sleeper_144" type="MeshInstance3D" parent="Decor" unique_id=2126159150]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 68.4, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_144")
+
+[node name="D_Sleeper_145" type="MeshInstance3D" parent="Decor" unique_id=1557211574]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 70, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_145")
+
+[node name="D_Rail_23" type="MeshInstance3D" parent="Decor" unique_id=973648419]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 76, -1.92, 33.15)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_23")
+
+[node name="D_Rail_24" type="MeshInstance3D" parent="Decor" unique_id=1021437303]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 76, -1.92, 34.85)
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Rail_24")
+
+[node name="D_Sleeper_146" type="MeshInstance3D" parent="Decor" unique_id=2073663915]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 70, 0.035, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_146")
+
+[node name="D_Sleeper_147" type="MeshInstance3D" parent="Decor" unique_id=184890701]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 71.7143, -0.5364, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_147")
+
+[node name="D_Sleeper_148" type="MeshInstance3D" parent="Decor" unique_id=172173429]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 73.4286, -1.1079, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_148")
+
+[node name="D_Sleeper_149" type="MeshInstance3D" parent="Decor" unique_id=671271003]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 75.1429, -1.6793, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_149")
+
+[node name="D_Sleeper_150" type="MeshInstance3D" parent="Decor" unique_id=1830989175]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 76.8571, -2.2507, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_150")
+
+[node name="D_Sleeper_151" type="MeshInstance3D" parent="Decor" unique_id=1421721805]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 78.5714, -2.8221, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_151")
+
+[node name="D_Sleeper_152" type="MeshInstance3D" parent="Decor" unique_id=467336813]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 80.2857, -3.3936, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_152")
+
+[node name="D_Sleeper_153" type="MeshInstance3D" parent="Decor" unique_id=793290357]
+transform = Transform3D(0, 0.3162, -0.9487, 0, 0.9487, 0.3162, 1, 0, 0, 82, -3.965, 34)
+material_override = SubResource("Mat_Tie")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_Sleeper_153")
+
+[node name="D_GoalPit" type="MeshInstance3D" parent="Decor" unique_id=895319970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, -3.96, 34)
+material_override = SubResource("Mat_Checkpoint")
+cast_shadow = 0
+mesh = SubResource("Mesh_D_GoalPit")
+
+[node name="Lighting" type="Node3D" parent="." unique_id=2041238540]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting" unique_id=563553814]
+environment = SubResource("Env_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="Lighting" unique_id=228552676]
+transform = Transform3D(0.866, 0.3716, -0.3346, 0, 0.6691, 0.7431, 0.5, -0.6436, 0.5795, 0, 30, 0)
+light_color = Color(1, 0.62, 0.4, 1)
+light_energy = 0.9
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="GateLight" type="OmniLight3D" parent="Lighting" unique_id=1495461100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 5.5, -30)
+light_color = Color(1, 0.95, 0.5, 1)
+light_energy = 1.3
+omni_range = 12.0
+
+[node name="GateLight_2" type="OmniLight3D" parent="Lighting" unique_id=1009952769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 9.5, 6)
+light_color = Color(1, 0.95, 0.5, 1)
+light_energy = 1.3
+omni_range = 12.0
+
+[node name="GateLight_3" type="OmniLight3D" parent="Lighting" unique_id=252226888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 5.5, 34)
+light_color = Color(1, 0.95, 0.5, 1)
+light_energy = 1.3
+omni_range = 12.0
+
+[node name="SpawnLight" type="OmniLight3D" parent="Lighting" unique_id=407176527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, 3.2, -30)
+light_color = Color(0.4, 0.6, 1, 1)
+light_energy = 1.4
+omni_range = 10.0
+
+[node name="SpawnLight_8" type="OmniLight3D" parent="Lighting" unique_id=1086872340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 8.2, 34)
+light_color = Color(1, 0.45, 0.4, 1)
+light_energy = 1.4
+omni_range = 10.0
+
+[node name="CoreLight" type="OmniLight3D" parent="Lighting" unique_id=149942118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, 10, 8)
+light_color = Color(1, 0.8, 0.4, 1)
+light_energy = 3.0
+omni_range = 30.0
+
+[node name="PitLight" type="OmniLight3D" parent="Lighting" unique_id=176896991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, -1, 34)
+light_color = Color(1, 0.45, 0.15, 1)
+light_energy = 2.4
+omni_range = 14.0
+
+[node name="RouteLight" type="OmniLight3D" parent="Lighting" unique_id=1447296510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 6, -30)
+light_color = Color(1, 0.6, 0.35, 1)
+light_energy = 1.4
+omni_range = 18.0
+
+[node name="RouteLight_2" type="OmniLight3D" parent="Lighting" unique_id=260234461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 8, -18)
+light_color = Color(1, 0.6, 0.35, 1)
+light_energy = 1.4
+omni_range = 18.0
+
+[node name="RouteLight_3" type="OmniLight3D" parent="Lighting" unique_id=468893475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 10, 6)
+light_color = Color(1, 0.6, 0.35, 1)
+light_energy = 1.4
+omni_range = 18.0
+
+[node name="RouteLight_4" type="OmniLight3D" parent="Lighting" unique_id=1587591737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 8, 6)
+light_color = Color(1, 0.6, 0.35, 1)
+light_energy = 1.4
+omni_range = 18.0
+
+[node name="RouteLight_5" type="OmniLight3D" parent="Lighting" unique_id=1496088299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 6, 20)
+light_color = Color(1, 0.6, 0.35, 1)
+light_energy = 1.4
+omni_range = 18.0
+
+[node name="RouteLight_6" type="OmniLight3D" parent="Lighting" unique_id=184890411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 6, 34)
+light_color = Color(1, 0.6, 0.35, 1)
+light_energy = 1.4
+omni_range = 18.0
+
+[node name="RouteLight_7" type="OmniLight3D" parent="Lighting" unique_id=500604251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 6, 34)
+light_color = Color(1, 0.6, 0.35, 1)
+light_energy = 1.4
+omni_range = 18.0
+
+[node name="SpawnPoints" type="Node3D" parent="." unique_id=860498279]
+
+[node name="Spawn1" parent="SpawnPoints" unique_id=821249265 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -95.5, 0.05, -33)
+team = 1
+metadata/team = "blue"
+metadata/stage = 0
+
+[node name="Spawn2" parent="SpawnPoints" unique_id=1528401802 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -95.5, 0.05, -30)
+team = 1
+metadata/team = "blue"
+metadata/stage = 0
+
+[node name="Spawn3" parent="SpawnPoints" unique_id=770704690 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -95.5, 0.05, -27)
+team = 1
+metadata/team = "blue"
+metadata/stage = 0
+
+[node name="Spawn4" parent="SpawnPoints" unique_id=979101390 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -92.5, 0.05, -33)
+team = 1
+metadata/team = "blue"
+metadata/stage = 0
+
+[node name="Spawn5" parent="SpawnPoints" unique_id=1073081440 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -92.5, 0.05, -30)
+team = 1
+metadata/team = "blue"
+metadata/stage = 0
+
+[node name="Spawn6" parent="SpawnPoints" unique_id=400724589 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -92.5, 0.05, -27)
+team = 1
+metadata/team = "blue"
+metadata/stage = 0
+
+[node name="Spawn43" parent="SpawnPoints" unique_id=1594210035 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 95.5, 5.05, 37)
+team = 2
+stage = 9
+metadata/team = "red"
+metadata/stage = 9
+
+[node name="Spawn44" parent="SpawnPoints" unique_id=162970595 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 95.5, 5.05, 34)
+team = 2
+stage = 9
+metadata/team = "red"
+metadata/stage = 9
+
+[node name="Spawn45" parent="SpawnPoints" unique_id=191601129 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 95.5, 5.05, 31)
+team = 2
+stage = 9
+metadata/team = "red"
+metadata/stage = 9
+
+[node name="Spawn46" parent="SpawnPoints" unique_id=1690249775 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 92.5, 5.05, 37)
+team = 2
+stage = 9
+metadata/team = "red"
+metadata/stage = 9
+
+[node name="Spawn47" parent="SpawnPoints" unique_id=471394671 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 92.5, 5.05, 34)
+team = 2
+stage = 9
+metadata/team = "red"
+metadata/stage = 9
+
+[node name="Spawn48" parent="SpawnPoints" unique_id=2040018087 instance=ExtResource("spawn")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 92.5, 5.05, 31)
+team = 2
+stage = 9
+metadata/team = "red"
+metadata/stage = 9
+
+[node name="Objectives" type="Node3D" parent="." unique_id=171993433]
+
+[node name="CartRoute" type="Node3D" parent="Objectives" unique_id=1297686361]
+script = ExtResource("cart_route")
+
+[node name="Cart_00" type="Marker3D" parent="Objectives/CartRoute" unique_id=1232218832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, 0, -30)
+script = ExtResource("route_corner")
+metadata/checkpoint = false
+metadata/rollback = false
+
+[node name="Cart_01" type="Marker3D" parent="Objectives/CartRoute" unique_id=296758691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0, -30)
+script = ExtResource("route_corner")
+checkpoint = true
+metadata/checkpoint = true
+metadata/rollback = false
+
+[node name="Cart_02" type="Marker3D" parent="Objectives/CartRoute" unique_id=900185432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, -30)
+script = ExtResource("route_corner")
+rollback = true
+metadata/checkpoint = false
+metadata/rollback = true
+
+[node name="Cart_03" type="Marker3D" parent="Objectives/CartRoute" unique_id=1980185930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 4, -6)
+script = ExtResource("route_corner")
+metadata/checkpoint = false
+metadata/rollback = false
+
+[node name="Cart_04" type="Marker3D" parent="Objectives/CartRoute" unique_id=732085623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 4, 6)
+script = ExtResource("route_corner")
+metadata/checkpoint = false
+metadata/rollback = false
+
+[node name="Cart_05" type="Marker3D" parent="Objectives/CartRoute" unique_id=504978068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 4, 6)
+script = ExtResource("route_corner")
+checkpoint = true
+metadata/checkpoint = true
+metadata/rollback = false
+
+[node name="Cart_06" type="Marker3D" parent="Objectives/CartRoute" unique_id=1958899453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 6)
+script = ExtResource("route_corner")
+metadata/checkpoint = false
+metadata/rollback = false
+
+[node name="Cart_07" type="Marker3D" parent="Objectives/CartRoute" unique_id=1377045485]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 6)
+script = ExtResource("route_corner")
+metadata/checkpoint = false
+metadata/rollback = false
+
+[node name="Cart_08" type="Marker3D" parent="Objectives/CartRoute" unique_id=39447338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 34)
+script = ExtResource("route_corner")
+metadata/checkpoint = false
+metadata/rollback = false
+
+[node name="Cart_09" type="Marker3D" parent="Objectives/CartRoute" unique_id=293971873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 34)
+script = ExtResource("route_corner")
+checkpoint = true
+metadata/checkpoint = true
+metadata/rollback = false
+
+[node name="Cart_10" type="Marker3D" parent="Objectives/CartRoute" unique_id=277324696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, 34)
+script = ExtResource("route_corner")
+metadata/checkpoint = false
+metadata/rollback = false
+
+[node name="Cart_11" type="Marker3D" parent="Objectives/CartRoute" unique_id=864888880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, 34)
+script = ExtResource("route_corner")
+metadata/checkpoint = false
+metadata/rollback = false
+
+[node name="Cart_12" type="Marker3D" parent="Objectives/CartRoute" unique_id=1293702024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, -4, 34)
+script = ExtResource("route_corner")
+metadata/checkpoint = false
+metadata/rollback = false
+
+[node name="Items" type="Node3D" parent="." unique_id=1898912375]
+
+[node name="Item1" type="Area3D" parent="Items" unique_id=187184924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96.8, 0, -30)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item2" type="Area3D" parent="Items" unique_id=1744030418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.8, 0, -12)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item3" type="Area3D" parent="Items" unique_id=1808429276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.8, 0, 34)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item4" type="Area3D" parent="Items" unique_id=1382197166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 47.8)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item5" type="Area3D" parent="Items" unique_id=1176440448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, -40)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item6" type="Area3D" parent="Items" unique_id=2110799079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8, 0, -20)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item7" type="Area3D" parent="Items" unique_id=2122368253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.8, 0, -8)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item8" type="Area3D" parent="Items" unique_id=462251534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.8, 5, 34)
+script = ExtResource("pickup")
+kind = "nice_cream"
+
+[node name="Item9" type="Area3D" parent="Items" unique_id=1860708125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 4.5, -44)
+script = ExtResource("pickup")
+kind = "sea_tea"
+
+[node name="Item10" type="Area3D" parent="Items" unique_id=1387840723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 4, 17.5)
+script = ExtResource("pickup")
+kind = "determination"
+
+[node name="Item11" type="Area3D" parent="Items" unique_id=988144213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 5, 12)
+script = ExtResource("pickup")
+kind = "temmie_armor"
+
+[node name="Item12" type="Area3D" parent="Items" unique_id=1233292309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, -20)
+script = ExtResource("pickup")
+
+[node name="Item13" type="Area3D" parent="Items" unique_id=1495075455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -38)
+script = ExtResource("pickup")
+
+[node name="Item14" type="Area3D" parent="Items" unique_id=319715988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, 14)
+script = ExtResource("pickup")
+
+[node name="Item15" type="Area3D" parent="Items" unique_id=23388152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 44)
+script = ExtResource("pickup")
+
+[node name="Item16" type="Area3D" parent="Items" unique_id=1594364474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 22)
+script = ExtResource("pickup")
+
+[node name="Item17" type="Area3D" parent="Items" unique_id=1748589226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, 0, 14)
+script = ExtResource("pickup")
+
+[node name="JumpPad1" type="Area3D" parent="Items" unique_id=1087030824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, -4, 40)
+script = ExtResource("pad")
+target = Vector3(92, 5.1, 44)
+color = Color(1, 0.6, 0.2, 1)
+
+[node name="JumpPad2" type="Area3D" parent="Items" unique_id=1180827493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 4, 17.5)
+script = ExtResource("pad")
+target = Vector3(-26, 9.6, 17.5)
+apex_height = 2.0
+color = Color(1, 0.6, 0.2, 1)
