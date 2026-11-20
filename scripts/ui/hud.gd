@@ -385,8 +385,8 @@ func _on_entity_spawned(entity: CharacterBody3D) -> void:
 	if entity != null and entity.get("is_local_player") != null and entity.is_local_player:
 		_bind_player(entity)
 
-func _bind_player(player) -> void:
-	if _player == player:
+func _bind_player(player, force: bool = false) -> void:
+	if _player == player and not force:
 		return
 	_player = player
 	current_class_data = player.class_data
@@ -396,10 +396,13 @@ func _bind_player(player) -> void:
 		call_deferred("_bind_player", player)
 		return
 	name_label.text = String(player.display_name if player.display_name != "" else "YOU")
-	player.health_changed.connect(_on_health_changed)
-	player.cooldown_changed.connect(_on_cooldown_changed)
-	player.status_effect_applied.connect(_on_status_effect)
-	if player.has_signal("soul_changed"):
+	if not player.health_changed.is_connected(_on_health_changed):
+		player.health_changed.connect(_on_health_changed)
+	if not player.cooldown_changed.is_connected(_on_cooldown_changed):
+		player.cooldown_changed.connect(_on_cooldown_changed)
+	if not player.status_effect_applied.is_connected(_on_status_effect):
+		player.status_effect_applied.connect(_on_status_effect)
+	if player.has_signal("soul_changed") and not player.soul_changed.is_connected(_on_soul_changed):
 		player.soul_changed.connect(_on_soul_changed)
 	var my_team := int(player.get("team"))
 	if my_team >= 0:
@@ -421,6 +424,13 @@ func _bind_player(player) -> void:
 	_on_cooldown_changed("secondary", 0.0, current_class_data.secondary_cooldown)
 	_on_cooldown_changed("special", 0.0, current_class_data.special_cooldown)
 	_refresh_score()
+
+## Re-reads the class after a mid-match fighter change.
+func refresh_class() -> void:
+	var player = GameManager.local_player
+	if player == null or not is_instance_valid(player):
+		return
+	_bind_player(player, true)
 
 func _on_health_changed(current: float, max: float) -> void:
 	health_bar.max_value = max

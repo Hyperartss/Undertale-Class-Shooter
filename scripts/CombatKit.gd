@@ -693,6 +693,9 @@ static func _resolve(e, slot: StringName, effect: StringName, dir: Vector3, poin
 		&"weapon_wheel":
 			if e.form == &"lv20":
 				_melee(e, dir, e.class_data.param("lv20_reach", 3.2), e.class_data.param("lv20_damage", 70.0))
+				# The Real Knife has no wheel of its own, so it swings on the shared
+				# knife clip - a touch lower and louder than the Toy Knife.
+				_ability_sound(e, &"knife", -1.0, 0.92)
 			else:
 				_frisk_weapons(e, dir)
 		&"armor_wheel":

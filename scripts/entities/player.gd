@@ -232,6 +232,12 @@ func _handle_input(delta: float) -> void:
 		_cancel_wheel()
 		UIManager.show_pause_menu()
 
+	# Change fighter: while dead, or any time nobody else is around.
+	if InputMap.has_action(&"change_fighter") and Input.is_action_just_pressed(&"change_fighter") \
+			and not AbilityWheel.is_open and GameManager.can_change_class():
+		_cancel_wheel()
+		UIManager.show_class_select_picker()
+
 ## Hold-to-open, release-to-pick. Slots without a wheel behave exactly as
 ## before; a wheel slot is swallowed here so it does not also attack on press.
 func _update_ability_wheel(delta: float) -> void:
@@ -691,6 +697,8 @@ func _on_melee_hit_confirm() -> void:
 func request_respawn() -> void:
 	if not is_dead:
 		return
+	# A fighter picked while dead is the one this life is played as.
+	GameManager.apply_pending_class()
 	var spawn_point = GameManager.pick_spawn_point(self)
 	if spawn_point:
 		global_position = spawn_point.global_position

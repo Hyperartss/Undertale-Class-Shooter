@@ -372,6 +372,60 @@ func _clear_entities() -> void:
 	UIManager.hide_hud()
 	UIManager.close_overlays()
 
+## The fighter chosen while dead, worn on the next life.
+var pending_class = null
+
+## Swapping fighters is offered on death (the respawn screen) and whenever the
+## lobby is empty - just you, nobody and no bots left to fight.
+func can_change_class() -> bool:
+	var lp = local_player
+	if lp == null or not is_instance_valid(lp) or not is_match_running():
+		return false
+	return bool(lp.get("is_dead")) or is_alone()
+
+func is_alone() -> bool:
+	for e in all_entities:
+		if e != local_player and is_instance_valid(e) and not bool(e.get("is_dead")):
+			return false
+	return true
+
+## The roster picker's answer: dead means "next life", alive means "now".
+func choose_class_for_this_match(class_data) -> void:
+	if class_data == null or not can_change_class():
+		return
+	var lp = local_player
+	if lp != null and is_instance_valid(lp) and not bool(lp.get("is_dead")):
+		pending_class = null
+		_apply_class_to_local_player(class_data)
+	else:
+		pending_class = class_data
+
+## Called by the local player right before it respawns.
+func apply_pending_class() -> void:
+	if pending_class == null:
+		return
+	var next_class = pending_class
+	pending_class = null
+	_apply_class_to_local_player(next_class)
+
+## Re-builds the local player as another fighter. Same node, so the HUD, the
+## camera rig and the scoreboard entry all stay bound to it; the model, body
+## size, hitbox, kit and cooldowns follow the new class.
+func _apply_class_to_local_player(class_data) -> void:
+	var lp = local_player
+	if lp == null or not is_instance_valid(lp):
+		return
+	lp.call(&"initialize", class_data, true)
+	lp.call(&"refresh_body_size")
+	var entry = scoreboard.get(lp.get_instance_id())
+	if entry != null:
+		entry["class_name"] = class_data.class_display_name
+		entry["color"] = class_data.soul_color
+	var hud = UIManager.current_hud
+	if hud != null and is_instance_valid(hud):
+		hud.call(&"refresh_class")
+	announce("* You are now %s." % class_data.class_display_name, class_data.soul_color)
+
 func _spawn_local_player(class_data) -> void:
 	var spawn_point = pick_spawn_point(null, TEAM_BLUE if is_team_mode() else -1)
 	if not spawn_point:

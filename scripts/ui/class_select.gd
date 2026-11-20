@@ -55,10 +55,18 @@ var _detail_panel: PanelContainer = null
 var _cards: Dictionary = {}        # ClassData -> Button
 var _anim_timer: float = 0.0
 
+## Set before instantiate when the roster is opened mid-match: the pick changes
+## this life's fighter instead of starting a new match.
+var mid_match: bool = false
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	if mid_match:
+		process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_build_roster()
+	if mid_match and title != null:
+		title.text = "* CHANGE YOUR FIGHTER"
 	InputManager.set_mouse_capture(false)
 	if _first_button != null:
 		_first_button.grab_focus()
@@ -350,12 +358,28 @@ func _effect_blurb(effect: StringName, value: float, cooldown: float) -> String:
 	return "%s  (%ds)" % [what, int(cooldown)]
 
 func _on_class_selected(class_data: ClassData) -> void:
-	if class_data != null:
+	if class_data == null:
+		return
+	if mid_match:
+		GameManager.choose_class_for_this_match(class_data)
+		_close_picker()
+		return
+	InputManager.set_mouse_capture(true)
+	GameManager.start_match(class_data)
+	queue_free()
+
+## Leaves the mid-match picker and hands control back to the running match.
+func _close_picker() -> void:
+	if get_tree() != null:
+		get_tree().paused = false
+	if GameManager.is_match_running():
 		InputManager.set_mouse_capture(true)
-		GameManager.start_match(class_data)
-		queue_free()
+	queue_free()
 
 func _on_back_pressed() -> void:
+	if mid_match:
+		_close_picker()
+		return
 	UIManager.show_match_setup()
 
 func _unhandled_input(event: InputEvent) -> void:

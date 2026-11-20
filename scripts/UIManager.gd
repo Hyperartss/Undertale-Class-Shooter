@@ -40,6 +40,18 @@ func show_match_setup() -> void:
 func show_class_select() -> void:
 	_swap_menu(class_select_scene_path)
 
+## The mid-match fighter picker (dead, or alone): the roster over the frozen
+## match, so the respawn countdown waits for the pick.
+func show_class_select_picker() -> void:
+	var scene = load(class_select_scene_path)
+	if scene == null:
+		return
+	var ui = scene.instantiate()
+	ui.set(&"mid_match", true)
+	_add_overlay(ui)
+	InputManager.set_mouse_capture(false)
+	get_tree().paused = true
+
 ## Options open as their own screen from the title, or over the pause menu.
 func show_options(over_pause: bool = false) -> Node:
 	var scene = load(options_scene_path)

@@ -262,7 +262,13 @@ so teams read at a glance, and the HUD and scoreboard list each fighter's team.
 | Skill check (when prompted) | Space | A / South |
 | Scoreboard (hold) | Tab | Back / Select |
 | Swap camera shoulder | C | - |
+| Change fighter (while dead, or alone) | F | - |
 | Pause | Escape | Start |
+
+Changing fighter mid-match: press F. While you are dead the pick is held for
+your next life (the respawn screen says so), and if nobody else is left in the
+match — no players and no living bots — you can swap on the spot. The roster
+opens over a frozen match, so the countdown waits for you.
 
 Menus: arrows / WASD / stick to move the SOUL, Enter / A to pick, Escape to go
 back. On *Prepare for battle*, Left/Right (or click / right-click) changes a rule.

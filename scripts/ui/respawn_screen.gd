@@ -17,6 +17,7 @@ var timer: float = 0.0
 var _title: Label = null
 var _killer: Label = null
 var _count: Label = null
+var _hint: Label = null
 var _line: Label = null
 var _line_text: String = ""
 var _chars: float = 0.0
@@ -47,6 +48,10 @@ func _ready() -> void:
 	col.add_child(_line)
 	_count = UTStyle.label("", UTStyle.TEXT_BODY, UTStyle.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(_count)
+	if GameManager.can_change_class():
+		_hint = UTStyle.label("* Press F to change fighter.", UTStyle.TEXT_BODY, UTStyle.DIM,
+			HORIZONTAL_ALIGNMENT_CENTER)
+		col.add_child(_hint)
 	_line_text = LINES.pick_random()
 	var lp = GameManager.local_player
 	if lp != null and is_instance_valid(lp) and lp.last_damage_source != null and is_instance_valid(lp.last_damage_source) \

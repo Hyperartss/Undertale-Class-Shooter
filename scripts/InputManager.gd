@@ -50,12 +50,22 @@ func _ensure_taunt_action() -> void:
 	pad.button_index = JOY_BUTTON_DPAD_UP
 	InputMap.action_add_event(&"taunt", pad)
 
+## F opens the fighter picker mid-match (dead, or alone with nobody around).
+func _ensure_change_fighter_action() -> void:
+	if InputMap.has_action(&"change_fighter"):
+		return
+	InputMap.add_action(&"change_fighter")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_F
+	InputMap.action_add_event(&"change_fighter", key)
+
 ## Right stick axes (Godot 4 JoyAxis enum values).
 const STICK_X: int = JOY_AXIS_RIGHT_X
 const STICK_Y: int = JOY_AXIS_RIGHT_Y
 
 func _ready() -> void:
 	_ensure_taunt_action()
+	_ensure_change_fighter_action()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(_delta: float) -> void:
