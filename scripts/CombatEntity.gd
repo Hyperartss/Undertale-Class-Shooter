@@ -1109,6 +1109,32 @@ func _launch_projectile(scene: PackedScene, origin: Vector3, dir: Vector3, speed
 	projectile.call_deferred("initialize", dir, speed, damage, self, reach)
 	return projectile
 
+## How many stuck spears one map keeps at once; the oldest gives way.
+const SPEAR_ANCHOR_LIMIT: int = 12
+
+## Undyne's spears stay where they hit instead of vanishing, and the stuck
+## spear is a grapple point she can pull herself onto and fling off (see the
+## spear grapple in scripts/entities/player.gd). Every kit's projectiles ask;
+## only her spears leave an anchor behind.
+func embed_spear(at: Vector3, dir: Vector3, scene: PackedScene, length: float) -> void:
+	if class_data == null or StringName(class_data.get("kit")) != &"undyne":
+		return
+	var stuck := get_tree().get_nodes_in_group(&"spear_anchors")
+	if stuck.size() >= SPEAR_ANCHOR_LIMIT:
+		var oldest = stuck[0]
+		if is_instance_valid(oldest):
+			oldest.queue_free()
+	var anchor := SpearAnchor.new()
+	anchor.spear_scene = scene
+	anchor.spear_length = length
+	anchor.facing = dir
+	anchor.owner_entity = self
+	# The tip is buried: pull the shaft back out of the surface a little.
+	_spawn_node_at(anchor, at - dir.normalized() * 0.3)
+	var thunk := AudioManager.try_load_sound("res://assets/sounds/abilities/impact.wav")
+	if thunk != null:
+		AudioManager.play_sound_at_position(thunk, at, -12.0, randf_range(0.95, 1.06), 45.0)
+
 ## Zone ability (Papyrus's bone zone, Toriel's fire ring, Flowey's vines...).
 func place_zone(at: Vector3, dps: float, duration: float, radius: float) -> void:
 	var zone = preload("res://scenes/effects/bone_zone.tscn").instantiate()

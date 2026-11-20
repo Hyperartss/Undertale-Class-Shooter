@@ -47,7 +47,7 @@ special_effect_type = &"spear_flurry"
 special_range = 22.0
 class_color = Color(0.25, 0.6, 0.85, 1)
 class_display_name = &"Undyne"
-class_description = "Fast spears and a line of erupting spear spikes. At 40% HP she enters UNDYING for a limited time: more damage, faster movement and shorter cooldowns. Her flurry makes the victim block as many spears as they can in a skill check."
+class_description = "Fast spears that stay stuck in walls — press E at one to pull yourself onto it and jump to fling off — and a line of erupting spear spikes. At 40% HP she enters UNDYING for a limited time: more damage, faster movement and shorter cooldowns. Her flurry makes the victim block as many spears as they can in a skill check."
 kit = &"undyne"
 kit_params = {
 "flurry_damage": 18.0,

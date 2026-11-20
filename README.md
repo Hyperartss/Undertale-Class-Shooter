@@ -147,6 +147,7 @@ bots, difficulty, kill and time limit) -> fighter select -> match -> results.
 │   ├── pmx_to_glb.py             # PMX -> skinned GLB + .rig.json sidecar
 │   ├── fbx_to_glb.gd             # Rigged FBX -> GLB + sidecar (Godot exporter)
 │   ├── cut_sprites.py            # Cuts the SOUL / GAME OVER sprite sheets
+│   ├── slice_sheets.py           # Splits every rip sheet into single sprites
 │   ├── make_map_textures.py      # Pixel textures for the maps
 │   ├── capture_shots.tscn        # Screenshot + map preview renderer
 │   ├── anim_editor.tscn          # Blender-style animation editor
@@ -263,12 +264,23 @@ so teams read at a glance, and the HUD and scoreboard list each fighter's team.
 | Scoreboard (hold) | Tab | Back / Select |
 | Swap camera shoulder | C | - |
 | Change fighter (while dead, or alone) | F | - |
+| Grab / fling off a stuck spear (Undyne) | E | X / Square |
 | Pause | Escape | Start |
 
 Changing fighter mid-match: press F. While you are dead the pick is held for
 your next life (the respawn screen says so), and if nobody else is left in the
 match — no players and no living bots — you can swap on the spot. The roster
 opens over a frozen match, so the countdown waits for you.
+
+Undyne's spears stick: a spear that hits a wall or the floor stays there for
+12 s (at most 12 at once) with a cyan glow on its butt. Get within 9 m of one
+with a clear line to it and press E to yank yourself onto the shaft; you hang
+for up to 1.5 s, then jump (or press E again) to fling yourself off wherever
+you are looking — pitch included: look up to launch high, look down to dive,
+and a flat look still hops clear of the floor. The spear comes out of the wall
+with you.
+Waiting out the hang instead drops you and leaves the spear stuck for another
+swing. Only Undyne can use them.
 
 Menus: arrows / WASD / stick to move the SOUL, Enter / A to pick, Escape to go
 back. On *Prepare for battle*, Left/Right (or click / right-click) changes a rule.
@@ -811,8 +823,13 @@ Assets (see `assets/PLACEHOLDERS.md`) - the game runs without these:
       now. No music track ships (the pack has none); the title screen is silent.
 - [x] SOUL sprite and GAME OVER art, cut by `tools/cut_sprites.py` into
       `assets/ui/`. The room and effect sheets in `replacementassets/` are
-      hand-labelled rips with no reliable frame boundaries, so they are left
-      out; the raw packs are `.gdignore`d and only used pieces are copied out.
+      hand-labelled rips with no frame table, so `tools/slice_sheets.py` finds
+      their sprites by pixel island instead, into `assets/sprites/` with a
+            `manifest.json` of source rects. Purple/pink and the blue and green
+      canvases are keyed to transparency, boards of seamless tiles that touch
+      each other come out as one sprite, and the sheets' hand-written labels are
+      dropped along with the other leftovers.
+      The raw packs stay `.gdignore`d and the game only loads the sliced copies.
 - [x] Models for Mettaton NEO and Omega Flowey
 - [ ] Viewmodels for first person
 

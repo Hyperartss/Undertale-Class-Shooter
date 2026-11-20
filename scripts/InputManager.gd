@@ -26,6 +26,7 @@ var secondary_pressed: bool = false
 var secondary_just_pressed: bool = false
 var special_pressed: bool = false
 var special_just_pressed: bool = false
+var grab_just_pressed: bool = false
 var toggle_camera_just_pressed: bool = false
 var pause_just_pressed: bool = false
 var respawn_just_pressed: bool = false
@@ -59,6 +60,18 @@ func _ensure_change_fighter_action() -> void:
 	key.physical_keycode = KEY_F
 	InputMap.action_add_event(&"change_fighter", key)
 
+## E grabs one of Undyne's spears out of the wall and flings her off it.
+func _ensure_grab_action() -> void:
+	if InputMap.has_action(&"grab"):
+		return
+	InputMap.add_action(&"grab")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_E
+	InputMap.action_add_event(&"grab", key)
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_X
+	InputMap.action_add_event(&"grab", pad)
+
 ## Right stick axes (Godot 4 JoyAxis enum values).
 const STICK_X: int = JOY_AXIS_RIGHT_X
 const STICK_Y: int = JOY_AXIS_RIGHT_Y
@@ -66,6 +79,7 @@ const STICK_Y: int = JOY_AXIS_RIGHT_Y
 func _ready() -> void:
 	_ensure_taunt_action()
 	_ensure_change_fighter_action()
+	_ensure_grab_action()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(_delta: float) -> void:
@@ -93,6 +107,7 @@ func _poll_input() -> void:
 	primary_just_released = Input.is_action_just_released("primary_attack")
 	secondary_just_pressed = Input.is_action_just_pressed("secondary_ability")
 	special_just_pressed = Input.is_action_just_pressed("special_ability")
+	grab_just_pressed = InputMap.has_action(&"grab") and Input.is_action_just_pressed(&"grab")
 	toggle_camera_just_pressed = Input.is_action_just_pressed("toggle_camera")
 	pause_just_pressed = Input.is_action_just_pressed("pause")
 	respawn_just_pressed = Input.is_action_just_pressed("respawn")

@@ -114,9 +114,18 @@ func _on_body_entered(body: Node3D) -> void:
 	# Characters are on the world layer too; their hitbox areas handle hits.
 	if body is CharacterBody3D:
 		return
+	_embed()
 	_spawn_hit_effect(global_position)
 	_on_world_hit()
 	queue_free()
+
+## Undyne's spears stay in the wall they hit (see CombatEntity.embed_spear).
+## Every shot asks; only her kit leaves anything behind.
+func _embed() -> void:
+	if source_entity == null or not is_instance_valid(source_entity):
+		return
+	if source_entity.has_method(&"embed_spear"):
+		source_entity.embed_spear(global_position, direction, model_scene, model_length)
 
 ## Hook for subclasses (explosions).
 func _on_world_hit() -> void:
@@ -156,6 +165,7 @@ func _on_area_entered(area: Area3D) -> void:
 			queue_free()
 	else:
 		# Hit world geometry
+		_embed()
 		_spawn_hit_effect(global_position)
 		queue_free()
 

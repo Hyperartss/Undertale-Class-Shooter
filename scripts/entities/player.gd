@@ -65,6 +65,25 @@ var _wheel_slot: StringName = &""
 var _wheel_hold: float = 0.0
 var _wheel_ui_open: bool = false
 
+## Undyne's spear grapple. Her spears stick where they land (see
+## CombatEntity.embed_spear); E pulls her onto one, and jump or E again flings
+## her off it.
+const GRAB_REACH := 9.0
+const GRAPPLE_SPEED := 34.0
+const GRAPPLE_TIMEOUT := 1.2
+const HANG_TIME := 1.5
+const FLING_SPEED := 20.0
+## Upward lean added to the fling direction, so a flat look still clears the
+## floor. Looking up launches her straight up; looking down drives her down.
+const FLING_LIFT := 0.42
+## The anchor she is holding. Untyped on purpose: it is looked up through the
+## spear_anchors group, so this script need not depend on SpearAnchor.
+var _spear_anchor = null
+var _grapple_timer: float = 0.0
+var _hang_timer: float = 0.0
+## Anchors she has already been prompted about, so the hint shows once each.
+var _grab_hinted: Array = []
+
 ## References
 @onready var raycast_3d: RayCast3D = get_node("CameraPivot/SpringArm/Camera/RayCast3D")
 
@@ -154,6 +173,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		move_and_slide()
 		if is_local_player:
+			_end_grapple()
 			_cancel_wheel()
 			_update_camera(delta)
 		return
@@ -167,7 +187,10 @@ func _physics_process(delta: float) -> void:
 			wish_dir = Vector3.ZERO
 			_cancel_wheel()
 			InputManager.consume_look()
-		_handle_movement(delta)
+		if is_grappling():
+			_update_grapple(delta)
+		else:
+			_handle_movement(delta)
 		_update_camera(delta)
 		if _controls_active():
 			_handle_attacks()
@@ -224,6 +247,8 @@ func _handle_input(delta: float) -> void:
 
 	if InputManager.taunt_just_pressed and not AbilityWheel.is_open:
 		taunt()
+
+	_handle_spear_grab()
 
 	if InputManager.respawn_just_pressed and is_dead:
 		request_respawn()
@@ -540,6 +565,131 @@ func perform_teleport(distance: float = -1.0) -> void:
 	global_position = floor_hit.position + Vector3.UP * 0.05 if not floor_hit.is_empty() else target - Vector3.UP
 	velocity.y = 0.0
 	SoulFX.ring(self, global_position + Vector3.UP * 0.1, class_data.soul_color, 1.5)
+
+# ---------------------------------------------------------- spear grapple
+
+## True while she is zipping onto, or hanging from, one of her spears.
+func is_grappling() -> bool:
+	return _spear_anchor != null and is_instance_valid(_spear_anchor)
+
+## Only Undyne's kit leaves spears stuck in walls, so only she can grab them.
+func _spears_stick() -> bool:
+	return class_data != null and StringName(class_data.get("kit")) == &"undyne"
+
+func _handle_spear_grab() -> void:
+	if not _spears_stick():
+		return
+	if is_grappling():
+		# Jump (or E again) launches her off the shaft.
+		if InputManager.jump_just_pressed or InputManager.grab_just_pressed:
+			_fling_off_spear()
+		return
+	var anchor = _grabbable_spear()
+	if anchor == null:
+		return
+	if is_local_player and not _grab_hinted.has(anchor.get_instance_id()):
+		_grab_hinted.append(anchor.get_instance_id())
+		UIManager.show_item_message("* Press E to grab the spear.")
+	if InputManager.grab_just_pressed:
+		_start_grapple(anchor)
+
+## Nearest stuck spear she has a clear line to, within reach, or null.
+func _grabbable_spear():
+	var best = null
+	var best_d := GRAB_REACH
+	for anchor in get_tree().get_nodes_in_group(&"spear_anchors"):
+		if not is_instance_valid(anchor) or not anchor.is_available():
+			continue
+		var at: Vector3 = anchor.hang_point()
+		var d: float = global_position.distance_to(at)
+		if d >= best_d or not _clear_line(at):
+			continue
+		best_d = d
+		best = anchor
+	return best
+
+## Spears are grabbed over open air, never through the wall they are stuck in.
+func _clear_line(at: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(_chest(), at)
+	q.collision_mask = LAYER_WORLD
+	q.exclude = [get_rid()]
+	return space.intersect_ray(q).is_empty()
+
+func _start_grapple(anchor) -> void:
+	_spear_anchor = anchor
+	_grapple_timer = GRAPPLE_TIMEOUT
+	_hang_timer = 0.0
+	velocity = Vector3.ZERO
+	dash_timer = 0.0
+	launch_timer = 0.0
+	var tint: Color = class_data.soul_color if class_data != null else Color(0.4, 0.9, 1.0)
+	SoulFX.streak(self, global_position + Vector3.UP, anchor.global_position - global_position, tint, 3.0)
+	AudioManager.play_sfx_at("res://assets/sounds/abilities/spear.wav", self, -6.0, 1.15)
+	if is_local_player:
+		UIManager.show_item_message("* Jump or E again to fling off.")
+
+## Pulls her onto the shaft, then holds her there. Gravity and movement input
+## are skipped for as long as this runs (see _physics_process).
+func _update_grapple(delta: float) -> void:
+	var anchor = _spear_anchor
+	if anchor == null or not is_instance_valid(anchor) or not anchor.is_available():
+		_end_grapple()
+		return
+	var at: Vector3 = anchor.hang_point() - Vector3.UP * _hang_drop()
+	if _grapple_timer > 0.0:
+		_grapple_timer = maxf(_grapple_timer - delta, 0.0)
+		var to: Vector3 = at - global_position
+		if to.length() <= 1.0 or _grapple_timer <= 0.0:
+			_grapple_timer = 0.0
+			_hang_timer = 0.0
+			global_position = at
+			velocity = Vector3.ZERO
+			return
+		velocity = to.normalized() * minf(GRAPPLE_SPEED, to.length() / maxf(delta, 0.0001))
+		return
+	global_position = at
+	velocity = Vector3.ZERO
+	_hang_timer += delta
+	if _hang_timer >= HANG_TIME:
+		_end_grapple()
+
+## How far below the grab point the body hangs (her feet are the origin).
+func _hang_drop() -> float:
+	return clampf(body_height() * 0.45, 0.7, 1.9)
+
+## Launches her off the shaft along wherever she is looking - pitch included,
+## so looking up sends her high and a flat look still hops clear of the floor -
+## and pulls the spear out of the wall with her.
+func _fling_off_spear() -> void:
+	if not is_grappling():
+		_end_grapple()
+		return
+	var dir := get_aim_direction()
+	dir.y += FLING_LIFT
+	if dir.length() < 0.01:
+		dir = Vector3.UP
+	dir = dir.normalized()
+	velocity = dir * FLING_SPEED
+	launch_timer = 0.25
+	jump_buffer = 0.0
+	coyote_time = 0.0
+	var tint: Color = class_data.soul_color if class_data != null else Color(0.4, 0.9, 1.0)
+	SoulFX.streak(self, global_position + Vector3.UP, Vector3(dir.x, 0.0, dir.z), tint, 4.5)
+	AudioManager.play_sfx_at("res://assets/sounds/abilities/spear.wav", self, -5.0, 0.9)
+	_end_grapple(true)
+
+## Drops the hold. [param pull_out] is true when she flung herself off, which
+## takes the spear out of the wall; letting go leaves it there for next time.
+func _end_grapple(pull_out: bool = false) -> void:
+	var anchor = _spear_anchor
+	_spear_anchor = null
+	_grapple_timer = 0.0
+	_hang_timer = 0.0
+	if not pull_out:
+		return
+	if anchor != null and is_instance_valid(anchor) and anchor.is_available():
+		anchor.consume()
 
 func perform_heal_pulse(amount: float = -1.0) -> void:
 	if amount <= 0.0:
