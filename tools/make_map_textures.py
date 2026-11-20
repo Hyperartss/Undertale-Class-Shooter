@@ -1,243 +1,560 @@
 #!/usr/bin/env python3
-"""Generates the pixel-art textures for every map except the Ruins (which has
-its own tools/make_ruins_textures.py).
+"""Draws every level surface texture: one seamless pixel-art tile per material.
 
-Writes assets/textures/<map>/*.png. Needs Pillow + numpy. Re-run after changing
-a palette below, then re-run tools/build_maps.py if a material list changed.
+    python3 tools/make_map_textures.py            # write assets/textures/<biome>/*.png
+    python3 tools/make_map_textures.py --preview  # only write /tmp/ut_tiles.png
+
+Each tile is drawn on a 32x32 logical pixel grid and scaled 4x to 128 with
+nearest-neighbour, so it reads as pixel art next to the character sprites and
+does not shimmer under the maps' world-triplanar UVs (one tile spans roughly
+4 m, see uv1_scale in the map scenes).
+
+Every shape wraps at the tile border (all coordinates go through `% 32`), so
+the same tile repeats in both directions without a visible seam. Palettes are
+taken from the rip sheets in `replacementassets/sprites/` - the purples of the
+Ruins, Snowdin's snow/wood/night forest, Waterfall's navy and cyan, the CORE's
+teal steel, New Home's greys and the Judgement Hall's gold - so surfaces match
+the sprites and each other inside a biome.
+
+Needs Pillow + numpy. This is the only generator for these files; running it
+rewrites the whole set.
 """
 
+import math
 import os
 import random
+import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "assets", "textures")
-SIZE = 128
-
-
-def hexc(h):
-    return np.array([(h >> 16) & 255, (h >> 8) & 255, h & 255], np.float32)
-
-
-def save(folder, name, arr):
-    out = os.path.join(ROOT, folder)
-    os.makedirs(out, exist_ok=True)
-    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
-    img.save(os.path.join(out, name))
-    print("wrote", folder + "/" + name)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "assets", "textures")
+S = 32          # logical pixels per tile
+UP = 4          # 32 -> 128
+SIZE = S * UP
 
 
-def noise(rng, amount):
-    return (rng.random((SIZE, SIZE, 1)) - 0.5) * 2 * amount
+# ------------------------------------------------------------------ helpers
+def rgb(h):
+    return np.array([(h >> 16) & 255, (h >> 8) & 255, h & 255], np.uint8)
 
 
-def blank(color):
-    img = np.zeros((SIZE, SIZE, 3), np.float32)
-    img[:] = hexc(color)
+def shade(c, d):
+    return np.clip(c.astype(np.int16) + d, 0, 255).astype(np.uint8)
+
+
+def blank(c):
+    img = np.zeros((S, S, 3), np.uint8)
+    img[:] = rgb(c) if isinstance(c, int) else c
     return img
 
 
-# ------------------------------------------------------------------ patterns
+def put(img, x, y, c):
+    img[int(y) % S, int(x) % S] = rgb(c) if isinstance(c, int) else c
 
-def bricks(base_colors, mortar, rows=8, cols=4, seed=1, grain=7):
-    rng = np.random.default_rng(seed)
-    py, px = SIZE // rows, SIZE // cols
+
+def box(img, x, y, w, h, c):
+    c = rgb(c) if isinstance(c, int) else c
+    for yy in range(int(y), int(y) + int(h)):
+        row = img[yy % S]
+        for xx in range(int(x), int(x) + int(w)):
+            row[xx % S] = c
+
+
+def hline(img, x, y, w, c):
+    box(img, x, y, w, 1, c)
+
+
+def vline(img, x, y, h, c):
+    box(img, x, y, 1, h, c)
+
+
+def col(c):
+    return rgb(c) if isinstance(c, int) else c
+
+
+def disc(img, cx, cy, r, c):
+    c = col(c)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy <= r * r:
+                put(img, cx + dx, cy + dy, c)
+
+
+def walk(img, rng, x, y, steps, c, spread=1):
+    """A short wandering crack, wrapped like everything else."""
+    for _ in range(steps):
+        put(img, x, y, c)
+        x += rng.randint(-spread, spread)
+        y += rng.randint(0, spread)
+
+
+# ---------------------------------------------------------------- patterns
+def bricks(tones, mortar, bw=8, bh=4, seed=1, grit=True):
+    """Running-bond brick. Rows are offset by half a brick and wrap at 32."""
+    rng = random.Random(seed)
     img = blank(mortar)
-    for r in range(rows):
-        off = (px // 2) if r % 2 else 0
-        for c in range(-1, cols + 1):
-            x0 = c * px + off
-            color = hexc(random.Random(seed * 1000 + r * 17 + c).choice(base_colors))
-            for y in range(r * py + 1, (r + 1) * py - 1):
-                for x in range(x0 + 1, x0 + px - 1):
-                    img[y, x % SIZE] = color
-    return img + noise(rng, grain)
-
-
-def tiles(light, dark, grout, n=2, seed=2, grain=9, cracks=5):
-    rng = np.random.default_rng(seed)
-    cell = SIZE // n
-    img = blank(grout)
-    for ty in range(n):
-        for tx in range(n):
-            tone = rng.random()
-            base = hexc(light) * (1 - tone * 0.5) + hexc(dark) * (tone * 0.5)
-            img[ty * cell + 2:(ty + 1) * cell, tx * cell + 2:(tx + 1) * cell] = base
-    img += noise(rng, grain)
-    for _ in range(cracks):
-        x, y = rng.integers(0, SIZE, 2)
-        for _ in range(rng.integers(8, 24)):
-            img[y % SIZE, x % SIZE] = hexc(grout)
-            x += rng.integers(-1, 2)
-            y += rng.integers(0, 2)
+    for r in range(S // bh):
+        off = (bw // 2) if r % 2 else 0
+        for c in range(-1, S // bw + 1):
+            x0, y0 = c * bw + off, r * bh
+            col = rgb(rng.choice(tones))
+            box(img, x0 + 1, y0 + 1, bw - 2, bh - 2, col)
+            # one-pixel bevel: lit top/left, shaded bottom/right
+            hline(img, x0 + 1, y0 + 1, bw - 2, shade(col, 20))
+            if bh > 5:
+                vline(img, x0 + 1, y0 + 1, bh - 2, shade(col, 14))
+            if bh > 3:
+                hline(img, x0 + 1, y0 + bh - 2, bw - 2, shade(col, -26))
+            if bw > 5:
+                vline(img, x0 + bw - 2, y0 + 2, bh - 4, shade(col, -18))
+            if grit:
+                for _ in range(2):
+                    put(img, x0 + 2 + rng.randrange(max(1, bw - 4)),
+                        y0 + 2 + rng.randrange(max(1, bh - 3)),
+                        shade(col, -34))
     return img
 
 
-def checker(a, b, grout, n=4, seed=3, grain=5):
-    rng = np.random.default_rng(seed)
-    cell = SIZE // n
+def floor_tiles(tones, grout, cell=8, seed=2, pits=2):
+    rng = random.Random(seed)
     img = blank(grout)
-    for ty in range(n):
-        for tx in range(n):
-            c = hexc(a if (tx + ty) % 2 == 0 else b)
-            img[ty * cell + 1:(ty + 1) * cell, tx * cell + 1:(tx + 1) * cell] = c
-    return img + noise(rng, grain)
+    for ty in range(S // cell):
+        for tx in range(S // cell):
+            x0, y0 = tx * cell, ty * cell
+            col = rgb(rng.choice(tones))
+            box(img, x0 + 1, y0 + 1, cell - 2, cell - 2, col)
+            hline(img, x0 + 1, y0 + 1, cell - 2, shade(col, 16))
+            vline(img, x0 + 1, y0 + 1, cell - 2, shade(col, 10))
+            hline(img, x0 + 1, y0 + cell - 2, cell - 2, shade(col, -22))
+            vline(img, x0 + cell - 2, y0 + 2, cell - 4, shade(col, -14))
+            for _ in range(pits):
+                put(img, x0 + 2 + rng.randrange(max(1, cell - 4)),
+                    y0 + 2 + rng.randrange(max(1, cell - 4)),
+                    shade(col, -30))
+    return img
 
 
-def planks(colors, gap, boards=6, seed=4, vertical=False):
-    rng = np.random.default_rng(seed)
-    h = SIZE // boards
-    img = blank(gap)
-    for b in range(boards):
-        c = hexc(random.Random(seed * 77 + b).choice(colors))
-        img[b * h + 1:(b + 1) * h, :] = c
-        # wood grain streaks
-        for _ in range(6):
-            y = b * h + 1 + rng.integers(0, h - 1)
-            x0 = rng.integers(0, SIZE)
-            ln = rng.integers(12, 50)
-            for x in range(x0, x0 + ln):
-                img[y, x % SIZE] = c * 0.85
-        # a board seam
-        sx = rng.integers(0, SIZE)
-        img[b * h:(b + 1) * h, sx] = hexc(gap)
-    img += noise(rng, 6)
+def checker(a, b, grout, cell=8, seed=3):
+    rng = random.Random(seed)
+    img = blank(grout)
+    for ty in range(S // cell):
+        for tx in range(S // cell):
+            x0, y0 = tx * cell, ty * cell
+            col = rgb(a if (tx + ty) % 2 == 0 else b)
+            box(img, x0 + 1, y0 + 1, cell - 2, cell - 2, col)
+            hline(img, x0 + 1, y0 + 1, cell - 2, shade(col, 18))
+            vline(img, x0 + 1, y0 + 1, cell - 2, shade(col, 12))
+            hline(img, x0 + 1, y0 + cell - 2, cell - 2, shade(col, -26))
+            vline(img, x0 + cell - 2, y0 + 2, cell - 4, shade(col, -18))
+            put(img, x0 + 3 + rng.randrange(max(1, cell - 6)),
+                y0 + 3 + rng.randrange(max(1, cell - 6)), shade(col, -24))
+    return img
+
+
+def planks(tones, seam, bh=8, seed=4, vertical=False):
+    """Boards with a dark seam, a lit top edge and short grain streaks."""
+    rng = random.Random(seed)
+    img = blank(seam)
+    for b in range(S // bh):
+        col = rgb(rng.choice(tones))
+        box(img, 0, b * bh + 1, S, bh - 1, col)
+        hline(img, 0, b * bh + 1, S, shade(col, 14))
+        hline(img, 0, b * bh + bh - 1, S, shade(col, -24))
+        for _ in range(4):
+            x, y = rng.randrange(S), b * bh + 2 + rng.randrange(max(1, bh - 3))
+            hline(img, x, y, rng.randint(5, 16), shade(col, -22))
+        vline(img, rng.randrange(S), b * bh + 1, bh - 1, seam)
     return np.transpose(img, (1, 0, 2)) if vertical else img
 
 
-def fluted(light, dark, flutes=8, seed=5):
-    rng = np.random.default_rng(seed)
-    img = np.zeros((SIZE, SIZE, 3), np.float32)
-    for x in range(SIZE):
-        t = 0.5 + 0.5 * np.sin(x / SIZE * np.pi * 2 * flutes)
-        img[:, x] = hexc(dark) * (1 - t) + hexc(light) * t
-    return img + noise(rng, 6)
-
-
-def speckle(base, specks, count=500, seed=6, size=(1, 3), grain=10):
-    rng = np.random.default_rng(seed)
-    img = blank(base) + noise(rng, grain)
-    for _ in range(count):
-        x, y = rng.integers(0, SIZE, 2)
-        w, h = rng.integers(size[0], size[1] + 1, 2)
-        c = hexc(random.Random(int(x * 31 + y * 7 + seed)).choice(specks))
-        for dy in range(h):
-            for dx in range(w):
-                img[(y + dy) % SIZE, (x + dx) % SIZE] = c
+def logs(tones, seam, bh=8, seed=5):
+    """Stacked logs; each is shaded dark at the top and bottom so it reads round."""
+    rng = random.Random(seed)
+    bands = [-26, 6, 16, 18, 8, -8, -26]
+    img = blank(seam)
+    for b in range(S // bh):
+        col = rgb(rng.choice(tones))
+        for y in range(bh):
+            t = bands[min(len(bands) - 1, y * len(bands) // bh)]
+            hline(img, 0, b * bh + y, S, shade(col, t))
+        # a knot and a couple of long grain lines
+        kx, ky = rng.randrange(S), b * bh + bh // 2
+        disc(img, kx, ky, 1, shade(col, -30))
+        for _ in range(2):
+            hline(img, rng.randrange(S), b * bh + 2 + rng.randrange(bh - 4),
+                  rng.randint(8, 22), shade(col, -18))
     return img
 
 
-def stripes(colors, seed=7, grain=8):
-    """Vertical blade-like streaks (grass, shingles seen edge-on)."""
-    rng = np.random.default_rng(seed)
-    img = blank(colors[0])
-    for x in range(SIZE):
-        c = hexc(colors[rng.integers(0, len(colors))])
-        top = rng.integers(0, SIZE // 3)
-        img[top:, x] = c
-    return img + noise(rng, grain)
-
-
-def shingles(colors, edge, rows=8, seed=8):
-    rng = np.random.default_rng(seed)
-    h = SIZE // rows
-    w = SIZE // 8
+def shingles(tones, edge, w=8, h=8, seed=6):
+    rng = random.Random(seed)
     img = blank(edge)
-    for r in range(rows):
+    for r in range(S // h):
         off = (w // 2) if r % 2 else 0
-        for c in range(-1, 9):
-            col = hexc(random.Random(seed + r * 13 + c).choice(colors))
-            x0 = c * w + off
-            for y in range(r * h, (r + 1) * h - 1):
-                # rounded bottom corners
-                inset = 1 if y > (r + 1) * h - 3 else 0
-                for x in range(x0 + 1 + inset, x0 + w - 1 - inset):
-                    img[y, x % SIZE] = col
-    return img + noise(rng, 6)
+        for c in range(-1, S // w + 1):
+            x0, y0 = c * w + off, r * h
+            col = rgb(rng.choice(tones))
+            for y in range(h - 1):
+                inset = 1 if y >= h - 3 else 0
+                box(img, x0 + inset, y0 + y, w - 1 - 2 * inset, 1, col)
+            hline(img, x0, y0, w - 1, shade(col, 18))
+            hline(img, x0 + 1, y0 + h - 2, w - 3, shade(col, -30))
+    return img
 
 
-def logs(colors, dark, rows=6, seed=9):
-    """Stacked horizontal logs, shaded so each reads as round."""
-    rng = np.random.default_rng(seed)
-    h = SIZE // rows
-    img = np.zeros((SIZE, SIZE, 3), np.float32)
-    for r in range(rows):
-        c = hexc(random.Random(seed * 5 + r).choice(colors))
-        for y in range(h):
-            t = abs((y + 0.5) / h - 0.5) * 2  # 0 at the middle, 1 at the edge
-            img[r * h + y, :] = c * (1.0 - 0.45 * t * t)
-        img[r * h, :] = hexc(dark)
-    return img + noise(rng, 7)
-
-
-def rock(base, light, dark, seed=10):
-    """Irregular cave rock: blotches of light/dark over a base tone."""
-    rng = np.random.default_rng(seed)
+def boulders(base, tones, rim, shadow, count=12, rmin=4, rmax=8, seed=7, cracks=None):
+    """Overlapping stones on dark rock, each outlined so it reads as one stone."""
+    rng = random.Random(seed)
     img = blank(base)
-    for _ in range(90):
-        x, y = rng.integers(0, SIZE, 2)
-        r = rng.integers(3, 12)
-        c = hexc(light if rng.random() < 0.5 else dark)
+    outline = shade(rgb(base), -18)
+    for _ in range(count):
+        x, y, r = rng.randrange(S), rng.randrange(S), rng.randint(rmin, rmax)
+        col = rgb(rng.choice(tones))
+        disc(img, x, y, r + 1, outline)
+        disc(img, x, y, r, col)
         for dy in range(-r, r + 1):
             for dx in range(-r, r + 1):
+                d = dx * dx + dy * dy
+                if (r - 1.2) ** 2 <= d <= r * r:
+                    if dx <= 0 and dy <= 0:
+                        put(img, x + dx, y + dy, rgb(rim))
+                    elif dx >= 0 and dy >= 0:
+                        put(img, x + dx, y + dy, shade(col, -34))
+        put(img, x - r // 3, y - r // 3, shade(col, 26))
+        for _ in range(2):
+            put(img, x + rng.randint(0, r // 2), y + rng.randint(0, r // 2), shade(col, -30))
+    if cracks:
+        for _ in range(3):
+            walk(img, rng, rng.randrange(S), rng.randrange(S), rng.randint(6, 12), rgb(cracks))
+    return img
+
+
+def stone_blocks(tones, mortar, lift=30, seed=18, bh=8, glow=None):
+    """Cave wall: rows of rough blocks whose widths always add up to 32."""
+    rng = random.Random(seed)
+    img = blank(mortar)
+    for r in range(S // bh):
+        y0 = r * bh
+        x = rng.randrange(4) * 2          # stagger each course a little
+        total = 0
+        while total < S:
+            w = rng.choice([4, 4, 8, 8, 12])
+            if total + w > S:
+                w = S - total
+            col = rgb(rng.choice(tones))
+            box(img, x + 1, y0 + 1, w - 2, bh - 2, col)
+            hline(img, x + 1, y0 + 1, w - 2, shade(col, lift))
+            vline(img, x + 1, y0 + 1, bh - 2, shade(col, 16))
+            hline(img, x + 1, y0 + bh - 2, w - 2, shade(col, -28))
+            vline(img, x + w - 2, y0 + 2, bh - 4, shade(col, -20))
+            for _ in range(2):
+                put(img, x + 2 + rng.randrange(max(1, w - 4)),
+                    y0 + 2 + rng.randrange(max(1, bh - 3)), shade(col, -30))
+            if glow and rng.random() < 0.18:
+                put(img, x + 2 + rng.randrange(max(1, w - 4)), y0 + 2, rgb(glow))
+            x += w
+            total += w
+    return img
+
+
+def pine(base, dark, mid, light, seed=8):
+    """Layered boughs: a dark stem with needles slanting up off it."""
+    rng = random.Random(seed)
+    img = blank(base)
+    for row in range(0, S, 8):
+        for x in range(S):
+            y = row + 3 + int(2 * math.sin(x / S * 2 * math.pi))
+            put(img, x, y, rgb(mid))
+            put(img, x, y + 1, rgb(dark))
+            if x % 3 == 0:
+                for k in range(1, 5):
+                    put(img, x - k, y - k, rgb(mid if k < 4 else light))
+                    put(img, x + k, y - k, rgb(dark if k > 2 else mid))
+    # snow settled on the tops of the boughs
+    for row in range(0, S, 8):
+        for x in range(0, S, 4):
+            if rng.random() < 0.55:
+                y = row + 2 + int(2 * math.sin((x + 1) / S * 2 * math.pi))
+                hline(img, x, y - 2, rng.randint(1, 3), rgb(0xcfdbff))
+    for _ in range(40):
+        put(img, rng.randrange(S), rng.randrange(S), rgb(rng.choice([dark, light])))
+    return img
+
+
+def foliage(base, tones, accent, seed=9, clusters=26):
+    rng = random.Random(seed)
+    img = blank(base)
+    outline = shade(rgb(base), -14)
+    for _ in range(clusters):
+        x, y = rng.randrange(S), rng.randrange(S)
+        r = rng.randint(2, 4)
+        col = rgb(rng.choice(tones))
+        disc(img, x, y, r + 1, outline)
+        disc(img, x, y, r, col)
+        for dx in range(-r, r + 1):
+            put(img, x + dx, y + r, shade(col, -34))
+        for dx in range(-r // 2, r // 2 + 1):
+            put(img, x + dx, y - r, shade(col, 26))
+    for _ in range(10):
+        put(img, rng.randrange(S), rng.randrange(S), rgb(accent))
+    return img
+
+
+def blades(base, tones, tips, seed=10, strokes=80):
+    """Grass: tall blades in two or three greens with a lit tip."""
+    rng = random.Random(seed)
+    img = blank(base)
+    for _ in range(strokes):
+        x, y = rng.randrange(S), rng.randrange(S)
+        col = rgb(rng.choice(tones))
+        h = rng.randint(5, 11)
+        vline(img, x, y, h, col)
+        put(img, x, y, rgb(tips))
+        if h > 8:
+            put(img, x + 1, y + 2, shade(col, -24))
+    return img
+
+
+def ice(base, light, crack, seed=11, cell=16):
+    """Frozen blocks: frost on the surface and short bright diagonal shines."""
+    rng = random.Random(seed)
+    img = blank(crack)
+    for ty in range(S // cell):
+        for tx in range(S // cell):
+            x0, y0 = tx * cell, ty * cell
+            tone = shade(rgb(base), rng.randint(-12, 12))
+            box(img, x0 + 1, y0 + 1, cell - 2, cell - 2, tone)
+            hline(img, x0 + 1, y0 + 1, cell - 2, shade(tone, 26))
+            vline(img, x0 + 1, y0 + 1, cell - 2, shade(tone, 16))
+            hline(img, x0 + 1, y0 + cell - 2, cell - 2, shade(tone, -26))
+            vline(img, x0 + cell - 2, y0 + 1, cell - 2, shade(tone, -20))
+            for _ in range(1):
+                sx, sy = x0 + 2, y0 + cell - 3
+                for i in range(cell - 4):
+                    put(img, sx + i, sy - i, rgb(light))
+                    if i % 3 == 0:
+                        put(img, sx + i, sy - i + 1, shade(rgb(light), -30))
+            for _ in range(4):
+                put(img, x0 + 2 + rng.randrange(cell - 3), y0 + 2 + rng.randrange(cell - 3),
+                    rgb(0xd8f2ff))
+            put(img, x0 + 4 + rng.randrange(cell - 8), y0 + 4 + rng.randrange(cell - 8),
+                shade(tone, -36))
+    return img
+
+
+def snow(base, drift, shadow, seed=12):
+    """Snow banks: big soft drifts with a shaded underside and wind ripples."""
+    rng = random.Random(seed)
+    img = blank(base)
+    for _ in range(6):
+        x, y, r = rng.randrange(S), rng.randrange(S), rng.randint(6, 11)
+        disc(img, x, y, r, rgb(drift))
+        for dy in range(r - 2, r + 1):
+            for dx in range(-r, r + 1):
                 if dx * dx + dy * dy <= r * r:
-                    yy, xx = (y + dy) % SIZE, (x + dx) % SIZE
-                    img[yy, xx] = img[yy, xx] * 0.6 + c * 0.4
-    return img + noise(rng, 8)
+                    put(img, x + dx, y + dy, rgb(shadow))
+    for _ in range(5):
+        x, y = rng.randrange(S), rng.randrange(S)
+        hline(img, x, y, rng.randint(5, 12), rgb(0xffffff))
+        hline(img, x + 1, y + 1, rng.randint(4, 8), rgb(shadow))
+    for _ in range(20):
+        put(img, rng.randrange(S), rng.randrange(S), rgb(0xffffff))
+    return img
 
 
-# ---------------------------------------------------------------- per map
+def metal_panels(tones, seam, rivet, cell=16, seed=13):
+    rng = random.Random(seed)
+    img = blank(seam)
+    for ty in range(S // cell):
+        for tx in range(S // cell):
+            x0, y0 = tx * cell, ty * cell
+            col = rgb(rng.choice(tones))
+            box(img, x0 + 1, y0 + 1, cell - 2, cell - 2, col)
+            hline(img, x0 + 1, y0 + 1, cell - 2, shade(col, 22))
+            vline(img, x0 + 1, y0 + 1, cell - 2, shade(col, 16))
+            hline(img, x0 + 1, y0 + cell - 2, cell - 2, shade(col, -30))
+            vline(img, x0 + cell - 2, y0 + 1, cell - 2, shade(col, -24))
+            for cx, cy in ((x0 + 2, y0 + 2), (x0 + cell - 4, y0 + 2),
+                           (x0 + 2, y0 + cell - 4), (x0 + cell - 4, y0 + cell - 4)):
+                box(img, cx, cy, 2, 2, rgb(rivet))
+                put(img, cx, cy, shade(rgb(rivet), 30))
+            for _ in range(2):
+                hline(img, x0 + 4 + rng.randrange(cell - 8), y0 + 4 + rng.randrange(cell - 8),
+                      rng.randint(3, 6), shade(col, -18))
+    return img
+
+
+def grate(hole, bar, seed=14):
+    img = blank(hole)
+    for y in range(0, S, 8):
+        box(img, 0, y, S, 2, rgb(bar))
+        hline(img, 0, y, S, shade(rgb(bar), 26))
+        hline(img, 0, y + 2, S, shade(rgb(bar), -30))
+    for x in range(0, S, 16):
+        box(img, x, 0, 2, S, shade(rgb(bar), -12))
+        vline(img, x, 0, S, shade(rgb(bar), 10))
+    return img
+
+
+def cylinders(tones, dark, band, seed=15, width=10, pipe_w=6):
+    """Vertical pipes: rounded steel shafts with a painted warning band."""
+    img = blank(dark)
+    for i, tone in enumerate(tones):
+        x0 = i * width + 2
+        col = rgb(tone)
+        box(img, x0, 0, pipe_w, S, col)
+        vline(img, x0, 0, S, shade(col, 34))
+        vline(img, x0 + 1, 0, S, shade(col, 12))
+        vline(img, x0 + pipe_w - 1, 0, S, shade(col, -40))
+        for y in (5, 21):
+            box(img, x0, y, pipe_w, 2, rgb(band))
+            hline(img, x0, y, pipe_w, shade(rgb(band), 40))
+    return img
+
+
+def glow_tiles(tones, grout, glow, cell=8, seed=17):
+    """Dark floor tiles with a lit inner edge, for Waterfall's glowing seams."""
+    rng = random.Random(seed)
+    img = blank(grout)
+    for ty in range(S // cell):
+        for tx in range(S // cell):
+            x0, y0 = tx * cell, ty * cell
+            col = rgb(rng.choice(tones))
+            box(img, x0 + 1, y0 + 1, cell - 2, cell - 2, col)
+            hline(img, x0 + 1, y0 + 1, cell - 2, rgb(glow))
+            vline(img, x0 + 1, y0 + 1, cell - 2, shade(rgb(glow), -20))
+            hline(img, x0 + 1, y0 + cell - 2, cell - 2, shade(col, -28))
+            vline(img, x0 + cell - 2, y0 + 2, cell - 4, shade(col, -20))
+            put(img, x0 + 3 + rng.randrange(max(1, cell - 6)),
+                y0 + 3 + rng.randrange(max(1, cell - 6)), shade(col, -34))
+    return img
+
+
+def fluted(light, base, dark, seed=16, flutes=8):
+    """A column of vertical grooves; width divides 32 so it tiles."""
+    rng = random.Random(seed)
+    img = blank(base)
+    w = S // flutes
+    for f in range(flutes):
+        x0 = f * w
+        vline(img, x0, 0, S, rgb(dark))
+        box(img, x0 + 1, 0, w - 2, S, rgb(base))
+        vline(img, x0 + w - 2, 0, S, shade(rgb(light), 0))
+        vline(img, x0 + 1, 0, S, shade(rgb(light), -18))
+        for _ in range(6):
+            put(img, x0 + 1 + rng.randrange(max(1, w - 2)), rng.randrange(S),
+                shade(rgb(light), -40))
+    return img
+
+
+# ------------------------------------------------------------------ maps
+def ruins():
+    f = "ruins"
+    tex(f, "wall", bricks([0x8a5a9d, 0x815a98, 0x9463a8, 0x7a5290], 0x3a2a44, seed=101))
+    tex(f, "floor", bricks([0x6d4880, 0x754e88, 0x644278], 0x2e2038, bw=8, bh=4, seed=102))
+    tex(f, "trim", bricks([0xa349a4, 0x9a3f9c, 0xad55ae], 0x4b1f4c, seed=103))
+    tex(f, "pillar", fluted(0xd0c2e4, 0xa87cc0, 0x5f3f70, seed=104))
+    tex(f, "leaves", foliage(0x1b2320, [0x2b4433, 0x36553b, 0x446a48, 0x2a3b4e],
+                             0x6b4a80, seed=105))
+
 
 def snowdin():
     f = "snowdin"
-    save(f, "snow.png", speckle(0xdfe8f5, [0xffffff, 0xc9d6ea, 0xeef4ff], count=700, seed=21, grain=6))
-    save(f, "wood.png", planks([0x8a5a32, 0x7a4e2a, 0x94653a], 0x3e2614, seed=22))
-    save(f, "logs.png", logs([0x7d5130, 0x6f4728, 0x86582f], 0x2e1c0e, seed=23))
-    save(f, "roof.png", shingles([0x3a4a6a, 0x34435f, 0x41537a], 0x1c2333, seed=24))
-    save(f, "brick.png", bricks([0x7a3a2a, 0x833f2e, 0x6e3224], 0x2a1610, seed=25))
-    save(f, "ice.png", speckle(0x9fd8ee, [0xd8f4ff, 0x7cc4e2, 0xbfeaff], count=260, seed=26, size=(1, 6), grain=4))
-    save(f, "pine.png", speckle(0x1f4a35, [0x2b5e44, 0x173a29, 0x356e50], count=600, seed=27))
+    tex(f, "snow", snow(0xcfdbff, 0xe8f0ff, 0xaab9d8, seed=201))
+    tex(f, "wood", planks([0xa64a00, 0xb55208, 0x944100, 0x9e4703], 0x4a2200, seed=202))
+    tex(f, "logs", logs([0x8f3f00, 0xa64a00, 0x7d3600], 0x331700, seed=203))
+    tex(f, "roof", shingles([0x1b2a44, 0x162240, 0x223454], 0x0c1424, seed=204))
+    tex(f, "brick", bricks([0x8a4030, 0x7d382a, 0x944a36], 0x3a1a12, seed=205))
+    tex(f, "ice", ice(0x9fd8ee, 0xdff0ff, 0x63aac8, seed=206))
+    tex(f, "pine", pine(0x0d2a1e, 0x143423, 0x1f4a35, 0x3a7a52, seed=207))
 
 
 def waterfall():
     f = "waterfall"
-    save(f, "rock.png", rock(0x2a2f5a, 0x3b4378, 0x181b3a, seed=31))
-    save(f, "floor.png", tiles(0x2b3f6e, 0x1d2c52, 0x111a33, seed=32, cracks=8))
-    save(f, "wood.png", planks([0x4a3a52, 0x41334a, 0x52405c], 0x1a1220, seed=33))
-    save(f, "grass.png", stripes([0x1e5a6a, 0x237080, 0x174a58, 0x2b8090], seed=34))
-    save(f, "cliff.png", rock(0x1f2448, 0x2c3466, 0x10132a, seed=35))
-
-
-def new_home():
-    f = "newhome"
-    save(f, "stone.png", bricks([0x8a8a8a, 0x7e7e7e, 0x939393, 0x858585], 0x4a4a4a, seed=41))
-    save(f, "floor.png", tiles(0xa9a9a9, 0x8c8c8c, 0x5c5c5c, seed=42))
-    save(f, "roof.png", shingles([0x5a5a5a, 0x535353, 0x616161], 0x2e2e2e, seed=43))
-    save(f, "wood.png", planks([0x6e6e6e, 0x666666, 0x777777], 0x333333, seed=44))
-    save(f, "street.png", bricks([0x6a6a6a, 0x727272, 0x636363], 0x3f3f3f, rows=8, cols=8, seed=45, grain=5))
-
-
-def judgement():
-    f = "judgement"
-    save(f, "tiles.png", checker(0xe8c766, 0xd2a944, 0x8a6a22, n=4, seed=51))
-    save(f, "wall.png", bricks([0xf0dca0, 0xe8d090, 0xf5e4b0], 0xb89a58, rows=6, cols=3, seed=52, grain=5))
-    save(f, "pillar.png", fluted(0xf7e7b4, 0xc9a85a, flutes=6, seed=53))
-    save(f, "trim.png", bricks([0xc79a3c, 0xb88c32, 0xd2a648], 0x6e5218, rows=4, cols=2, seed=54))
+    tex(f, "rock", stone_blocks([0x1b215a, 0x232b63, 0x171d4c, 0x1f2757], 0x0c1030,
+                                lift=34, seed=301, glow=0x2f7f8f))
+    tex(f, "cliff", stone_blocks([0x121835, 0x1b1548, 0x151132, 0x191c44], 0x070a1c,
+                                 lift=24, seed=302))
+    tex(f, "floor", glow_tiles([0x1b215a, 0x232b6b, 0x171d4c], 0x0d1233, 0x1f4f63,
+                                cell=16, seed=303))
+    tex(f, "wood", planks([0x3a2b4d, 0x43325a, 0x312343], 0x160d29, seed=304))
+    tex(f, "grass", blades(0x0f3a45, [0x1e5a6a, 0x2a7a86, 0x17505f], 0x2fa0a8,
+                          strokes=55, seed=305))
 
 
 def hotland():
     f = "hotland"
-    save(f, "rock.png", rock(0x8a2e1c, 0xb4442a, 0x4e160c, seed=61))
-    save(f, "floor.png", checker(0x5a4a48, 0x4a3c3a, 0x2a1e1c, n=4, seed=62))
-    save(f, "metal.png", bricks([0x6c6a74, 0x63616b, 0x75737e], 0x34323a, rows=4, cols=2, seed=63, grain=4))
-    save(f, "grate.png", tiles(0x3a3438, 0x2c272a, 0x141012, n=8, seed=64, cracks=0))
-    save(f, "pipe.png", stripes([0xd0702a, 0xb85e20, 0xe0843a, 0xa45218], seed=65))
+    tex(f, "rock", boulders(0x2a1410, [0x3c1c14, 0x4a2418, 0x331710], 0x6b3520, 0x180a08,
+                            count=13, seed=401, cracks=0xb4442a))
+    tex(f, "floor", metal_panels([0x3b4650, 0x333d46, 0x44505a], 0x141a1f, 0x5f707c, seed=402))
+    tex(f, "metal", metal_panels([0x63616b, 0x5a5862, 0x6c6a74], 0x2c2a32, 0x8f8d99, seed=403))
+    tex(f, "grate", grate(0x0e0b12, 0x5a5764, seed=404))
+    tex(f, "pipe", cylinders([0x6c6a74, 0x63616b, 0x75737e], 0x1a1820, 0xc06028, seed=405))
 
+
+def new_home():
+    f = "newhome"
+    tex(f, "stone", bricks([0x767676, 0x7f7f7f, 0x6b6b6b, 0x828282], 0x2e2e2e, seed=501))
+    tex(f, "floor", bricks([0x9a9a9a, 0xa3a3a3, 0x8f8f8f], 0x4a4a4a, bw=8, bh=4, seed=502))
+    tex(f, "street", boulders(0x242424, [0x6a6a6a, 0x757575, 0x5e5e5e, 0x808080],
+                              0x6f6f6f, 0x191919, count=16, rmin=3, rmax=6, seed=503))
+    tex(f, "roof", shingles([0x434343, 0x3a3a3a, 0x4c4c4c], 0x1f1f1f, seed=504))
+    tex(f, "wood", planks([0x6e6e6e, 0x666666, 0x767676], 0x2b2b2b, seed=505))
+
+
+def judgement():
+    f = "judgement"
+    tex(f, "tiles", checker(0xe8c766, 0xd2a944, 0x8a6a22, cell=16, seed=601))
+    tex(f, "wall", bricks([0xf0dca0, 0xe8d090, 0xf5e4b0, 0xe2c882], 0xa8894a, seed=602))
+    tex(f, "pillar", fluted(0xfdf3cc, 0xe8d090, 0xb8955a, seed=603))
+    tex(f, "trim", bricks([0xc79a3c, 0xb88c32, 0xd2a648], 0x6e5218, seed=604))
+
+
+# ------------------------------------------------------------------ output
+WRITTEN = []
+
+
+def tex(biome, slot, img):
+    WRITTEN.append(("%s/%s.png" % (biome, slot), img))
+    if PREVIEW:
+        return
+    folder = os.path.join(OUT, biome)
+    os.makedirs(folder, exist_ok=True)
+    Image.fromarray(img, "RGB").resize((SIZE, SIZE), Image.NEAREST).save(
+        os.path.join(folder, slot + ".png"))
+
+
+def preview():
+    """A 2x2 tiling of every tile, so seams and the repeat read at a glance."""
+    cell, tile = 128, 64
+    cols = 5
+    rows = (len(WRITTEN) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * (cell + 10), rows * (cell + 24)), (18, 18, 22))
+    d = ImageDraw.Draw(sheet)
+    for n, (label, img) in enumerate(WRITTEN):
+        cx, cy = (n % cols) * (cell + 10), (n // cols) * (cell + 24)
+        d.text((cx + 2, cy + 2), label, fill=(255, 240, 120))
+        small = Image.fromarray(img, "RGB").resize((tile, tile), Image.NEAREST)
+        for ty in range(2):
+            for tx in range(2):
+                sheet.paste(small, (cx + tx * tile, cy + 16 + ty * tile))
+    sheet.save("/tmp/ut_tiles.png")
+    print("/tmp/ut_tiles.png", sheet.size, len(WRITTEN), "tiles")
+
+
+def main():
+    for build in (ruins, snowdin, waterfall, hotland, new_home, judgement):
+        build()
+    if PREVIEW:
+        preview()
+    else:
+        print("wrote %d textures at %dpx" % (len(WRITTEN), SIZE))
+    return 0
+
+
+PREVIEW = "--preview" in sys.argv
 
 if __name__ == "__main__":
-    hotland()
-    snowdin()
-    waterfall()
-    new_home()
-    judgement()
+    sys.exit(main())

@@ -11,8 +11,8 @@ Pure decoration (trim, ivy, archways, leaf piles, flowers) goes under a separate
 "Decor" node OUTSIDE the NavigationRegion3D, so it neither blocks nor creates
 walkable surface in the navmesh, and has no collision.
 
-Run tools/make_ruins_textures.py first (once), then re-run this after editing
-the tables below.
+Run tools/make_map_textures.py first (once), then re-run this after editing the
+tables below.
 """
 
 import math

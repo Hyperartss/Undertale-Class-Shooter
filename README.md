@@ -103,6 +103,7 @@ bots, difficulty, kill and time limit) -> fighter select -> match -> results.
 │   ├── UIManager.gd              # Autoload: UI scene management + overlays
 │   ├── Settings.gd               # Autoload: options + match setup (user://settings.cfg)
 │   ├── SoulFX.gd                 # SOUL shatter / cast ring effects (class_name)
+│   ├── UndertaleFilter.gd        # Full-screen Undertale look (shader + per-biome tuning)
 │   ├── map_list.gd               # The map rotation
 │   ├── maps/                     # jump_pad.gd, pickup.gd
 │   ├── ClassData.gd              # Resource: Class stat definition (class_name)
@@ -148,7 +149,8 @@ bots, difficulty, kill and time limit) -> fighter select -> match -> results.
 │   ├── fbx_to_glb.gd             # Rigged FBX -> GLB + sidecar (Godot exporter)
 │   ├── cut_sprites.py            # Cuts the SOUL / GAME OVER sprite sheets
 │   ├── slice_sheets.py           # Splits every rip sheet into single sprites
-│   ├── make_map_textures.py      # Pixel textures for the maps
+│   ├── make_map_textures.py      # Every level surface texture (32x32 pixel art)
+│   ├── make_skies.py             # Every biome's painted sky panorama
 │   ├── capture_shots.tscn        # Screenshot + map preview renderer
 │   ├── anim_editor.tscn          # Blender-style animation editor
 │   ├── anim_timeline.gd          # Its dope sheet widget
@@ -167,7 +169,9 @@ bots, difficulty, kill and time limit) -> fighter select -> match -> results.
     │   ├── spawn_glow.gdshader
     │   ├── projectile.gdshader
     │   ├── hit_spark.gdshader
-    │   └── player_dissolve.gdshader
+    │   ├── player_dissolve.gdshader
+    │   └── undertale_look.gdshader # Flat fills, ink outlines, warm paper grade
+    ├── sky/                     # Painted 2:1 panoramas, one per biome (tools/make_skies.py)
     ├── themes/
     │   └── game_theme.tres       # UI theme
     ├── fonts/
@@ -344,7 +348,7 @@ down on it. Jump pads in midfield throw flankers onto the enemy battlement.
 | Map | Layout | Second points | Middle |
 |---|---|---|---|
 | Ruins: Leaf Granary | Granary | inside warehouses (doors on all sides, a loft, a pad to the roof) | open yard between two barns with balconies |
-| Snowdin: Shed Yards | Granary | as above, log sheds | as above, Grillby's and the library |
+| Snowdin: Forest to Town | Granary | as above, log sheds | as above, Grillby's and the library |
 | New Home: Grey Granary | Granary | as above, stone | as above, flower beds by the bases |
 | Waterfall: Echo Chasm | Badlands | on rock spires with ramps | a bridge over a glowing pit, ledges either side, powerups at the bottom |
 | Judgement Hall: Golden Spires | Badlands | golden spires | as above, under stained glass |
@@ -353,8 +357,8 @@ down on it. Jump pads in midfield throw flankers onto the enemy battlement.
 
 | Map | After | Route |
 |---|---|---|
-| Hotland: CORE Delivery | Badwater Basin | A: out through the lab yard under RED's cliff house. B: up the rollback hill onto the plateau, past the two-storey B house. C: down past the spiral tower. D: across the basin and down into the pit under RED's balcony, where the cart drops in. |
-| Snowdin: Gyftmas Delivery | Upward | Uphill all the way over three levels joined by rollback ramps: past Papyrus's house (A), under Papyrus's bridge and up the second slope (B), along the ridge (C), then up the silo to the rocket (D). |
+| MTT Resort to the CORE | Badwater Basin | Begins under MTT Resort's neon and red carpet. A: out through the lab yard under RED's cliff house. B: up the rollback hill onto the plateau, past the two-storey B house. C: down past the spiral tower. D: across the basin, through the CORE's arch and down into its pit, where the cart drops in. |
+| Snowdin: Gyftmas Run | Upward | From the Snowdin Forest's pines into town, uphill all the way over three levels joined by rollback ramps: past Papyrus's house (A), under Papyrus's bridge and up the second slope (B), along the ridge (C), then up the terrace into the square at the foot of the Gyftmas tree (D). |
 
 Both have four BLUE spawn rooms (base, then one behind each checkpoint) and
 four RED ones (three forward rooms used in turn, then the last room by the
@@ -368,24 +372,49 @@ items that respawn: **Monster Candy** (+25, 12 s), **Nice Cream** (+50, 20 s),
 
 ### Lighting and sky
 
-Each map gets its biome's lighting when it loads (`scripts/BiomeLook.gd`), so
-the generated scenes stay untouched and a map built with Map Tools is lit the
-same way. One table holds, per biome: the procedural sky
-(`assets/shaders/biome_sky.gdshader` - gradient, horizon haze, sun disc and
-halo, stars, a cloud layer, and rock-ceiling mottling for caves), the sun's
-angle, colour, energy and four-split shadows, the ambient source, ACES tonemap
-exposure, glow, depth fog, SSAO/SSIL and a small colour grade. Waterfall and
-Hotland also enable volumetric fog, which the sun and the map's own lights
-scatter through.
+Each map gets its biome's lighting when it loads (`scripts/BiomeLook.gd`), so the generated scenes stay untouched and a map built with Map Tools is lit the
+same way. One table holds, per biome: the sky (a painted 2:1 panorama, or the
+procedural `assets/shaders/biome_sky.gdshader` gradient when none is set), the
+sun's angle, colour, energy and four-split shadows, the ambient source, ACES
+tonemap exposure, glow, depth fog, SSAO/SSIL and a small colour grade.
+Waterfall and Hotland also enable volumetric fog, which the sun and the map's
+own lights scatter through.
 
 | Biome | Sky |
 |---|---|
-| Ruins | purple cavern haze, dust and a dim lavender sun |
-| Snowdin | night sky with stars and thin cloud, cold moonlight |
-| Waterfall | dark cave roof with crystal specks, cyan volumetric fog |
-| Hotland | red rock ceiling and smoky air, orange volumetric fog |
-| New Home | overcast grey-violet dusk |
-| Judgement Hall | golden-hour sunset, long shadows and warm haze |
+| Ruins | a purple colonnade in the dust, with a dim lavender sun |
+| Snowdin | night sky, a moon over the pines and the town's gift tree on the horizon |
+| Waterfall | dark cave roof with glowing crystal clusters and falls |
+| Hotland | red rock, lava glow, MTT Resort and the CORE on the skyline |
+| New Home | overcast grey-violet rooftops |
+| Judgement Hall | golden-hour light through the arches, long shadows |
+
+The panoramas are painted, not photographed: `tools/make_skies.py` writes
+`assets/sky/<biome>.png` from gradients, seamless noise, stars and hand-placed
+silhouettes of the place (pines and the gift tree for Snowdin, MTT Resort and
+the CORE for Hotland, the colonnade, the arch arcade...). The in-sky sun/moon
+disc is painted where that biome's `DirectionalLight3D` points, so the light in
+the sky matches the shadows on the ground; `SUN_ROTATIONS` at the top of the
+tool mirrors `LOOKS[*].sun.rotation`. Regenerate one or all of them with
+`.venv/bin/python tools/make_skies.py [snowdin] [--preview]` (`--preview`
+writes a contact sheet to `/tmp/ut_skies.png`).
+
+### The Undertale look
+
+Over the 3D frame, under the HUD, sits one full-screen pass
+(`assets/shaders/undertale_look.gdshader`, installed per map by
+`scripts/UndertaleFilter.gd`). It does what the rips' rooms do: warm paper
+colour grade, fills flattened into a few value bands with a little dithering,
+and thin warm-black ink outlines found where neighbouring pixels differ in
+colour or just in brightness - silhouettes against the sky, lit walls against
+shadowed ones, texture and material borders - plus a softer contour where the
+value steps from one band to the next. (Godot 4 does not expose the depth
+buffer to `canvas_item` shaders, so the ink comes from the image itself.) Snowdin is cold blue
+paper, Hotland warm orange, the Judgement Hall gold - palette, band count,
+outline width, grain and vignette are per-biome in `LOOKS[biome].post`, and
+`strength` fades the whole thing off. The HUD lives in CanvasLayer 1 and stays
+crisp on top; the overlay is layer 0 and is freed with the map.
+
 
 Tune a biome in `BiomeLook.LOOKS` rather than in a `.tscn`: the values are
 copied onto the scene's Environment at load, so two matches never share them.
@@ -433,7 +462,7 @@ without the editor by `tests/map_tools_test.tscn`.
 ### Authoring a map in code
 
 ```sh
-python3 tools/make_map_textures.py   # once, or after changing a palette
+.venv/bin/python tools/make_map_textures.py   # once, or after changing a palette
 python3 tools/build_maps.py          # all maps (or: build_maps.py snowdin)
 ```
 
@@ -822,6 +851,12 @@ Assets (see `assets/PLACEHOLDERS.md`) - the game runs without these:
 - [x] Sounds and music (`assets/sounds/`, `assets/sounds/music/`): UI blips,
       pads, pickups, victory/defeat and per-ability/item sounds are real files
       now. No music track ships (the pack has none); the title screen is silent.
+- [x] Level surfaces (`tools/make_map_textures.py`): all 31 map textures are
+      seamless 32x32 pixel-art tiles in the rip sheets' palettes - the Ruins'
+      purple brick, Snowdin's snow/planks/pine, Waterfall's navy cave blocks
+      and lit tiles, the CORE's riveted steel, New Home's grey brick and
+      cobbles, the Judgement Hall's gold. `--preview` writes a tiled contact
+      sheet to `/tmp/ut_tiles.png`.
 - [x] In-game effect art from the sliced sheets (`scripts/SpriteFX.gd`): the
       four-point hit spark (`attackeffects_047`), the big star burst (`_078`),
       the knife streak (`_048`) along melee swings, and the real 20x16 SOUL for

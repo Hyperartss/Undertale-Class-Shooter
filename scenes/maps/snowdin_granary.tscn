@@ -1,4 +1,4 @@
-[gd_scene load_steps=354 format=3 uid="uid://map_snowdin_granary"]
+[gd_scene load_steps=583 format=3 uid="uid://map_snowdin_granary"]
 
 [ext_resource type="PackedScene" path="res://scenes/entities/spawn_point.tscn" id="spawn"]
 
@@ -127,6 +127,32 @@ roughness = 1.0
 emission_enabled = true
 emission = Color(1, 0.65, 0.3, 1)
 emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_Gift1"]
+albedo_color = Color(0.85, 0.15, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Gift2"]
+albedo_color = Color(0.2, 0.6, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Gift3"]
+albedo_color = Color(0.25, 0.4, 0.85, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Lamp"]
+albedo_color = Color(1, 0.85, 0.55, 1)
+roughness = 1.0
+emission_enabled = true
+emission = Color(1, 0.75, 0.4, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Lights"]
+albedo_color = Color(1, 0.9, 0.4, 1)
+roughness = 1.0
+emission_enabled = true
+emission = Color(1, 0.85, 0.3, 1)
+emission_energy_multiplier = 3.0
 
 [sub_resource type="StandardMaterial3D" id="Mat_TeamBlue"]
 albedo_color = Color(0.3, 0.55, 1, 1)
@@ -777,6 +803,79 @@ size = Vector3(3, 2.2, 3)
 
 [sub_resource type="BoxShape3D" id="Shape_Crate_8"]
 size = Vector3(3, 2.2, 3)
+
+[sub_resource type="CylinderMesh" id="Mesh_PineTrunk"]
+top_radius = 0.765
+bottom_radius = 0.765
+height = 5.1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_PineTrunk"]
+height = 5.1
+radius = 0.765
+
+[sub_resource type="CylinderMesh" id="Mesh_SnowDrift"]
+top_radius = 2.4
+bottom_radius = 2.4
+height = 1.2
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_SnowDrift"]
+height = 1.2
+radius = 2.4
+
+[sub_resource type="CylinderMesh" id="Mesh_SnowDrift_2"]
+top_radius = 2.4
+bottom_radius = 2.4
+height = 1.2
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_SnowDrift_2"]
+height = 1.2
+radius = 2.4
+
+[sub_resource type="CylinderMesh" id="Mesh_SnowDrift_3"]
+top_radius = 2.4
+bottom_radius = 2.4
+height = 1.2
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_SnowDrift_3"]
+height = 1.2
+radius = 2.4
+
+[sub_resource type="CylinderMesh" id="Mesh_SnowDrift_4"]
+top_radius = 2.4
+bottom_radius = 2.4
+height = 1.2
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_SnowDrift_4"]
+height = 1.2
+radius = 2.4
+
+[sub_resource type="BoxMesh" id="Mesh_SentryCounter"]
+size = Vector3(4.2, 1.3, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape_SentryCounter"]
+size = Vector3(4.2, 1.3, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_SentryPost"]
+size = Vector3(0.3, 3.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_SentryPost"]
+size = Vector3(0.3, 3.4, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_SentryPost_2"]
+size = Vector3(0.3, 3.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_SentryPost_2"]
+size = Vector3(0.3, 3.4, 0.3)
 
 [sub_resource type="BoxMesh" id="Mesh_D_SpawnFloor"]
 size = Vector3(7, 0.04, 9)
@@ -1563,6 +1662,1348 @@ height = 0.4
 radial_segments = 8
 rings = 1
 
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_7"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_25"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_25"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_26"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_26"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_27"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_27"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_28"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_28"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_8"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_29"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_29"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_30"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_30"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_31"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_31"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_32"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_32"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_9"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_33"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_33"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_34"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_34"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_35"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_35"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_36"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_36"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_10"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_37"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_37"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_38"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_38"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_39"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_39"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_40"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_40"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_11"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_41"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_41"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_42"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_42"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_43"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_43"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_44"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_44"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_12"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_45"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_45"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_46"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_46"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_47"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_47"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_48"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_48"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_13"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_49"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_49"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_50"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_50"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_51"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_51"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_52"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_52"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_14"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_53"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_53"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_54"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_54"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_55"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_55"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_56"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_56"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_15"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_57"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_57"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_58"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_58"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_59"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_59"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_60"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_60"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_16"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_61"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_61"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_62"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_62"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_63"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_63"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_64"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_64"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_17"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_65"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_65"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_66"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_66"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_67"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_67"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_68"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_68"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_18"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_69"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_69"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_70"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_70"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_71"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_71"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_72"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_72"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_19"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_73"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_73"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_74"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_74"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_75"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_75"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_76"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_76"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTrunk_20"]
+top_radius = 0.495
+bottom_radius = 0.495
+height = 3.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_77"]
+top_radius = 0.05
+bottom_radius = 2.86
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_77"]
+top_radius = 0.05
+bottom_radius = 1.573
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_78"]
+top_radius = 0.05
+bottom_radius = 2.2
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_78"]
+top_radius = 0.05
+bottom_radius = 1.21
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_79"]
+top_radius = 0.05
+bottom_radius = 1.54
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_79"]
+top_radius = 0.05
+bottom_radius = 0.847
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_80"]
+top_radius = 0.05
+bottom_radius = 0.88
+height = 2.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_80"]
+top_radius = 0.05
+bottom_radius = 0.484
+height = 0.55
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_81"]
+top_radius = 0.05
+bottom_radius = 4.42
+height = 3.74
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_81"]
+top_radius = 0.05
+bottom_radius = 2.431
+height = 0.85
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_82"]
+top_radius = 0.05
+bottom_radius = 3.4
+height = 3.74
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_82"]
+top_radius = 0.05
+bottom_radius = 1.87
+height = 0.85
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_83"]
+top_radius = 0.05
+bottom_radius = 2.38
+height = 3.74
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_83"]
+top_radius = 0.05
+bottom_radius = 1.309
+height = 0.85
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineTier_84"]
+top_radius = 0.05
+bottom_radius = 1.36
+height = 3.74
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_PineSnow_84"]
+top_radius = 0.05
+bottom_radius = 0.748
+height = 0.85
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="Mesh_D_DriftTop"]
+radius = 2.2
+height = 0.968
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_DriftTop_2"]
+radius = 2.2
+height = 0.968
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_DriftTop_3"]
+radius = 2.2
+height = 0.968
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_DriftTop_4"]
+radius = 2.2
+height = 0.968
+radial_segments = 10
+rings = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_D_SignPost"]
+top_radius = 0.16
+bottom_radius = 0.16
+height = 2.8
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_D_SignBoard"]
+size = Vector3(3.0, 1.0, 0.24)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SignArrow"]
+size = Vector3(1.3, 0.26, 0.26)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SignSnow"]
+size = Vector3(3.1, 0.14, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SentryRoof"]
+size = Vector3(4.8, 0.3, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_D_SentrySnow"]
+size = Vector3(4.9, 0.16, 3.5)
+
+[sub_resource type="CylinderMesh" id="Mesh_D_GiftTreeTrunk"]
+top_radius = 0.72
+bottom_radius = 0.72
+height = 3.2
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_GiftTreeTier"]
+top_radius = 0.12
+bottom_radius = 4.16
+height = 2.72
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_GiftTreeTier_2"]
+top_radius = 0.12
+bottom_radius = 3.36
+height = 2.72
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_GiftTreeTier_3"]
+top_radius = 0.12
+bottom_radius = 2.56
+height = 2.72
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_GiftTreeTier_4"]
+top_radius = 0.12
+bottom_radius = 1.6
+height = 2.72
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_D_GiftTreeTier_5"]
+top_radius = 0.12
+bottom_radius = 0.8
+height = 2.72
+radial_segments = 14
+rings = 1
+
+[sub_resource type="PrismMesh" id="Mesh_D_GiftTreeStar"]
+size = Vector3(0.88, 0.96, 0.208)
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_2"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_3"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_4"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_5"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_6"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_7"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_8"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_9"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_10"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_11"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_12"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_13"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_14"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_15"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_16"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_17"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_18"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_19"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_20"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_21"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_22"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_23"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_24"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_25"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_26"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_27"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_28"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_29"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftTreeLight_30"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="BoxMesh" id="Mesh_D_Gift"]
+size = Vector3(1.1983, 1.1983, 1.1983)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Gift_2"]
+size = Vector3(1.2919, 1.2919, 1.2919)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Gift_3"]
+size = Vector3(1.4547, 1.4547, 1.4547)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Gift_4"]
+size = Vector3(1.0753, 1.0753, 1.0753)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Gift_5"]
+size = Vector3(0.7105, 0.7105, 0.7105)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Gift_6"]
+size = Vector3(1.3126, 1.3126, 1.3126)
+
+[sub_resource type="BoxMesh" id="Mesh_D_Gift_7"]
+size = Vector3(1.194, 1.194, 1.194)
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LampPost"]
+top_radius = 0.13
+bottom_radius = 0.13
+height = 4.2
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="Mesh_D_LampBulb"]
+radius = 0.32
+height = 0.64
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_LampSnow"]
+radius = 0.34
+height = 0.1496
+radial_segments = 10
+rings = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LampPost_2"]
+top_radius = 0.13
+bottom_radius = 0.13
+height = 4.2
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="Mesh_D_LampBulb_2"]
+radius = 0.32
+height = 0.64
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_LampSnow_2"]
+radius = 0.34
+height = 0.1496
+radial_segments = 10
+rings = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LampPost_3"]
+top_radius = 0.13
+bottom_radius = 0.13
+height = 4.2
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="Mesh_D_LampBulb_3"]
+radius = 0.32
+height = 0.64
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_LampSnow_3"]
+radius = 0.34
+height = 0.1496
+radial_segments = 10
+rings = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_D_LampPost_4"]
+top_radius = 0.13
+bottom_radius = 0.13
+height = 4.2
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="Mesh_D_LampBulb_4"]
+radius = 0.32
+height = 0.64
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_LampSnow_4"]
+radius = 0.34
+height = 0.1496
+radial_segments = 10
+rings = 6
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopWindow"]
+size = Vector3(0.25, 1.6, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopWindow_2"]
+size = Vector3(0.25, 1.6, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_D_ShopWindow_3"]
+size = Vector3(0.25, 1.6, 3.0)
+
+[sub_resource type="BoxMesh" id="Mesh_D_TownBanner"]
+size = Vector3(0.25, 1.4, 20.0)
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftSnowPile"]
+radius = 1.6
+height = 0.96
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftSnowPile_2"]
+radius = 1.4
+height = 0.84
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftSnowPile_3"]
+radius = 1.5
+height = 0.9
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_D_GiftSnowPile_4"]
+radius = 1.2
+height = 0.72
+radial_segments = 10
+rings = 6
+
 [sub_resource type="NavigationMesh" id="NavMesh_1"]
 cell_size = 0.3
 cell_height = 0.25
@@ -1578,7 +3019,7 @@ geometry_source_geometry_mode = 0
 [node name="Arena" type="Node3D"]
 script = ExtResource("arena")
 map_id = &"snowdin_granary"
-map_name = "Snowdin: Shed Yards"
+map_name = "Snowdin: Forest to Town"
 bounds_min = Vector3(-92, -14, -40)
 bounds_max = Vector3(92, 20, 40)
 weather = "snow"
@@ -2579,6 +4020,86 @@ material_override = SubResource("Mat_Ice")
 [node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/Crate_8"]
 shape = SubResource("Shape_Crate_8")
 
+[node name="PineTrunk" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-74, 2.55, -20)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/PineTrunk"]
+mesh = SubResource("Mesh_PineTrunk")
+material_override = SubResource("Mat_Bark")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/PineTrunk"]
+shape = SubResource("Shape_PineTrunk")
+
+[node name="SnowDrift" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-86, 0.6, -24)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SnowDrift"]
+mesh = SubResource("Mesh_SnowDrift")
+material_override = SubResource("Mat_Snow")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SnowDrift"]
+shape = SubResource("Shape_SnowDrift")
+
+[node name="SnowDrift_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-60, 0.6, 30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SnowDrift_2"]
+mesh = SubResource("Mesh_SnowDrift_2")
+material_override = SubResource("Mat_Snow")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SnowDrift_2"]
+shape = SubResource("Shape_SnowDrift_2")
+
+[node name="SnowDrift_3" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-52, 0.6, -30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SnowDrift_3"]
+mesh = SubResource("Mesh_SnowDrift_3")
+material_override = SubResource("Mat_Snow")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SnowDrift_3"]
+shape = SubResource("Shape_SnowDrift_3")
+
+[node name="SnowDrift_4" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-44, 0.6, 30)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SnowDrift_4"]
+mesh = SubResource("Mesh_SnowDrift_4")
+material_override = SubResource("Mat_Snow")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SnowDrift_4"]
+shape = SubResource("Shape_SnowDrift_4")
+
+[node name="SentryCounter" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-64, 0.65, 24)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SentryCounter"]
+mesh = SubResource("Mesh_SentryCounter")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SentryCounter"]
+shape = SubResource("Shape_SentryCounter")
+
+[node name="SentryPost" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-66, 1.7, 22.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SentryPost"]
+mesh = SubResource("Mesh_SentryPost")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SentryPost"]
+shape = SubResource("Shape_SentryPost")
+
+[node name="SentryPost_2" type="StaticBody3D" parent="NavigationRegion3D/WorldGeometry"]
+position = Vector3(-62, 1.7, 22.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/WorldGeometry/SentryPost_2"]
+mesh = SubResource("Mesh_SentryPost_2")
+material_override = SubResource("Mat_Wood")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/WorldGeometry/SentryPost_2"]
+shape = SubResource("Shape_SentryPost_2")
+
 [node name="Decor" type="Node3D" parent="."]
 
 [node name="D_SpawnFloor" type="MeshInstance3D" parent="Decor"]
@@ -3319,6 +4840,1254 @@ mesh = SubResource("Mesh_D_PineSnow_24")
 material_override = SubResource("Mat_SnowCap")
 cast_shadow = 0
 
+[node name="D_PineTrunk_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 1.65, -36)
+mesh = SubResource("Mesh_D_PineTrunk_7")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_25" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 3.74, -36)
+mesh = SubResource("Mesh_D_PineTier_25")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_25" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 4.51, -36)
+mesh = SubResource("Mesh_D_PineSnow_25")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_26" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 5.72, -36)
+mesh = SubResource("Mesh_D_PineTier_26")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_26" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 6.49, -36)
+mesh = SubResource("Mesh_D_PineSnow_26")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_27" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 7.48, -36)
+mesh = SubResource("Mesh_D_PineTier_27")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_27" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 8.25, -36)
+mesh = SubResource("Mesh_D_PineSnow_27")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_28" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 8.91, -36)
+mesh = SubResource("Mesh_D_PineTier_28")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_28" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 9.68, -36)
+mesh = SubResource("Mesh_D_PineSnow_28")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 1.65, -36)
+mesh = SubResource("Mesh_D_PineTrunk_8")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_29" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 3.74, -36)
+mesh = SubResource("Mesh_D_PineTier_29")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_29" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 4.51, -36)
+mesh = SubResource("Mesh_D_PineSnow_29")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_30" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 5.72, -36)
+mesh = SubResource("Mesh_D_PineTier_30")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_30" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 6.49, -36)
+mesh = SubResource("Mesh_D_PineSnow_30")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_31" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 7.48, -36)
+mesh = SubResource("Mesh_D_PineTier_31")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_31" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 8.25, -36)
+mesh = SubResource("Mesh_D_PineSnow_31")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_32" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 8.91, -36)
+mesh = SubResource("Mesh_D_PineTier_32")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_32" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 9.68, -36)
+mesh = SubResource("Mesh_D_PineSnow_32")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 1.65, -36)
+mesh = SubResource("Mesh_D_PineTrunk_9")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_33" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 3.74, -36)
+mesh = SubResource("Mesh_D_PineTier_33")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_33" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 4.51, -36)
+mesh = SubResource("Mesh_D_PineSnow_33")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_34" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 5.72, -36)
+mesh = SubResource("Mesh_D_PineTier_34")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_34" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 6.49, -36)
+mesh = SubResource("Mesh_D_PineSnow_34")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_35" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 7.48, -36)
+mesh = SubResource("Mesh_D_PineTier_35")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_35" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 8.25, -36)
+mesh = SubResource("Mesh_D_PineSnow_35")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_36" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 8.91, -36)
+mesh = SubResource("Mesh_D_PineTier_36")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_36" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 9.68, -36)
+mesh = SubResource("Mesh_D_PineSnow_36")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_10" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 1.65, -36)
+mesh = SubResource("Mesh_D_PineTrunk_10")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_37" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 3.74, -36)
+mesh = SubResource("Mesh_D_PineTier_37")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_37" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 4.51, -36)
+mesh = SubResource("Mesh_D_PineSnow_37")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_38" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 5.72, -36)
+mesh = SubResource("Mesh_D_PineTier_38")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_38" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 6.49, -36)
+mesh = SubResource("Mesh_D_PineSnow_38")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_39" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 7.48, -36)
+mesh = SubResource("Mesh_D_PineTier_39")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_39" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 8.25, -36)
+mesh = SubResource("Mesh_D_PineSnow_39")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_40" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 8.91, -36)
+mesh = SubResource("Mesh_D_PineTier_40")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_40" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 9.68, -36)
+mesh = SubResource("Mesh_D_PineSnow_40")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_11" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 1.65, 36)
+mesh = SubResource("Mesh_D_PineTrunk_11")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_41" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 3.74, 36)
+mesh = SubResource("Mesh_D_PineTier_41")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_41" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 4.51, 36)
+mesh = SubResource("Mesh_D_PineSnow_41")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_42" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 5.72, 36)
+mesh = SubResource("Mesh_D_PineTier_42")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_42" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 6.49, 36)
+mesh = SubResource("Mesh_D_PineSnow_42")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_43" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 7.48, 36)
+mesh = SubResource("Mesh_D_PineTier_43")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_43" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 8.25, 36)
+mesh = SubResource("Mesh_D_PineSnow_43")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_44" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 8.91, 36)
+mesh = SubResource("Mesh_D_PineTier_44")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_44" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-90, 9.68, 36)
+mesh = SubResource("Mesh_D_PineSnow_44")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_12" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 1.65, 36)
+mesh = SubResource("Mesh_D_PineTrunk_12")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_45" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 3.74, 36)
+mesh = SubResource("Mesh_D_PineTier_45")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_45" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 4.51, 36)
+mesh = SubResource("Mesh_D_PineSnow_45")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_46" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 5.72, 36)
+mesh = SubResource("Mesh_D_PineTier_46")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_46" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 6.49, 36)
+mesh = SubResource("Mesh_D_PineSnow_46")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_47" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 7.48, 36)
+mesh = SubResource("Mesh_D_PineTier_47")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_47" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 8.25, 36)
+mesh = SubResource("Mesh_D_PineSnow_47")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_48" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 8.91, 36)
+mesh = SubResource("Mesh_D_PineTier_48")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_48" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-80, 9.68, 36)
+mesh = SubResource("Mesh_D_PineSnow_48")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_13" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 1.65, 36)
+mesh = SubResource("Mesh_D_PineTrunk_13")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_49" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 3.74, 36)
+mesh = SubResource("Mesh_D_PineTier_49")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_49" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 4.51, 36)
+mesh = SubResource("Mesh_D_PineSnow_49")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_50" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 5.72, 36)
+mesh = SubResource("Mesh_D_PineTier_50")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_50" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 6.49, 36)
+mesh = SubResource("Mesh_D_PineSnow_50")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_51" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 7.48, 36)
+mesh = SubResource("Mesh_D_PineTier_51")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_51" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 8.25, 36)
+mesh = SubResource("Mesh_D_PineSnow_51")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_52" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 8.91, 36)
+mesh = SubResource("Mesh_D_PineTier_52")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_52" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-68, 9.68, 36)
+mesh = SubResource("Mesh_D_PineSnow_52")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_14" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 1.65, 36)
+mesh = SubResource("Mesh_D_PineTrunk_14")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_53" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 3.74, 36)
+mesh = SubResource("Mesh_D_PineTier_53")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_53" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 4.51, 36)
+mesh = SubResource("Mesh_D_PineSnow_53")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_54" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 5.72, 36)
+mesh = SubResource("Mesh_D_PineTier_54")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_54" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 6.49, 36)
+mesh = SubResource("Mesh_D_PineSnow_54")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_55" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 7.48, 36)
+mesh = SubResource("Mesh_D_PineTier_55")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_55" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 8.25, 36)
+mesh = SubResource("Mesh_D_PineSnow_55")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_56" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 8.91, 36)
+mesh = SubResource("Mesh_D_PineTier_56")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_56" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-56, 9.68, 36)
+mesh = SubResource("Mesh_D_PineSnow_56")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_15" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 1.65, -22)
+mesh = SubResource("Mesh_D_PineTrunk_15")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_57" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 3.74, -22)
+mesh = SubResource("Mesh_D_PineTier_57")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_57" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 4.51, -22)
+mesh = SubResource("Mesh_D_PineSnow_57")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_58" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 5.72, -22)
+mesh = SubResource("Mesh_D_PineTier_58")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_58" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 6.49, -22)
+mesh = SubResource("Mesh_D_PineSnow_58")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_59" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 7.48, -22)
+mesh = SubResource("Mesh_D_PineTier_59")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_59" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 8.25, -22)
+mesh = SubResource("Mesh_D_PineSnow_59")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_60" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 8.91, -22)
+mesh = SubResource("Mesh_D_PineTier_60")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_60" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 9.68, -22)
+mesh = SubResource("Mesh_D_PineSnow_60")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_16" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 1.65, 22)
+mesh = SubResource("Mesh_D_PineTrunk_16")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_61" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 3.74, 22)
+mesh = SubResource("Mesh_D_PineTier_61")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_61" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 4.51, 22)
+mesh = SubResource("Mesh_D_PineSnow_61")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_62" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 5.72, 22)
+mesh = SubResource("Mesh_D_PineTier_62")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_62" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 6.49, 22)
+mesh = SubResource("Mesh_D_PineSnow_62")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_63" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 7.48, 22)
+mesh = SubResource("Mesh_D_PineTier_63")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_63" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 8.25, 22)
+mesh = SubResource("Mesh_D_PineSnow_63")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_64" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 8.91, 22)
+mesh = SubResource("Mesh_D_PineTier_64")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_64" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-92, 9.68, 22)
+mesh = SubResource("Mesh_D_PineSnow_64")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_17" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 1.65, -37)
+mesh = SubResource("Mesh_D_PineTrunk_17")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_65" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 3.74, -37)
+mesh = SubResource("Mesh_D_PineTier_65")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_65" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 4.51, -37)
+mesh = SubResource("Mesh_D_PineSnow_65")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_66" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 5.72, -37)
+mesh = SubResource("Mesh_D_PineTier_66")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_66" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 6.49, -37)
+mesh = SubResource("Mesh_D_PineSnow_66")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_67" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 7.48, -37)
+mesh = SubResource("Mesh_D_PineTier_67")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_67" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 8.25, -37)
+mesh = SubResource("Mesh_D_PineSnow_67")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_68" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 8.91, -37)
+mesh = SubResource("Mesh_D_PineTier_68")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_68" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 9.68, -37)
+mesh = SubResource("Mesh_D_PineSnow_68")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_18" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 1.65, 37)
+mesh = SubResource("Mesh_D_PineTrunk_18")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_69" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 3.74, 37)
+mesh = SubResource("Mesh_D_PineTier_69")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_69" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 4.51, 37)
+mesh = SubResource("Mesh_D_PineSnow_69")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_70" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 5.72, 37)
+mesh = SubResource("Mesh_D_PineTier_70")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_70" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 6.49, 37)
+mesh = SubResource("Mesh_D_PineSnow_70")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_71" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 7.48, 37)
+mesh = SubResource("Mesh_D_PineTier_71")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_71" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 8.25, 37)
+mesh = SubResource("Mesh_D_PineSnow_71")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_72" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 8.91, 37)
+mesh = SubResource("Mesh_D_PineTier_72")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_72" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-46, 9.68, 37)
+mesh = SubResource("Mesh_D_PineSnow_72")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_19" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 1.65, -26)
+mesh = SubResource("Mesh_D_PineTrunk_19")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_73" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 3.74, -26)
+mesh = SubResource("Mesh_D_PineTier_73")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_73" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 4.51, -26)
+mesh = SubResource("Mesh_D_PineSnow_73")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_74" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 5.72, -26)
+mesh = SubResource("Mesh_D_PineTier_74")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_74" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 6.49, -26)
+mesh = SubResource("Mesh_D_PineSnow_74")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_75" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 7.48, -26)
+mesh = SubResource("Mesh_D_PineTier_75")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_75" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 8.25, -26)
+mesh = SubResource("Mesh_D_PineSnow_75")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_76" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 8.91, -26)
+mesh = SubResource("Mesh_D_PineTier_76")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_76" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 9.68, -26)
+mesh = SubResource("Mesh_D_PineSnow_76")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTrunk_20" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 1.65, 26)
+mesh = SubResource("Mesh_D_PineTrunk_20")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_PineTier_77" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 3.74, 26)
+mesh = SubResource("Mesh_D_PineTier_77")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_77" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 4.51, 26)
+mesh = SubResource("Mesh_D_PineSnow_77")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_78" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 5.72, 26)
+mesh = SubResource("Mesh_D_PineTier_78")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_78" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 6.49, 26)
+mesh = SubResource("Mesh_D_PineSnow_78")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_79" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 7.48, 26)
+mesh = SubResource("Mesh_D_PineTier_79")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_79" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 8.25, 26)
+mesh = SubResource("Mesh_D_PineSnow_79")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_80" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 8.91, 26)
+mesh = SubResource("Mesh_D_PineTier_80")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_80" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 9.68, 26)
+mesh = SubResource("Mesh_D_PineSnow_80")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_81" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 5.78, -20)
+mesh = SubResource("Mesh_D_PineTier_81")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_81" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 6.97, -20)
+mesh = SubResource("Mesh_D_PineSnow_81")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_82" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 8.84, -20)
+mesh = SubResource("Mesh_D_PineTier_82")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_82" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 10.03, -20)
+mesh = SubResource("Mesh_D_PineSnow_82")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_83" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 11.56, -20)
+mesh = SubResource("Mesh_D_PineTier_83")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_83" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 12.75, -20)
+mesh = SubResource("Mesh_D_PineSnow_83")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_PineTier_84" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 13.77, -20)
+mesh = SubResource("Mesh_D_PineTier_84")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_PineSnow_84" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-74, 14.96, -20)
+mesh = SubResource("Mesh_D_PineSnow_84")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_DriftTop" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-86, 1.25, -24)
+mesh = SubResource("Mesh_D_DriftTop")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_DriftTop_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-60, 1.25, 30)
+mesh = SubResource("Mesh_D_DriftTop_2")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_DriftTop_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-52, 1.25, -30)
+mesh = SubResource("Mesh_D_DriftTop_3")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_DriftTop_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-44, 1.25, 30)
+mesh = SubResource("Mesh_D_DriftTop_4")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_SignPost" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-52, 1.4, -9.0)
+mesh = SubResource("Mesh_D_SignPost")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_SignBoard" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, -52, 2.9, -9.0)
+mesh = SubResource("Mesh_D_SignBoard")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_SignArrow" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, -53.0, 2.9, -9.0)
+mesh = SubResource("Mesh_D_SignArrow")
+material_override = SubResource("Mat_Wood")
+cast_shadow = 0
+
+[node name="D_SignSnow" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, -52, 3.44, -9.0)
+mesh = SubResource("Mesh_D_SignSnow")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_SentryRoof" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-64, 3.55, 23.2)
+mesh = SubResource("Mesh_D_SentryRoof")
+material_override = SubResource("Mat_Roof")
+cast_shadow = 0
+
+[node name="D_SentrySnow" type="MeshInstance3D" parent="Decor"]
+position = Vector3(-64, 3.76, 23.2)
+mesh = SubResource("Mesh_D_SentrySnow")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_GiftTreeTrunk" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63, 1.6, 26)
+mesh = SubResource("Mesh_D_GiftTreeTrunk")
+material_override = SubResource("Mat_Bark")
+cast_shadow = 0
+
+[node name="D_GiftTreeTier" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63, 3.52, 26)
+mesh = SubResource("Mesh_D_GiftTreeTier")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_GiftTreeTier_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63, 5.76, 26)
+mesh = SubResource("Mesh_D_GiftTreeTier_2")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_GiftTreeTier_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63, 7.76, 26)
+mesh = SubResource("Mesh_D_GiftTreeTier_3")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_GiftTreeTier_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63, 9.52, 26)
+mesh = SubResource("Mesh_D_GiftTreeTier_4")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_GiftTreeTier_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63, 10.96, 26)
+mesh = SubResource("Mesh_D_GiftTreeTier_5")
+material_override = SubResource("Mat_Pine")
+cast_shadow = 0
+
+[node name="D_GiftTreeStar" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63, 12.32, 26)
+mesh = SubResource("Mesh_D_GiftTreeStar")
+material_override = SubResource("Mat_Lamp")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight" type="MeshInstance3D" parent="Decor"]
+position = Vector3(64.7811, 6.006, 23.9133)
+mesh = SubResource("Mesh_D_GiftTreeLight")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(65.7841, 5.8148, 26.5031)
+mesh = SubResource("Mesh_D_GiftTreeLight_2")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.4809, 4.2705, 29.177)
+mesh = SubResource("Mesh_D_GiftTreeLight_3")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.5992, 8.9988, 26.0559)
+mesh = SubResource("Mesh_D_GiftTreeLight_4")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_5" type="MeshInstance3D" parent="Decor"]
+position = Vector3(64.215, 7.1949, 27.8467)
+mesh = SubResource("Mesh_D_GiftTreeLight_5")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_6" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.2376, 3.7816, 22.7005)
+mesh = SubResource("Mesh_D_GiftTreeLight_6")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_7" type="MeshInstance3D" parent="Decor"]
+position = Vector3(65.5631, 3.9484, 28.621)
+mesh = SubResource("Mesh_D_GiftTreeLight_7")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_8" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.1479, 4.1692, 29.0483)
+mesh = SubResource("Mesh_D_GiftTreeLight_8")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_9" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63.1405, 8.0579, 27.8183)
+mesh = SubResource("Mesh_D_GiftTreeLight_9")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_10" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.3525, 4.6375, 23.0751)
+mesh = SubResource("Mesh_D_GiftTreeLight_10")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_11" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.9937, 9.7432, 26.3582)
+mesh = SubResource("Mesh_D_GiftTreeLight_11")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_12" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.4133, 5.2786, 28.6277)
+mesh = SubResource("Mesh_D_GiftTreeLight_12")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_13" type="MeshInstance3D" parent="Decor"]
+position = Vector3(64.48, 5.4085, 28.6226)
+mesh = SubResource("Mesh_D_GiftTreeLight_13")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_14" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.267, 5.8468, 28.2182)
+mesh = SubResource("Mesh_D_GiftTreeLight_14")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_15" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.6614, 5.189, 28.8069)
+mesh = SubResource("Mesh_D_GiftTreeLight_15")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_16" type="MeshInstance3D" parent="Decor"]
+position = Vector3(64.0463, 7.402, 27.8412)
+mesh = SubResource("Mesh_D_GiftTreeLight_16")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_17" type="MeshInstance3D" parent="Decor"]
+position = Vector3(60.3526, 6.1937, 26.2522)
+mesh = SubResource("Mesh_D_GiftTreeLight_17")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_18" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63.623, 8.3212, 24.4122)
+mesh = SubResource("Mesh_D_GiftTreeLight_18")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_19" type="MeshInstance3D" parent="Decor"]
+position = Vector3(59.4517, 4.1362, 26.4883)
+mesh = SubResource("Mesh_D_GiftTreeLight_19")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_20" type="MeshInstance3D" parent="Decor"]
+position = Vector3(62.1775, 9.7291, 25.3085)
+mesh = SubResource("Mesh_D_GiftTreeLight_20")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_21" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.9622, 9.7937, 26.1274)
+mesh = SubResource("Mesh_D_GiftTreeLight_21")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_22" type="MeshInstance3D" parent="Decor"]
+position = Vector3(64.2563, 8.3493, 24.8651)
+mesh = SubResource("Mesh_D_GiftTreeLight_22")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_23" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63.883, 7.8877, 24.3176)
+mesh = SubResource("Mesh_D_GiftTreeLight_23")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_24" type="MeshInstance3D" parent="Decor"]
+position = Vector3(59.7013, 4.6007, 26.7064)
+mesh = SubResource("Mesh_D_GiftTreeLight_24")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_25" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63.333, 7.5469, 28.0256)
+mesh = SubResource("Mesh_D_GiftTreeLight_25")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_26" type="MeshInstance3D" parent="Decor"]
+position = Vector3(61.9472, 9.3964, 26.6237)
+mesh = SubResource("Mesh_D_GiftTreeLight_26")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_27" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63.5895, 4.7462, 29.2553)
+mesh = SubResource("Mesh_D_GiftTreeLight_27")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_28" type="MeshInstance3D" parent="Decor"]
+position = Vector3(62.4718, 6.8561, 23.6974)
+mesh = SubResource("Mesh_D_GiftTreeLight_28")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_29" type="MeshInstance3D" parent="Decor"]
+position = Vector3(65.6758, 5.208, 27.5678)
+mesh = SubResource("Mesh_D_GiftTreeLight_29")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_GiftTreeLight_30" type="MeshInstance3D" parent="Decor"]
+position = Vector3(63.5423, 6.8991, 23.7204)
+mesh = SubResource("Mesh_D_GiftTreeLight_30")
+material_override = SubResource("Mat_Lights")
+cast_shadow = 0
+
+[node name="D_Gift" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.0903, 0.0, 0.9959, 0.0, 1.0, 0.0, -0.9959, 0.0, 0.0903, 65.2244, 0.5992, 28.7158)
+mesh = SubResource("Mesh_D_Gift")
+material_override = SubResource("Mat_Gift1")
+cast_shadow = 0
+
+[node name="D_Gift_2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.7442, 0.0, 0.6679, 0.0, 1.0, 0.0, -0.6679, 0.0, 0.7442, 66.8854, 0.646, 21.6668)
+mesh = SubResource("Mesh_D_Gift_2")
+material_override = SubResource("Mat_Gift2")
+cast_shadow = 0
+
+[node name="D_Gift_3" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.9842, 0.0, 0.1769, 0.0, 1.0, 0.0, -0.1769, 0.0, 0.9842, 64.3706, 0.7273, 29.6883)
+mesh = SubResource("Mesh_D_Gift_3")
+material_override = SubResource("Mat_Gift3")
+cast_shadow = 0
+
+[node name="D_Gift_4" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6204, 0.0, 0.7843, 0.0, 1.0, 0.0, -0.7843, 0.0, 0.6204, 60.6685, 0.5376, 26.4026)
+mesh = SubResource("Mesh_D_Gift_4")
+material_override = SubResource("Mat_Gift1")
+cast_shadow = 0
+
+[node name="D_Gift_5" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.131, 0.0, 0.9914, 0.0, 1.0, 0.0, -0.9914, 0.0, 0.131, 60.3939, 0.3552, 23.9712)
+mesh = SubResource("Mesh_D_Gift_5")
+material_override = SubResource("Mat_Gift2")
+cast_shadow = 0
+
+[node name="D_Gift_6" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.9763, 0.0, 0.2163, 0.0, 1.0, 0.0, -0.2163, 0.0, 0.9763, 59.8684, 0.6563, 28.7338)
+mesh = SubResource("Mesh_D_Gift_6")
+material_override = SubResource("Mat_Gift3")
+cast_shadow = 0
+
+[node name="D_Gift_7" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.2006, 0.0, 0.9797, 0.0, 1.0, 0.0, -0.9797, 0.0, 0.2006, 59.5656, 0.597, 21.4163)
+mesh = SubResource("Mesh_D_Gift_7")
+material_override = SubResource("Mat_Gift1")
+cast_shadow = 0
+
+[node name="D_LampPost" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 2.1, -18)
+mesh = SubResource("Mesh_D_LampPost")
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+
+[node name="D_LampBulb" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 4.3, -18)
+mesh = SubResource("Mesh_D_LampBulb")
+material_override = SubResource("Mat_Lamp")
+cast_shadow = 0
+
+[node name="D_LampSnow" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 4.5, -18)
+mesh = SubResource("Mesh_D_LampSnow")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_LampPost_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 2.1, 18)
+mesh = SubResource("Mesh_D_LampPost_2")
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+
+[node name="D_LampBulb_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 4.3, 18)
+mesh = SubResource("Mesh_D_LampBulb_2")
+material_override = SubResource("Mat_Lamp")
+cast_shadow = 0
+
+[node name="D_LampSnow_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(48, 4.5, 18)
+mesh = SubResource("Mesh_D_LampSnow_2")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_LampPost_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(58, 2.1, -6)
+mesh = SubResource("Mesh_D_LampPost_3")
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+
+[node name="D_LampBulb_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(58, 4.3, -6)
+mesh = SubResource("Mesh_D_LampBulb_3")
+material_override = SubResource("Mat_Lamp")
+cast_shadow = 0
+
+[node name="D_LampSnow_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(58, 4.5, -6)
+mesh = SubResource("Mesh_D_LampSnow_3")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_LampPost_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(58, 2.1, 6)
+mesh = SubResource("Mesh_D_LampPost_4")
+material_override = SubResource("Mat_Rail")
+cast_shadow = 0
+
+[node name="D_LampBulb_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(58, 4.3, 6)
+mesh = SubResource("Mesh_D_LampBulb_4")
+material_override = SubResource("Mat_Lamp")
+cast_shadow = 0
+
+[node name="D_LampSnow_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(58, 4.5, 6)
+mesh = SubResource("Mesh_D_LampSnow_4")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_ShopWindow" type="MeshInstance3D" parent="Decor"]
+position = Vector3(57.1, 2.4, -12)
+mesh = SubResource("Mesh_D_ShopWindow")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_ShopWindow_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(57.1, 2.4, 0)
+mesh = SubResource("Mesh_D_ShopWindow_2")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_ShopWindow_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(57.1, 2.4, 12)
+mesh = SubResource("Mesh_D_ShopWindow_3")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_TownBanner" type="MeshInstance3D" parent="Decor"]
+position = Vector3(57.1, 5.4, 0)
+mesh = SubResource("Mesh_D_TownBanner")
+material_override = SubResource("Mat_Window")
+cast_shadow = 0
+
+[node name="D_GiftSnowPile" type="MeshInstance3D" parent="Decor"]
+position = Vector3(70, 0.15, -22)
+mesh = SubResource("Mesh_D_GiftSnowPile")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_GiftSnowPile_2" type="MeshInstance3D" parent="Decor"]
+position = Vector3(70, 0.15, 22)
+mesh = SubResource("Mesh_D_GiftSnowPile_2")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_GiftSnowPile_3" type="MeshInstance3D" parent="Decor"]
+position = Vector3(62, 0.15, 30)
+mesh = SubResource("Mesh_D_GiftSnowPile_3")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
+[node name="D_GiftSnowPile_4" type="MeshInstance3D" parent="Decor"]
+position = Vector3(58, 0.15, -32)
+mesh = SubResource("Mesh_D_GiftSnowPile_4")
+material_override = SubResource("Mat_SnowCap")
+cast_shadow = 0
+
 [node name="Lighting" type="Node3D" parent="."]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]
@@ -3384,6 +6153,18 @@ position = Vector3(0, 7, 0)
 light_color = Color(1, 0.8, 0.55, 1)
 light_energy = 2.2
 omni_range = 24
+
+[node name="SentryLamp" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-64, 3.0, 23.5)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.2
+omni_range = 10
+
+[node name="GiftTreeGlow" type="OmniLight3D" parent="Lighting"]
+position = Vector3(63, 4.8, 26)
+light_color = Color(1, 0.85, 0.5, 1)
+light_energy = 2.4
+omni_range = 20
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 

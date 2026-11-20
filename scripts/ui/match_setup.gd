@@ -135,6 +135,8 @@ func _build() -> void:
 	_preview_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art_holder.add_child(_preview_art)
 	_preview_name = UTStyle.label("", UTStyle.TEXT_HEADING, UTStyle.WHITE)
+	# "MTT RESORT TO THE CORE" is long enough to run past the panel.
+	_preview_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pv.add_child(_preview_name)
 	_preview_size = UTStyle.label("", UTStyle.TEXT_SMALL, UTStyle.DIM)
 	pv.add_child(_preview_size)

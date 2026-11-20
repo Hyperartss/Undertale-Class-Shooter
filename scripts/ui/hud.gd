@@ -188,8 +188,13 @@ void fragment() {
 	_status = UTStyle.label("", UTStyle.TEXT_SMALL, UTStyle.HP_YELLOW)
 	_status.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_status.offset_left = 32
+	# Kept clear of the ability bar (which starts at the centre minus 330), so a
+	# long status line wraps upward instead of running under the buttons.
+	_status.offset_right = 300
 	_status.offset_top = -92
 	_status.offset_bottom = -68
+	_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(_status)
 
 	# --- bottom-centre: ability buttons
@@ -221,6 +226,7 @@ void fragment() {
 	_race = UTStyle.label("", UTStyle.TEXT_SMALL, Color(0.85, 0.85, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
 	top.add_child(_race)
 	_objective_line = UTStyle.label("", UTStyle.TEXT_BODY, UTStyle.HP_YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
+	_objective_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top.add_child(_objective_line)
 
 	# --- top-right: kill feed
@@ -289,6 +295,9 @@ void fragment() {
 	# --- centre banner
 	_banner = UTStyle.label("", UTStyle.TEXT_VICTORY, UTStyle.HP_YELLOW, HORIZONTAL_ALIGNMENT_CENTER)
 	_banner.name = "Banner"
+	# Map names and mode titles can be long, so the banner wraps instead of
+	# running off both sides of the screen.
+	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner.set_anchors_preset(Control.PRESET_CENTER)
 	_banner.offset_left = -520
 	_banner.offset_right = 520

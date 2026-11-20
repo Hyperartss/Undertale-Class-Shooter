@@ -677,18 +677,19 @@ func _make_cart(at: Vector3) -> void:
 	particles.position = Vector3(0, 0.5, 0)
 	_cart.add_child(particles)
 
+	# Small and depth-tested: a big screen-space label over the cart covered the
+	# fight, and the HUD already carries the percentage.
 	_cart_progress_label = Label3D.new()
 	_cart_progress_label.text = "PAYLOAD 0%"
 	_cart_progress_label.font = UTStyle.font()
-	_cart_progress_label.font_size = 64
-	_cart_progress_label.outline_size = 14
+	_cart_progress_label.font_size = 48
+	_cart_progress_label.outline_size = 10
 	_cart_progress_label.modulate = BLUE_COLOR
 	_cart_progress_label.outline_modulate = Color(0, 0, 0, 1)
 	_cart_progress_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_cart_progress_label.no_depth_test = true
 	_cart_progress_label.fixed_size = true
-	_cart_progress_label.pixel_size = 0.003
-	_cart_progress_label.position = Vector3(0, 3.0, 0)
+	_cart_progress_label.pixel_size = 0.0016
+	_cart_progress_label.position = Vector3(0, 2.7, 0)
 	_cart.add_child(_cart_progress_label)
 
 	_cart_mats = [rim_mat, heart_mat]
@@ -838,7 +839,17 @@ func status_text() -> String:
 			if _cart_total <= 0.0:
 				return "PAYLOAD"
 			var pct := int(round(_cart_distance / _cart_total * 100.0))
-			return "PAYLOAD  %d%%   %s" % [pct, "CONTESTED" if _last_contested else "PUSH THE CART"]
+			var state := "PUSH THE CART"
+			if _last_contested:
+				state = "CONTESTED - HOLD THE CART"
+			elif cart_on_slope():
+				state = "ROLLBACK SLOPE - PUSH NOW"
+			elif manager.overtime:
+				state = "OVERTIME - PUSH THE CART"
+			var line := "PAYLOAD %d%%   %s" % [pct, state]
+			if _cart_next_checkpoint < _checkpoints.size():
+				line += "   NEXT CHECKPOINT %d%%" % int(round(_checkpoints[_cart_next_checkpoint] * 100.0))
+			return line
 	return "DEATHMATCH  -  FIRST TO %d KILLS" % manager.target_kills
 
 ## Team scores for the top of the HUD, or empty for deathmatch.
@@ -846,10 +857,11 @@ func score_text() -> String:
 	if not is_team_mode():
 		return ""
 	if kind == &"payload":
-		if _cart_total <= 0.0:
-			return "BLUE 0 : 0 RED"
-		var pct := int(round(_cart_distance / _cart_total * 100.0))
-		return "BLUE %d%%  :  RED %d%%" % [pct, 100 - pct]
+		# The cart's percentage is the race; this line is BLUE's progress through
+		# the map's checkpoints, so the two readouts do not repeat each other.
+		if _cart_total <= 0.0 or _checkpoints.is_empty():
+			return ""
+		return "CHECKPOINTS TAKEN  %d / %d" % [mini(_cart_next_checkpoint, _checkpoints.size()), _checkpoints.size()]
 	return "BLUE %d  :  %d RED" % [manager.get_team_score(BLUE), manager.get_team_score(RED)]
 
 ## Furthest progress the cart has made, for bots that defend it.

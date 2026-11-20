@@ -12,6 +12,7 @@ extends RefCounted
 
 const MapList := preload("res://scripts/map_list.gd")
 const SKY_SHADER := preload("res://assets/shaders/biome_sky.gdshader")
+const UndertaleFilter := preload("res://scripts/UndertaleFilter.gd")
 
 const DEFAULT_BIOME := &"ruins"
 ## Biome ids, in match order. A map id contains one of these ("hotland_core").
@@ -57,6 +58,15 @@ const BASE := {
 		"sharpness": 0.98, "light_affect": 0.12},
 	"ssil": {"radius": 5.0, "intensity": 1.0, "sharpness": 0.98, "normal_rejection": 1.0},
 	"adjust": {"enabled": true, "brightness": 1.0, "contrast": 1.02, "saturation": 1.05},
+	# The full-screen Undertale look (assets/shaders/undertale_look.gdshader):
+	# paper warm grade, flat value bands, ink outlines. Palettes are per biome.
+	"post": {
+		"ink": Color(0.10, 0.07, 0.06), "paper": Color(1.0, 0.94, 0.82),
+		"warmth": 0.18, "steps": 7.0, "dither": 0.05,
+		"saturation": 1.06, "contrast": 1.0, "lift": 0.12,
+		"outline": 1.0, "outline_width": 1.0, "outline_sensitivity": 0.20, "band_ink": 0.12,
+		"grain": 0.005, "vignette": 0.12, "strength": 1.0,
+	},
 }
 
 const LOOKS := {
@@ -71,12 +81,18 @@ const LOOKS := {
 			"haze": 0.34, "haze_height": 0.22, "gradient_power": 0.55,
 			"glow": 0.10, "star_strength": 0.25, "star_density": 0.30,
 			"sun_glow": 0.45, "sun_size": 0.035,
+			"panorama": "res://assets/sky/ruins.png",
 		},
 		"sun": {"rotation": Vector3(-48.0, 38.0, 0.0), "color": Color(0.80, 0.68, 1.0),
-			"energy": 0.62, "shadow_distance": 130.0},
-		"ambient": {"source": "sky", "energy": 0.9},
+			"energy": 0.85, "shadow_distance": 130.0},
+		# The rooms under the leaky ceiling were too dark to read; the ambient
+		# lift keeps the purple night without hiding the pillars.
+		"ambient": {"source": "sky", "energy": 1.35},
+		"tonemap": {"exposure": 1.08},
 		"fog": {"density": 0.007, "color": Color(0.15, 0.08, 0.22), "sky_affect": 0.45},
 		"adjust": {"saturation": 1.06, "contrast": 1.03},
+		"post": {"paper": Color(1.0, 0.90, 0.86), "warmth": 0.14, "steps": 7.0,
+			"ink": Color(0.11, 0.06, 0.09), "vignette": 0.12, "lift": 0.16},
 	},
 	# Night town: cold moonlight, a full star field and thin snow cloud.
 	# Volumetric fog is left off here; the depth fog is cheap and reads as snow.
@@ -91,6 +107,7 @@ const LOOKS := {
 			"cloud_amount": 0.28, "cloud_color": Color(0.20, 0.28, 0.40),
 			"cloud_shade": Color(0.09, 0.13, 0.2), "cloud_scale": 1.7,
 			"sun_glow": 0.6, "sun_size": 0.028,
+			"panorama": "res://assets/sky/snowdin.png",
 		},
 		"sun": {"rotation": Vector3(-38.0, -55.0, 0.0), "color": Color(0.70, 0.82, 1.0),
 			"energy": 0.42, "shadow_distance": 170.0, "angular_distance": 2.0},
@@ -100,6 +117,9 @@ const LOOKS := {
 		"tonemap": {"exposure": 1.06},
 		"glow": {"intensity": 0.7, "bloom": 0.10, "threshold": 1.1},
 		"adjust": {"saturation": 0.98, "contrast": 1.02},
+		"post": {"paper": Color(0.94, 0.98, 1.0), "warmth": 0.12, "steps": 6.0,
+			"ink": Color(0.06, 0.08, 0.13), "outline_width": 1.1, "vignette": 0.14,
+			"band_ink": 0.10, "lift": 0.15},
 	},
 	# Dripping cave with glowing flora: the fog is the star, so it is
 	# volumetric and picks up the cyan lights scattered through the map.
@@ -113,6 +133,7 @@ const LOOKS := {
 			"star_strength": 0.5, "star_density": 0.22,
 			"mottle": 0.55, "mottle_color": Color(0.02, 0.07, 0.09), "mottle_scale": 2.4,
 			"sun_glow": 0.5, "sun_size": 0.03, "glow": 0.08,
+			"panorama": "res://assets/sky/waterfall.png",
 		},
 		"sun": {"rotation": Vector3(-62.0, 24.0, 0.0), "color": Color(0.55, 0.85, 1.0),
 			"energy": 0.34, "shadow_distance": 130.0, "volumetric_energy": 2.0},
@@ -126,11 +147,15 @@ const LOOKS := {
 		"tonemap": {"exposure": 1.05},
 		"glow": {"intensity": 0.85, "bloom": 0.12, "threshold": 0.9},
 		"adjust": {"saturation": 1.08, "contrast": 1.04},
+		"post": {"paper": Color(0.88, 0.98, 1.0), "warmth": 0.10, "steps": 6.0,
+			"ink": Color(0.03, 0.06, 0.09), "vignette": 0.16, "grain": 0.004,
+			"band_ink": 0.10, "lift": 0.16},
 	},
 	# CORE: hot red haze over steel. Volumetric fog is thick and glows faintly
 	# orange so the lights cut through it.
 	&"hotland": {
 		"sky": {
+			"energy": 0.85,
 			"zenith_color": Color(0.10, 0.025, 0.015),
 			"horizon_color": Color(0.42, 0.10, 0.045),
 			"ground_color": Color(0.05, 0.012, 0.008),
@@ -138,19 +163,23 @@ const LOOKS := {
 			"haze": 0.34, "haze_height": 0.2, "gradient_power": 0.5,
 			"mottle": 0.6, "mottle_color": Color(0.16, 0.04, 0.02), "mottle_scale": 2.8,
 			"glow": 0.22, "sun_glow": 0.5, "sun_size": 0.03,
+			"panorama": "res://assets/sky/hotland.png",
 		},
-		"sun": {"rotation": Vector3(-44.0, 62.0, 0.0), "color": Color(1.0, 0.52, 0.24),
-			"energy": 0.70, "shadow_distance": 170.0, "volumetric_energy": 2.2},
-		"ambient": {"source": "color", "color": Color(0.35, 0.13, 0.08), "energy": 0.7,
+		"sun": {"rotation": Vector3(-44.0, 62.0, 0.0), "color": Color(1.0, 0.72, 0.50),
+			"energy": 0.80, "shadow_distance": 170.0, "volumetric_energy": 2.2},
+		"ambient": {"source": "color", "color": Color(0.34, 0.21, 0.17), "energy": 0.85,
 			"sky_contribution": 0.4},
-		"fog": {"density": 0.009, "color": Color(0.28, 0.08, 0.04), "light_energy": 1.0,
-			"sky_affect": 0.6, "aerial_perspective": 0.3},
-		"volumetric": {"enabled": true, "density": 0.032, "albedo": Color(1.0, 0.45, 0.2),
+		"fog": {"density": 0.004, "color": Color(0.24, 0.11, 0.08), "light_energy": 1.0,
+			"sky_affect": 0.3, "aerial_perspective": 0.3},
+		"volumetric": {"enabled": true, "density": 0.022, "albedo": Color(1.0, 0.45, 0.2),
 			"emission": Color(0.10, 0.025, 0.01), "emission_energy": 1.2,
 			"anisotropy": 0.4, "length": 100.0, "ambient_inject": 0.55, "sky_affect": 0.25},
 		"tonemap": {"exposure": 1.02},
 		"glow": {"intensity": 0.8, "bloom": 0.12, "threshold": 0.95},
 		"adjust": {"saturation": 1.12, "contrast": 1.05},
+		"post": {"paper": Color(1.0, 0.90, 0.78), "warmth": 0.20, "steps": 6.0,
+			"ink": Color(0.12, 0.06, 0.04), "vignette": 0.14, "saturation": 1.0,
+			"band_ink": 0.10, "lift": 0.18},
 	},
 	# Grey city at dusk: overcast, desaturated, a low pale sun.
 	&"new_home": {
@@ -164,6 +193,7 @@ const LOOKS := {
 			"cloud_amount": 0.35, "cloud_color": Color(0.30, 0.30, 0.36),
 			"cloud_shade": Color(0.16, 0.16, 0.20), "cloud_scale": 2.4,
 			"sun_glow": 0.5, "sun_size": 0.03,
+			"panorama": "res://assets/sky/new_home.png",
 		},
 		"sun": {"rotation": Vector3(-30.0, 20.0, 0.0), "color": Color(0.92, 0.88, 1.0),
 			"energy": 0.6, "shadow_distance": 170.0, "angular_distance": 1.5},
@@ -172,6 +202,9 @@ const LOOKS := {
 		"tonemap": {"exposure": 1.03},
 		"glow": {"intensity": 0.55, "bloom": 0.07},
 		"adjust": {"saturation": 0.92, "contrast": 1.03},
+		"post": {"paper": Color(0.96, 0.95, 0.92), "warmth": 0.10, "steps": 7.0,
+			"ink": Color(0.09, 0.09, 0.10), "saturation": 0.94, "vignette": 0.14,
+			"lift": 0.12},
 	},
 	# Golden hour through the stained glass: low, warm sun and long shadows.
 	&"judgement": {
@@ -184,6 +217,7 @@ const LOOKS := {
 			"glow": 0.30, "cloud_amount": 0.16,
 			"cloud_color": Color(1.0, 0.80, 0.55), "cloud_shade": Color(0.55, 0.30, 0.14),
 			"cloud_scale": 2.0, "sun_glow": 0.75, "sun_size": 0.04,
+			"panorama": "res://assets/sky/judgement.png",
 		},
 		"sun": {"rotation": Vector3(-18.0, 12.0, 0.0), "color": Color(1.0, 0.80, 0.50),
 			"energy": 1.25, "shadow_distance": 140.0, "angular_distance": 1.0},
@@ -193,6 +227,9 @@ const LOOKS := {
 		"tonemap": {"exposure": 1.0},
 		"glow": {"intensity": 0.9, "bloom": 0.14, "threshold": 0.85},
 		"adjust": {"saturation": 1.10, "contrast": 1.04},
+		"post": {"paper": Color(1.0, 0.90, 0.70), "warmth": 0.26, "steps": 7.0,
+			"ink": Color(0.13, 0.07, 0.04), "vignette": 0.10, "band_ink": 0.10,
+			"lift": 0.10},
 	},
 }
 
@@ -269,6 +306,10 @@ static func apply(arena: Node3D, map_id: StringName = &"") -> void:
 	_apply_sky(env, look, sun)
 	_apply_environment(env, look)
 	env_node.environment = env
+
+	# Everything above is lighting; this is the picture itself. Added under the
+	# arena, so it is freed with the map.
+	UndertaleFilter.apply(arena, look.get("post", {}))
 
 
 static func _sun_for(lighting: Node3D) -> DirectionalLight3D:

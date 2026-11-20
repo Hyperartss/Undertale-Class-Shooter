@@ -1,6 +1,6 @@
 {
  "_template.tscn": "5268e8d1f815183e2533dbbbea89c645c9c6851e",
- "hotland_core.tscn": "e18a4abfa117057db6ed95e7ab8711e4b233a3f4",
+ "hotland_core.tscn": "3989f61c7f7efec20afe5e7d7d48cf53d97bc27b",
  "judgement_badlands.tscn": "07f6f513ee2575ff61ed5a2032f475ecfef779c4",
  "judgement_hall.tscn": "6c1239461bc04cc2856ac2576a0b4420e0ab20ee",
  "new_home.tscn": "1a56b8be4f209dd1d2a7aba2057d5a0a59ccbb6c",
@@ -8,8 +8,8 @@
  "ruins.tscn": "37fd0c6521d796221d2403d36c62aaa20255765f",
  "ruins_granary.tscn": "2fd8d8995d858b4a071e2b19efcc55f1ce0ad3cd",
  "snowdin.tscn": "c499ca274ec0270e8eaaffcb33cb823bfcf722d1",
- "snowdin_delivery.tscn": "650cf4d85de25170d7235880e93696b197fce8a2",
- "snowdin_granary.tscn": "df6a38c1db6206077c28c16867b0c916816cb42b",
+ "snowdin_delivery.tscn": "ddafa05c529be4ee0f670dd3c9d87a50e2269ffe",
+ "snowdin_granary.tscn": "40c4b3fc15ffdfcbfaf4e510cf5a775b2348ba1a",
  "waterfall.tscn": "201de5eb06256cae60747b822cfc78f80056e458",
  "waterfall_badlands.tscn": "6b4575a9f6591fdccb032c5f09eb8099bc1baff9"
 }

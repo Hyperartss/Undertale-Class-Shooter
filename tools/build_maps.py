@@ -805,6 +805,53 @@ def pine(m, x, z, s=1.0, collide=True, base=0.0):
         m.d_cyl("PineSnow", r * s * 0.55, 0.5 * s, (x, base + (y + 0.7) * s, z), "Mat_SnowCap", top=0.05, segments=8)
 
 
+def gift_tree(m, x, y, z, s=1.0):
+    """Snowdin's Gyftmas tree: pine tiers with lights strung through them, a
+    star on top and presents at the foot. Needs Mat_Pine, Mat_Bark, Mat_Lamp,
+    Mat_Lights and Mat_Gift1..3, which both snowdin maps define."""
+    m.d_cyl("GiftTreeTrunk", 0.9 * s, 4.0 * s, (x, y + 2.0 * s, z), "Mat_Bark", segments=10)
+    for r, ty in [(5.2, 4.4), (4.2, 7.2), (3.2, 9.7), (2.0, 11.9), (1.0, 13.7)]:
+        m.d_cyl("GiftTreeTier", r * s, 3.4 * s, (x, y + ty * s, z), "Mat_Pine",
+                top=0.15 * s, segments=14)
+    m.d_prism("GiftTreeStar", (1.1 * s, 1.2 * s, 0.26 * s), (x, y + 15.4 * s, z), "Mat_Lamp")
+    rng = random.Random(4242)
+    for _ in range(30):
+        a = rng.uniform(0.0, math.tau)
+        ty = rng.uniform(3.6, 13.0)
+        r = (5.2 * (1.0 - (ty - 3.0) / 11.6) + 0.25) * s
+        m.d_sphere("GiftTreeLight", 0.2 * s,
+                   (x + math.cos(a) * r, y + ty * s, z + math.sin(a) * r), "Mat_Lights")
+    m.omni("GiftTreeGlow", (x, y + 6.0 * s, z), "Color(1, 0.85, 0.5, 1)", 2.4, 20)
+
+
+def gift_pile(m, x, y, z, count=6, spread=3.4, seed=1):
+    """Presents in the snow at the foot of a tree."""
+    rng = random.Random(seed)
+    for i in range(count):
+        size = rng.uniform(0.7, 1.5)
+        m.d_box("Gift", (size, size, size),
+                (x + rng.uniform(-spread, spread), y + size / 2, z + rng.uniform(-spread, spread)),
+                ("Mat_Gift1", "Mat_Gift2", "Mat_Gift3")[i % 3],
+                rot=(0, rng.uniform(0, 90), 0))
+
+
+def snow_lamp(m, x, y, z, height=4.2):
+    """A Snowdin street lamp with a little cap of snow."""
+    m.d_cyl("LampPost", 0.13, height, (x, y + height / 2, z), "Mat_Rail", segments=6)
+    m.d_sphere("LampBulb", 0.32, (x, y + height + 0.1, z), "Mat_Lamp")
+    m.d_sphere("LampSnow", 0.34, (x, y + height + 0.3, z), "Mat_SnowCap", squash=0.22)
+
+
+def snow_sign(m, x, y, z, yaw=0.0):
+    """A post and a blank board with an arrow, pointing the way on."""
+    m.d_cyl("SignPost", 0.16, 2.8, (x, y + 1.4, z), "Mat_Wood", segments=6)
+    m.d_box("SignBoard", (3.0, 1.0, 0.24), (x, y + 2.9, z), "Mat_Wood", rot=(0, yaw, 0))
+    m.d_box("SignArrow", (1.3, 0.26, 0.26), (x + 1.0 * math.cos(math.radians(yaw)), y + 2.9,
+                                              z - 1.0 * math.sin(math.radians(yaw))), "Mat_Wood",
+            rot=(0, yaw, 0))
+    m.d_box("SignSnow", (3.1, 0.14, 0.34), (x, y + 3.44, z), "Mat_SnowCap", rot=(0, yaw, 0))
+
+
 def build_snowdin():
     """Snowdin's main street at night: shops and houses with walkable roofs,
     Grillby's you can walk into, the big gift tree in the plaza, a frozen pond
@@ -1713,7 +1760,7 @@ def build_ruins_granary():
 def build_snowdin_granary():
     """Snowdin, Granary layout: the warehouses are log sheds, the barns are
     Grillby's and the library."""
-    m = Map("snowdin_granary", "Snowdin: Shed Yards", "snowdin", (-92, -14, -40), (92, 20, 40))
+    m = Map("snowdin_granary", "Snowdin: Forest to Town", "snowdin", (-92, -14, -40), (92, 20, 40))
     m.material("Mat_Snow", "Color(0.82, 0.86, 0.95, 1)", texture="snow.png", tiles=0.2)
     m.material("Mat_SnowCap", "Color(0.85, 0.89, 0.97, 1)")
     m.material("Mat_Wood", texture="wood.png", tiles=0.35)
@@ -1726,6 +1773,11 @@ def build_snowdin_granary():
     m.material("Mat_Rail", "Color(0.55, 0.38, 0.22, 1)")
     m.material("Mat_Tie", "Color(0.3, 0.2, 0.12, 1)")
     m.material("Mat_Window", "Color(1, 0.8, 0.45, 1)", emission="Color(1, 0.65, 0.3, 1)", energy=2.2)
+    m.material("Mat_Gift1", "Color(0.85, 0.15, 0.2, 1)")
+    m.material("Mat_Gift2", "Color(0.2, 0.6, 0.3, 1)")
+    m.material("Mat_Gift3", "Color(0.25, 0.4, 0.85, 1)")
+    m.material("Mat_Lamp", "Color(1, 0.85, 0.55, 1)", emission="Color(1, 0.75, 0.4, 1)", energy=3.0)
+    m.material("Mat_Lights", "Color(1, 0.9, 0.4, 1)", emission="Color(1, 0.85, 0.3, 1)", energy=3.0)
     P = {"floor": "Mat_Snow", "wall": "Mat_Logs", "trim": "Mat_Wood", "pillar": "Mat_Logs",
          "cover": "Mat_Ice", "rail": "Mat_Rail", "tie": "Mat_Tie",
          "light": "Color(1, 0.8, 0.55, 1)", "pad": "Color(0.6, 0.85, 1, 1)"}
@@ -1737,6 +1789,37 @@ def build_snowdin_granary():
         m.d_box("ShedRoof", (17, 0.4, 27.6), (sx * 34, 7.7, 0), "Mat_Roof")
     for x, z in [(-74, 34), (74, -34), (-44, 34), (44, -34), (-20, -34), (20, 34)]:
         pine(m, x, z, 0.8, collide=False)
+
+    # --- BLUE's half is the forest, RED's half is the town.
+    # The forest: a dense treeline behind the BLUE base, drifts and a sentry
+    # station, and a signpost pointing on toward town.
+    for x, z in [(-90, -36), (-80, -36), (-68, -36), (-56, -36), (-90, 36), (-80, 36),
+                 (-68, 36), (-56, 36), (-92, -22), (-92, 22), (-46, -37), (-46, 37),
+                 (-74, -26), (-74, 26)]:
+        pine(m, x, z, 1.1, collide=False)
+    pine(m, -74, -20, 1.7)
+    for x, z in [(-86, -24), (-60, 30), (-52, -30), (-44, 30)]:
+        m.cyl("SnowDrift", 2.4, 1.2, (x, 0.6, z), "Mat_Snow", segments=10)
+        m.d_sphere("DriftTop", 2.2, (x, 1.25, z), "Mat_SnowCap", squash=0.22)
+    snow_sign(m, -52, 0.0, -9.0, yaw=180)
+    m.box("SentryCounter", (4.2, 1.3, 1.4), (-64, 0.65, 24), "Mat_Wood")
+    for px in (-66, -62):
+        m.box("SentryPost", (0.3, 3.4, 0.3), (px, 1.7, 22.6), "Mat_Wood")
+    m.d_box("SentryRoof", (4.8, 0.3, 3.4), (-64, 3.55, 23.2), "Mat_Roof")
+    m.d_box("SentrySnow", (4.9, 0.16, 3.5), (-64, 3.76, 23.2), "Mat_SnowCap")
+    m.omni("SentryLamp", (-64, 3.0, 23.5), "Color(1, 0.8, 0.5, 1)", 1.2, 10)
+
+    # The town: the Gyftmas tree beside RED's last point, presents in the
+    # snow, lamps along the street and warm shop windows on the gate wall.
+    gift_tree(m, 63, 0.0, 26, s=0.8)
+    gift_pile(m, 63, 0.0, 26, count=7, spread=4.6, seed=5)
+    for x, z in [(48, -18), (48, 18), (58, -6), (58, 6)]:
+        snow_lamp(m, x, 0.0, z)
+    for z in (-12, 0, 12):
+        m.d_box("ShopWindow", (0.25, 1.6, 3.0), (57.1, 2.4, z), "Mat_Window")
+    m.d_box("TownBanner", (0.25, 1.4, 20.0), (57.1, 5.4, 0), "Mat_Window")
+    for x, z, r in [(70, -22, 1.6), (70, 22, 1.4), (62, 30, 1.5), (58, -32, 1.2)]:
+        m.d_sphere("GiftSnowPile", r, (x, 0.15, z), "Mat_SnowCap", squash=0.3)
     m.sun = ((-50, -35, 0), "Color(0.6, 0.7, 1, 1)", 0.3, True)
     m.weather = "snow"
     m.weather_color = "Color(1, 1, 1, 0.9)"
@@ -2008,14 +2091,17 @@ def finish_payload(m, P):
 
 
 def build_hotland_core():
-    """Hotland: CORE Delivery, laid out after TF2's Badwater Basin.
+    """MTT Resort to the CORE, laid out after TF2's Badwater Basin.
 
-    A  - out of BLUE's spawn through the lab yard, under RED's cliff house.
+    The cart starts under the neon of MTT Resort and rolls through Hotland into
+    the CORE.
+    A  - out of the resort's red carpet, through the lab yard under RED's cliff
+         house.
     B  - up the rollback hill onto the plateau, past the two-storey B house.
     C  - down the far side, past the spiral tower, to the C yard.
-    D  - across the basin and down into the pit under RED's balcony, where
-         the cart is dropped. RED's last spawn looks straight down on it."""
-    m = Map("hotland_core", "Hotland: CORE Delivery", "hotland", (-102, -14, -52), (102, 24, 52))
+    D  - across the basin, through the CORE's arch and down into its pit,
+         where the cart is dropped. RED's last spawn looks down on it."""
+    m = Map("hotland_core", "MTT Resort to the CORE", "hotland", (-102, -14, -52), (102, 24, 52))
     m.material("Mat_Rock", texture="rock.png", tiles=0.2)
     m.material("Mat_Floor", texture="floor.png", tiles=0.25, rough=0.6)
     m.material("Mat_Metal", texture="metal.png", tiles=0.3, rough=0.5)
@@ -2026,6 +2112,10 @@ def build_hotland_core():
     m.material("Mat_Magma", "Color(1, 0.4, 0.1, 1)", emission="Color(1, 0.35, 0.05, 1)", energy=3.0)
     m.material("Mat_Core", "Color(0.95, 0.85, 0.6, 1)", emission="Color(1, 0.75, 0.3, 1)", energy=2.5)
     m.material("Mat_Window", "Color(0.6, 0.9, 1, 1)", emission="Color(0.5, 0.85, 1, 1)", energy=1.8)
+    m.material("Mat_Neon", "Color(1, 0.35, 0.6, 1)", emission="Color(1, 0.2, 0.5, 1)", energy=4.0)
+    m.material("Mat_Carpet", "Color(0.55, 0.08, 0.12, 1)", rough=1.0)
+    m.material("Mat_CorePanel", "Color(0.35, 0.85, 0.9, 1)", emission="Color(0.25, 0.8, 0.9, 1)",
+               energy=2.6)
     P = {"floor": "Mat_Floor", "wall": "Mat_Rock", "trim": "Mat_Metal", "pillar": "Mat_Metal",
          "rail": "Mat_Rail", "tie": "Mat_Tie"}
     payload_shell(m, P, 100, 50, hole=(70, 86, 26, 42))
@@ -2112,6 +2202,46 @@ def build_hotland_core():
     m.omni("CoreLight", (92, 10, 8), "Color(1, 0.8, 0.4, 1)", 3.0, 30)
     m.omni("PitLight", (78, -1, 34), "Color(1, 0.45, 0.15, 1)", 2.4, 14)
 
+    # --- the START of the delivery: MTT Resort, behind BLUE's first spawn.
+    # A lit front with its neon sign, a canopy, and a red carpet running out to
+    # where the cart is waiting.
+    m.block("ResortFront", -100, -92, -50, -38, 0, 14, "Mat_Metal")
+    m.d_box("ResortCanopy", (8.6, 0.4, 13), (-92, 6.4, -44), "Mat_Metal")
+    m.d_box("ResortSign", (0.35, 2.6, 9.0), (-91.8, 9.2, -44), "Mat_Neon")
+    m.d_box("ResortSignBar", (0.45, 0.4, 11.0), (-91.8, 11.0, -44), "Mat_Neon")
+    for z in (-48, -40):
+        m.d_box("ResortWindow", (0.25, 1.8, 4.0), (-91.8, 3.6, z), "Mat_Neon")
+    m.d_cyl("ResortSpire", 0.3, 7.0, (-96, 17.5, -44), "Mat_Metal", segments=6)
+    m.d_sphere("ResortBulb", 0.5, (-96, 21.2, -44), "Mat_Neon")
+    m.d_box("ResortCarpet", (20, 0.05, 3.4), (-80, 0.04, -30), "Mat_Carpet")
+    for z in (-26, -34):
+        m.d_box("ResortRope", (18, 0.07, 0.09), (-80, 0.95, z), "Mat_Neon")
+        for i in range(5):
+            m.d_cyl("ResortPost", 0.09, 0.95, (-88 + i * 4, 0.47, z), "Mat_Neon", segments=6)
+    m.omni("ResortGlow", (-90, 6.0, -34), "Color(1, 0.35, 0.55, 1)", 2.4, 20)
+
+    # --- the END: the CORE's mouth. An arch over the track, a teal-lit door at
+    # the bottom of the pit, and a billboard over the C house on the way.
+    for z in (26, 42):
+        m.block("CoreArch", 62, 66, z - 1.5, z + 1.5, 0, 9, "Mat_Metal")
+    m.block("CoreArchBeam", 62, 66, 24.5, 43.5, 9, 10.5, "Mat_Metal")
+    m.d_box("CoreArchLight", (0.4, 0.5, 17), (61.8, 8.6, 34), "Mat_CorePanel")
+    m.d_box("CoreDoor", (0.12, 4.0, 8.0), (85.92, -1.6, 34), "Mat_CorePanel")
+    m.d_box("CoreDoorFrame", (0.08, 5.0, 10.0), (85.98, -1.0, 34), "Mat_Core")
+    m.d_cyl("CorePitRing", 2.6, 0.06, (82, -3.9, 34), "Mat_CorePanel", segments=20)
+    m.omni("CoreDoorLight", (84, 1.0, 34), "Color(0.45, 0.95, 1, 1)", 2.6, 16)
+    # The CORE end is lit teal, against the red of Hotland, so the last stage
+    # reads as a different place from the resort the cart started at.
+    m.omni("CorePitGlow", (82, 1.0, 34), "Color(0.4, 0.9, 1, 1)", 2.8, 22)
+    m.omni("CoreArchGlow", (64, 6.0, 34), "Color(0.35, 0.85, 1, 1)", 2.2, 24)
+    m.omni("CoreBasinGlow", (74, 2.0, 22), "Color(0.3, 0.8, 1, 1)", 1.6, 18)
+    for z in (28, 40):
+        m.d_box("CoreFloorStrip", (16, 0.05, 0.5), (74, 0.04, z), "Mat_CorePanel")
+    m.d_box("MTTBillboard", (10, 3.0, 0.4), (48, 7.4, 41.8), "Mat_Neon")
+    m.d_box("MTTBillboardFrame", (11, 3.6, 0.3), (48, 7.4, 42.1), "Mat_Metal")
+    m.d_box("LavaChannel", (26, 0.06, 3.0), (72, 0.04, 46), "Mat_Magma")
+    m.d_box("LavaChannel", (18, 0.06, 2.4), (14, 0.04, -32), "Mat_Magma")
+
     m.pickup("sea_tea", -62, -44, 4.5)
     m.pickup("determination", -22, 17.5, 4)
     m.pickup("temmie_armor", 66, 12, 5.0)
@@ -2120,7 +2250,7 @@ def build_hotland_core():
 
     for x, z, y in [(-66, -30, 0), (-34, -18, 2), (-20, 6, 4), (8, 6, 2), (16, 20, 0), (34, 34, 0), (60, 34, 0)]:
         m.omni("RouteLight", (x, y + 6, z), "Color(1, 0.6, 0.35, 1)", 1.4, 18)
-    m.sun = ((-48, -30, 0), "Color(1, 0.62, 0.4, 1)", 0.9, True)
+    m.sun = ((-48, -30, 0), "Color(1, 0.62, 0.4, 1)", 0.7, True)
     m.weather = "motes"
     m.weather_color = "Color(1, 0.55, 0.2, 1)"
     finish_payload(m, P)
@@ -2130,15 +2260,17 @@ def build_hotland_core():
 
 
 def build_snowdin_delivery():
-    """Snowdin: Gyftmas Delivery, laid out after TF2's Upward.
+    """Snowdin: Forest to Town, laid out after TF2's Upward.
 
-    Uphill all the way: three rising levels joined by rollback ramps (the
-    striped stretches of track), then a last climb up the silo to the rocket.
+    The cart starts in the pines of the Snowdin Forest and ends under the
+    Gyftmas tree in the town square. Uphill all the way: three rising levels
+    joined by rollback ramps (the striped stretches of track), then the last
+    climb up the town's terrace.
     A - up out of the forest onto the town level, past Papyrus's house.
     B - under Papyrus's bridge, along the lookout, up the second slope.
     C - along the ridge past the watchtower.
-    D - up the silo ramp to the rocket."""
-    m = Map("snowdin_delivery", "Snowdin: Gyftmas Delivery", "snowdin", (-102, -14, -52), (102, 24, 52))
+    D - up the terrace ramp into the square, at the foot of the gift tree."""
+    m = Map("snowdin_delivery", "Snowdin: Gyftmas Run", "snowdin", (-102, -14, -52), (102, 24, 52))
     m.material("Mat_Snow", "Color(0.82, 0.86, 0.95, 1)", texture="snow.png", tiles=0.2)
     m.material("Mat_SnowCap", "Color(0.85, 0.89, 0.97, 1)")
     m.material("Mat_Wood", texture="wood.png", tiles=0.35)
@@ -2151,6 +2283,11 @@ def build_snowdin_delivery():
     m.material("Mat_Rail", "Color(0.55, 0.38, 0.22, 1)")
     m.material("Mat_Tie", "Color(0.3, 0.2, 0.12, 1)")
     m.material("Mat_Window", "Color(1, 0.8, 0.45, 1)", emission="Color(1, 0.65, 0.3, 1)", energy=2.2)
+    m.material("Mat_Gift1", "Color(0.85, 0.15, 0.2, 1)")
+    m.material("Mat_Gift2", "Color(0.2, 0.6, 0.3, 1)")
+    m.material("Mat_Gift3", "Color(0.25, 0.4, 0.85, 1)")
+    m.material("Mat_Lamp", "Color(1, 0.85, 0.55, 1)", emission="Color(1, 0.75, 0.4, 1)", energy=3.0)
+    m.material("Mat_Lights", "Color(1, 0.9, 0.4, 1)", emission="Color(1, 0.85, 0.3, 1)", energy=3.0)
     m.material("Mat_Rocket", "Color(0.85, 0.2, 0.2, 1)", rough=0.4)
     m.material("Mat_RocketFin", "Color(0.9, 0.9, 0.95, 1)", rough=0.4)
     P = {"floor": "Mat_Snow", "wall": "Mat_Logs", "trim": "Mat_Wood", "pillar": "Mat_Logs",
@@ -2200,12 +2337,17 @@ def build_snowdin_delivery():
     spawn_room(m, 62, 40, 0, "red", 2, P, y=6)
     spawn_room(m, 88, -26, 90, "red", 9, P, y=10)
 
-    # stage A: the forest floor and the sentry station
+    # stage A: the forest floor, the BLUE spawn in the pines, and the sentry
+    # station where the trees give way to town.
     m.block("SentryStation", -78, -72, -6, -2, 0, 2.2, "Mat_Wood")
     m.d_box("SentryRoof", (7, 0.3, 5), (-75, 3.4, -4), "Mat_Roof")
+    m.d_box("SentrySnow", (7.1, 0.16, 5.1), (-75, 3.62, -4), "Mat_SnowCap")
     m.box("Crate", (3, 2, 3), (-72, 1.0, 20), "Mat_Wood")
-    for x, z in [(-80, 26), (-56, 28), (-58, -20), (-84, -22), (-70, 42), (-90, -40), (-52, -40)]:
-        pine(m, x, z, 1.0)
+    for x, z in [(-98, -36), (-90, 30), (-82, -46), (-80, 44), (-70, -46), (-66, 44),
+                 (-56, 34), (-56, -46), (-46, 44), (-90, -46), (-100, 0)]:
+        pine(m, x, z, 1.05)
+    pine(m, -88, 26, 1.5)
+    snow_sign(m, -80, 0.0, 0.0, yaw=90)
     # Papyrus's house on the town level, roof reachable from behind
     m.block("PapyrusHouse", -40, -28, 20, 30, 3, 8, "Mat_Brick")
     m.d_box("PapyrusRoof", (13, 0.4, 11), (-34, 8.3, 25), "Mat_Roof")
@@ -2225,15 +2367,19 @@ def build_snowdin_delivery():
     for x, z in [(34, 46), (46, -44), (80, 30), (92, 40), (74, 44)]:
         pine(m, x, z, 0.9, base=6)
 
-    # D: the rocket on the silo
+    # D: the town square on the terrace, and the Gyftmas tree the cart is
+    # delivering to.
     m.block("SiloLip", 58.5, 59.5, -34, -24, 10, 11.2, "Mat_Brick")
-    m.d_cyl("Rocket", 2.2, 14, (88, 17, -12), "Mat_Rocket", segments=16)
-    m.d_cyl("RocketNose", 2.2, 3.5, (88, 25.7, -12), "Mat_RocketFin", top=0.05, segments=16)
-    for k in range(4):
-        a = math.radians(k * 90)
-        m.d_box("RocketFin", (0.3, 3, 2.2), (88 + math.cos(a) * 2.6, 11.5, -12 + math.sin(a) * 2.6),
-                "Mat_RocketFin", rot=(0, -k * 90, 0))
-    m.omni("RocketLight", (84, 14, -12), "Color(1, 0.85, 0.6, 1)", 2.2, 20)
+    m.block("TownHouse", 61, 71, -36, -24, 10, 15.5, "Mat_Logs")
+    m.d_box("TownHouseRoof", (11, 0.5, 13), (66, 15.75, -30), "Mat_Roof")
+    m.d_box("TownHouseSnow", (11.2, 0.16, 13.2), (66, 16.05, -30), "Mat_SnowCap")
+    m.d_box("TownHouseWindow", (6.0, 1.4, 0.2), (66, 13.6, -23.85), "Mat_Window")
+    m.d_box("TownSquare", (32, 0.06, 28), (80, 10.03, -12), "Mat_Wood")
+    gift_tree(m, 88, 10.0, -12, s=1.1)
+    gift_pile(m, 88, 10.0, -12, count=9, spread=7.0, seed=11)
+    for x, z in [(74, -36), (60, 6), (72, 30)]:
+        snow_lamp(m, x, 10.0, z)
+    m.omni("TownTreeLight", (86, 15, -12), "Color(1, 0.9, 0.65, 1)", 2.4, 20)
 
     m.pickup("determination", -20, -8, 8.2)
     m.pickup("sea_tea", -34, 25, 8)
