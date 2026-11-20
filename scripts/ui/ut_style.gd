@@ -174,6 +174,22 @@ static func set_soul_text(button: Button, text: String) -> void:
 	button.set_meta(&"ut_text", text)
 	button.text = text
 
+## Puts the mouse cursor on a control, once this frame's layout has settled.
+## Hovering is what highlights a row in these menus, so dragging the pointer
+## from one list to the next button re-picks whatever it crosses on the way;
+## jumping straight there is what keeps a click from changing something else.
+## Keyboards and pads are unaffected - the caller has already focused the
+## control, so Enter / A goes to the same place.
+static func warp_to(control: Control) -> void:
+	if not is_instance_valid(control) or not control.is_inside_tree():
+		return
+	var tree := control.get_tree()
+	if tree == null:
+		return
+	tree.process_frame.connect(func() -> void:
+		if is_instance_valid(control) and control.is_inside_tree() and control.is_visible_in_tree():
+			Input.warp_mouse(control.get_global_rect().get_center()), CONNECT_ONE_SHOT)
+
 static var _heart_icon: Texture2D = null
 static var _blank_icon: ImageTexture = null
 ## The SOUL sprite cut from replacementassets/sprites/humansouls.png by

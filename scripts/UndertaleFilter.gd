@@ -57,6 +57,8 @@ static func _tune(material: ShaderMaterial, post: Dictionary) -> void:
 	material.set_shader_parameter(&"outline", float(post.get("outline", 1.0)))
 	material.set_shader_parameter(&"outline_width", float(post.get("outline_width", 1.0)))
 	material.set_shader_parameter(&"outline_sensitivity", float(post.get("outline_sensitivity", 0.20)))
+	material.set_shader_parameter(&"rim_only", float(post.get("rim_only", 1.0)))
+	material.set_shader_parameter(&"rim_radius", float(post.get("rim_radius", 3.0)))
 	material.set_shader_parameter(&"band_ink", float(post.get("band_ink", 0.12)))
 	material.set_shader_parameter(&"grain", float(post.get("grain", 0.005)))
 	material.set_shader_parameter(&"vignette", float(post.get("vignette", 0.12)))

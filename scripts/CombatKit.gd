@@ -1048,21 +1048,23 @@ static func _asriel_blasters(e, dir: Vector3, point: Vector3, dps: float,
 		var origin: Vector3 = e.global_position + right * side * s + Vector3.UP * chest
 		_beam_at(e, origin, _aim_toward(e, origin, dir, point), dps * 0.5, duration, reach)
 
-## Sans: the bone slides in flat from alternating sides instead of flying
-## straight out of his hand, so consecutive shots cross from left and right.
+## Sans: the bone slides in from alternating sides instead of flying straight out
+## of his hand, so consecutive shots cross from left and right. It is aimed at
+## the crosshair point in full, height included: it used to be flattened to the
+## caster's waistline, so a shot at anyone on a ledge sailed straight past them.
 static func _side_bone(e, dir: Vector3, point: Vector3, reach: float) -> void:
 	var right := _flat_right(e)
 	var side: float = -float(e.kit_state.get("bone_side", 1.0))
 	e.kit_state["bone_side"] = side
 	var origin: Vector3 = e.global_position + right * side * e.class_data.param("bone_side", 1.2) \
 			+ Vector3.UP * e.class_data.param("bone_height", 0.45)
-	var flat := Vector3(point.x - origin.x, 0.0, point.z - origin.z)
-	if flat.length() < 1.0:
-		flat = Vector3(dir.x, 0.0, dir.z)
-	if flat.length() < 0.01:
-		flat = _flat_forward(e)
-	flat = flat.normalized()
-	var bone = _shoot_from(e, _shot_scene(e), origin, flat, e.class_data.primary_projectile_speed,
+	var aim: Vector3 = point - origin
+	if aim.length() < 1.0:
+		aim = dir
+	if aim.length() < 0.01:
+		aim = _flat_forward(e)
+	aim = aim.normalized()
+	var bone = _shoot_from(e, _shot_scene(e), origin, aim, e.class_data.primary_projectile_speed,
 		e.class_data.primary_damage, reach, 1.2, &"karma", e.class_data.param("karma_dps", 2.6))
 	if bone != null:
 		# Barrel roll: locked to the flight path, but turning, so it reads as a

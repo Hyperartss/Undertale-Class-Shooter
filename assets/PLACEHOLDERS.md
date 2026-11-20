@@ -24,9 +24,9 @@ the old procedural gradient instead. Re-run
 Over the frame sits the Undertale look
 (`assets/shaders/undertale_look.gdshader`, installed by
 `scripts/UndertaleFilter.gd`): warm paper grade, value-banded fills and ink
-outlines drawn from colour and brightness edges in the frame, plus band edges
-for contours. Its palette, band count, outline width, grain and vignette are
-per biome under `LOOKS[biome].post`.
+rims drawn from colour and brightness edges in the frame, inked on the darker
+side of each border only. Its palette, band count, outline width, grain and
+vignette are per biome under `LOOKS[biome].post`.
 
 ### Giving a map its own sky
 Drop another 2:1 panorama at `assets/sky/my_biome.png` and set

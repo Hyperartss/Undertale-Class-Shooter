@@ -40,6 +40,13 @@ uniform float lift : hint_range(0.0, 0.5) = 0.12;
 uniform float outline : hint_range(0.0, 1.0) = 1.0;
 uniform float outline_width : hint_range(0.5, 4.0) = 1.0;
 uniform float outline_sensitivity : hint_range(0.01, 0.5) = 0.20;
+// 1 = ink only the darker side of a border, so each shape gets a rim on its own
+// edge; 0 = ink both sides, which reads as a line straddling the border.
+uniform float rim_only : hint_range(0.0, 1.0) = 1.0;
+// How far out (in outline widths) the darker side of a border is judged from.
+// One pixel is too close: on an antialiased silhouette the shape's own edge
+// pixel is itself a blend, so the comparison needs to reach past the edge.
+uniform float rim_radius : hint_range(1.0, 6.0) = 3.0;
 uniform float band_ink : hint_range(0.0, 1.0) = 0.12;
 uniform float grain : hint_range(0.0, 0.2) = 0.005;
 uniform float vignette : hint_range(0.0, 1.0) = 0.12;
@@ -113,12 +120,28 @@ void fragment() {
 		float edge = max(diff, lum_diff * 1.35);
 		edge = smoothstep(outline_sensitivity, outline_sensitivity * 2.2, edge);
 
+		// Rim: of the two sides of a border only the darker one is inked, so the
+		// stroke lands on the shape's own edge instead of splitting into a band
+		// that runs half into the background. Width and rim side are measured
+		// separately: the ink is thin, the "which side is outside" test looks
+		// further out so antialiased edges cannot fool it.
+		vec2 ro = o * rim_radius;
+		float far_l = (luma(textureLod(screen_tex, uv + vec2(ro.x, 0.0), 0.0).rgb)
+				+ luma(textureLod(screen_tex, uv - vec2(ro.x, 0.0), 0.0).rgb)
+				+ luma(textureLod(screen_tex, uv + vec2(0.0, ro.y), 0.0).rgb)
+				+ luma(textureLod(screen_tex, uv - vec2(0.0, ro.y), 0.0).rgb)) * 0.25;
+		float rim_side = mix(1.0, smoothstep(-0.01, 0.07, far_l - l), rim_only);
+
 		// Band edge: where the value steps from one band to the next, so
 		// graded surfaces get a drawn contour instead of a smooth falloff.
 		float b0 = band_of(orig);
 		float band_jump = max(max(abs(band_of(e1) - b0), abs(band_of(e2) - b0)),
 				max(abs(band_of(e3) - b0), abs(band_of(e4) - b0)));
 		edge = max(edge, smoothstep(0.5 / steps, 1.5 / steps, band_jump) * band_ink);
+
+		// Both terms are rim-limited, so surfaces keep their texture and only
+		// the border between two different things is drawn.
+		edge *= rim_side;
 
 		c = mix(c, ink, clamp(edge, 0.0, 1.0) * outline * 0.95);
 	}

@@ -64,7 +64,8 @@ const BASE := {
 		"ink": Color(0.10, 0.07, 0.06), "paper": Color(1.0, 0.94, 0.82),
 		"warmth": 0.18, "steps": 7.0, "dither": 0.05,
 		"saturation": 1.06, "contrast": 1.0, "lift": 0.12,
-		"outline": 1.0, "outline_width": 1.0, "outline_sensitivity": 0.20, "band_ink": 0.12,
+		"outline": 1.0, "outline_width": 1.0, "outline_sensitivity": 0.20, "rim_only": 1.0,
+		"rim_radius": 3.0, "band_ink": 0.12,
 		"grain": 0.005, "vignette": 0.12, "strength": 1.0,
 	},
 }

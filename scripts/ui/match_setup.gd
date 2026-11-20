@@ -203,6 +203,9 @@ func _pick_map(i: int) -> void:
 	Settings.map_id = _shown[i]["id"]
 	Settings.save_settings()
 	_go.grab_focus()
+	# Send the cursor to the button that carries on to the fight, instead of
+	# leaving it over the list where the next press could pick another area.
+	UTStyle.warp_to(_go)
 
 func _row_input(event: InputEvent, key: String) -> void:
 	if event.is_action_pressed(&"ui_left"):

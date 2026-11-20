@@ -1,7 +1,7 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1795156123
+::res://::1795194065
 icon.svg::CompressedTexture2D::2275832317636843868::1791788559::1792463647::1::::<><><>0<>0<>2e21ea199abe80982c06a8d996b205ba<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
-README.md::TextFile::-1::1795154450::0::1::::<><><>0<>0<><>::
+README.md::TextFile::-1::1795193698::0::1::::<><><>0<>0<><>::
 ::res://_shots/::1795154438
 12_idle.png::CompressedTexture2D::4075727079365887323::1792469017::1792469151::1::::<><><>0<>0<>1a1e639367a1bdc70955aa4d7c14a071<>res://.godot/imported/12_idle.png-5b5c15445b5d1ecbe863f19446f1a9ca.ctex::
 13_walk.png::CompressedTexture2D::6864837157134910738::1792469018::1792469151::1::::<><><>0<>0<>12fe8685ebe08ada3f08cf5d249a8177<>res://.godot/imported/13_walk.png-a48317fdd3fbaebeb0c6cd193e5364cf.ctex::
@@ -38,7 +38,7 @@ map_view.gd::GDScript::1507645699732801770::1795069648::0::1::::<>Control<><>0<>
 plugin.cfg::TextFile::-1::1795067512::0::1::::<><><>0<>0<><>::
 plugin.gd::GDScript::3462048276220922927::1795067512::0::1::::<>EditorPlugin<><>0<>1<><>::
 ::res://assets/::1795150111
-PLACEHOLDERS.md::TextFile::-1::1795151296::0::1::::<><><>0<>0<><>::
+PLACEHOLDERS.md::TextFile::-1::1795193698::0::1::::<><><>0<>0<><>::
 ::res://assets/3DModels/::1792441911
 ::res://assets/3DModels/Characters/::1793917163
 ::res://assets/3DModels/Characters/Asgore 1.0/::1793911213
@@ -540,7 +540,7 @@ hit_spark.gdshader::Shader::995346131706489050::1791918813::0::1::::<><><>0<>0<>
 player_dissolve.gdshader::Shader::6763150384651500176::1791924022::0::1::::<><><>0<>0<><>::
 projectile.gdshader::Shader::8502176572366454296::1791918816::0::1::::<><><>0<>0<><>::
 spawn_glow.gdshader::Shader::6300694757874183396::1791918816::0::1::::<><><>0<>0<><>::
-undertale_look.gdshader::Shader::7681068265084135449::1795152385::0::1::::<><><>0<>0<><>::
+undertale_look.gdshader::Shader::7681068265084135449::1795193842::0::1::::<><><>0<>0<><>::
 ::res://assets/sky/::1795151169
 hotland.png::CompressedTexture2D::7509112511978072315::1795151159::1795151169::1::::<><><>0<>0<>b8f2ed271f36c04cff7cf30a0ee24f15<>res://.godot/imported/hotland.png-cbbca4760df59cfc9335c594a5a30c46.ctex::
 judgement.png::CompressedTexture2D::1424780658823211282::1795151164::1795151169::1::::<><><>0<>0<>7bf785e2b6160967f99bbe5928153489<>res://.godot/imported/judgement.png-7efc69a99769d6c8d145480253047c50.ctex::
@@ -3729,12 +3729,12 @@ results_screen.tscn::PackedScene::-1::1791918764::0::1::::<><><>0<>0<><>::res://
 ::res://scripts/::1795150821
 AudioManager.gd::GDScript::7953824684201943053::1795076754::0::1::::AudioManagerClass<>Node<><>0<>0<><>::
 BaseProjectile.gd::GDScript::4362041022471729806::1795145180::0::1::::BaseProjectile<>Area3D<><>0<>0<><>::
-BiomeLook.gd::GDScript::3312668180056941138::1795152496::0::1::::<>RefCounted<><>0<>0<><>::
+BiomeLook.gd::GDScript::3312668180056941138::1795193843::0::1::::<>RefCounted<><>0<>0<><>::
 BoneZone.gd::GDScript::82355632166309777::1793565380::0::1::::BoneZone<>Area3D<><>0<>0<><>::
 ChargedBeam.gd::GDScript::2794172779438426641::1793565381::0::1::::ChargedBeam<>Node3D<><>0<>0<><>::
 ClassData.gd::GDScript::4075639148576665923::1793921981::0::1::::ClassData<>Resource<><>0<>0<><>::
 CombatEntity.gd::GDScript::7972823459884114407::1795154135::0::1::::CombatEntity<>CharacterBody3D<><>0<>0<><>::
-CombatKit.gd::GDScript::4860956893761632523::1795135641::0::1::::CombatKit<>RefCounted<><>0<>0<><>::
+CombatKit.gd::GDScript::4860956893761632523::1795157788::0::1::::CombatKit<>RefCounted<><>0<>0<><>::
 DamageNumber.gd::GDScript::5948166769987626639::1791833137::0::1::::DamageNumber<>Label3D<><>0<>0<><>::
 GameManager.gd::GDScript::60574391775509355::1795133715::0::1::::GameManagerClass<>Node<><>0<>0<><>::
 HeldItem.gd::GDScript::2852236324836225829::1795074564::0::1::::HeldItem<>Node3D<><>0<>0<><>::
@@ -3751,7 +3751,7 @@ SoulFX.gd::GDScript::2602757778528769364::1795145179::0::1::::SoulFX<>RefCounted
 SpearAnchor.gd::GDScript::3984603384165948874::1795145195::0::1::::SpearAnchor<>Node3D<><>0<>0<><>::
 SpriteFX.gd::GDScript::8012973829503107408::1795145179::0::1::::SpriteFX<>RefCounted<><>0<>0<><>::
 UIManager.gd::GDScript::4295023319941803806::1795154117::0::1::::UIManagerClass<>Node<><>0<>0<><>::
-UndertaleFilter.gd::GDScript::4375191722340906523::1795152131::0::1::::<>RefCounted<><>0<>0<><>::
+UndertaleFilter.gd::GDScript::4375191722340906523::1795193843::0::1::::<>RefCounted<><>0<>0<><>::
 ::res://scripts/ai/::1791786708
 ::res://scripts/anim/::1795062372
 anim_store.gd::GDScript::1316246675786236453::1793873904::0::1::::<>RefCounted<><>0<>0<><>::
@@ -3778,12 +3778,12 @@ ability_wheel.gd::GDScript::8622706432766572682::1793869743::0::1::::<>CanvasLay
 class_select.gd::GDScript::7090478965296657864::1795133695::0::1::::<>Control<><>0<>0<><>::
 hud.gd::GDScript::6669679406096825032::1795154145::0::1::::<>CanvasLayer<><>0<>0<><>::
 main_menu.gd::GDScript::2990113377382900287::1795145193::0::1::::<>Control<><>0<>0<><>::
-match_setup.gd::GDScript::7649733955126828315::1795152166::0::1::::<>Control<><>0<>0<><>::
+match_setup.gd::GDScript::7649733955126828315::1795156524::0::1::::<>Control<><>0<>0<><>::
 options_menu.gd::GDScript::7969346065855250493::1795127776::0::1::::<>Control<><>0<>0<><>::
 pause_menu.gd::GDScript::691376510532315569::1795154117::0::1::::<>Control<><>0<>0<><>::
 respawn_screen.gd::GDScript::7579674810401147476::1795133695::0::1::::<>Control<><>0<>0<><>::
 results_screen.gd::GDScript::1680906738861240900::1795132758::0::1::::<>Control<><>0<>0<><>::
-ut_style.gd::GDScript::6769597941199729794::1795154117::0::1::::<>RefCounted<><>0<>0<><>::
+ut_style.gd::GDScript::6769597941199729794::1795156523::0::1::::<>RefCounted<><>0<>0<><>::
 ::res://tests/::1795145267
 anim_test.gd::GDScript::5547865430899232446::1794684600::0::1::::<>Node<><>0<>0<><>::
 anim_test.tscn::PackedScene::-1::1791924454::0::1::::<><><>0<>0<><>::res://tests/anim_test.gd
@@ -3809,7 +3809,7 @@ smoke_test.gd::GDScript::2624625249709258173::1794684601::0::1::::<>Node<><>0<>0
 smoke_test.tscn::PackedScene::32796658203295::1791921482::0::1::::<><><>0<>0<><>::res://tests/smoke_test.gd
 soak_test.gd::GDScript::8119397401664512672::1795067505::0::1::::<>Node<><>0<>0<><>::
 soak_test.tscn::PackedScene::-1::1791921482::0::1::::<><><>0<>0<><>::res://tests/soak_test.gd
-::res://tools/::1795154569
+::res://tools/::1795193902
 anim_editor.gd::GDScript::3185128703760558763::1795117172::0::1::::<>Control<><>0<>1<><>::
 anim_editor.tscn::PackedScene::-1::1793910190::0::1::::<><><>0<>0<><>::res://tools/anim_editor.gd
 anim_gizmo.gd::GDScript::1575312288355120442::1793911734::0::1::::<>Control<><>0<>1<><>::

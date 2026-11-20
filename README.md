@@ -410,10 +410,11 @@ Over the 3D frame, under the HUD, sits one full-screen pass
 (`assets/shaders/undertale_look.gdshader`, installed per map by
 `scripts/UndertaleFilter.gd`). It does what the rips' rooms do: warm paper
 colour grade, fills flattened into a few value bands with a little dithering,
-and thin warm-black ink outlines found where neighbouring pixels differ in
+and thin warm-black ink rims found where neighbouring pixels differ in
 colour or just in brightness - silhouettes against the sky, lit walls against
-shadowed ones, texture and material borders - plus a softer contour where the
-value steps from one band to the next. (Godot 4 does not expose the depth
+shadowed ones, texture and material borders. Each border is inked on its
+darker side only (`rim_only`), so a shape gets one stroke along its own edge
+instead of a line straddling it into the background. (Godot 4 does not expose the depth
 buffer to `canvas_item` shaders, so the ink comes from the image itself.) Snowdin is cold blue
 paper, Hotland warm orange, the Judgement Hall gold - palette, band count,
 outline width, grain and vignette are per-biome in `LOOKS[biome].post`, and
