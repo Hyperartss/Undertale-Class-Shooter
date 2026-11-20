@@ -316,6 +316,7 @@ func start_match(selected_class) -> void:
 		_start_match_timer()
 
 	AudioManager.blip("loadbattle", -6.0)
+	AudioManager.play_music("res://assets/sounds/music/match.ogg", -8.0)
 	emit_signal("match_started")
 
 ## Loads the arena scene into the current scene if it isn't already there,

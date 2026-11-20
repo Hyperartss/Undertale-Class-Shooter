@@ -55,9 +55,7 @@ for `assets/sounds/music/menu.ogg`; with no file there, `play_music` is a no-op
 and the menus are silent. Drop any track there and it loops automatically.
 
 ## UI sounds
-Installed from the rip pack (`scripts/AudioManager.gd` owns the names; a missing
-file falls back to the synthesised square-wave blip, so deleting one never
-breaks the menus):
+Installed from the rip pack (`scripts/AudioManager.gd` owns the names):
 - `ui_move.wav`, `ui_select.wav`, `ui_back.wav` - menu navigation
 - `ui_setting.wav`, `ui_save.wav` - options: a toggle flips, settings are kept
 - `ui_loadbattle.wav` - a match starts (`GameManager.start_match`)
@@ -68,8 +66,8 @@ breaks the menus):
 - `jump_pad.wav`, `heal.wav`, `powerup.wav` - pads and floor pickups
 - `victory.ogg`, `defeat.ogg` - results screen
 
-Any of these can be swapped file-for-file, but keep the `ui_<kind>.wav` naming:
-`AudioManager.blip(kind)` looks the file up by kind.
+Any of these can be swapped file-for-file; a missing file falls back to the
+synthesised square-wave blip, so deleting one never breaks the menus.
 
 ## Sounds
 Installed: `victory.ogg`, `defeat.ogg`, the UI blips above, and the ability
@@ -83,7 +81,7 @@ sound wiring:
 
 | file | used by |
 | --- | --- |
-| `slash.wav` | knife, sword swipe, dash-slash, trident, Frisk's Toy Knife |
+| `slash.wav` | knife, sword swipe, dash-slash, trident, Frisk's Toy Knife and Real Knife |
 | `impact.wav` | generic melee, Asgore's break, soul slam |
 | `punch.wav` | Frisk's Tough Glove |
 | `pan.wav` | the Burnt Pan |
@@ -129,7 +127,7 @@ second name to `ABILITY_SFX`:
 | `spellcast.wav` | Asriel's sword swipe |
 | `asriel_charge.wav` | Asriel's fixed blaster charging |
 | `mtt_yeah.wav` | Mettaton's NEO |
-| `mtt_ohyes.ogg` | Mettaton's views buff |
+| `mtt_ohyes.ogg` | Mettaton's views buff (every new rating) |
 
 An effect missing from a kit's entry keeps the shared `ABILITY_SFX` file, so a
 new kit needs no audio wiring at all.

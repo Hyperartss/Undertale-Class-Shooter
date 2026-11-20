@@ -50,7 +50,7 @@ const ABILITY_SFX := {
 	&"fire_wall": [&"fire.wav", -7.0],
 	&"fire_tunnel": [&"fire.wav", -7.0],
 	&"spear": [&"spear.wav", -8.0],
-	&"spear_spikes": [&"spear.wav", -7.0],
+	&"spear_spikes": [&"spear_spikes.wav", -7.0],
 	&"spear_flurry": [&"spear.wav", -7.0],
 	&"trident": [&"slash.wav", -6.0],
 	&"break": [&"impact.wav", -4.0],
@@ -97,9 +97,9 @@ static func init_state(e) -> void:
 		"armors": ["Bandage", "Stained Apron", "Heart Locket"],
 	}
 
-## The sound pack ships character-specific takes on the same effect - Chara's
-## knife against Frisk's, Asriel's charge against Sans's, Mettaton's voice. A
-## kit listed here plays its own clip instead of the shared one above; effects
+## The pack ships character-specific takes on the same effect - Chara's knife
+## against Frisk's, Asriel's charge against Sans's, Mettaton's voice. A kit
+## listed here plays its own clip instead of the shared one above; effects
 ## missing from a kit's entry keep the shared file.
 const KIT_SFX := {
 	&"chara": {
@@ -348,6 +348,8 @@ static func _tick_mettaton(e, delta: float) -> void:
 		e.kit_state["views_buff"] = rating
 		e.heal_silent(12.0 * float(gained))
 		e.spawn_cast_ring(Color(1.0, 0.9, 0.2, 1.0), 2.0)
+		# Mettaton's own reaction to a new rating (KIT_SFX: mtt_ohyes.ogg).
+		_ability_sound(e, &"views_buff")
 		if e.is_local_player:
 			_ui_message(e, "* RATINGS UP! Damage x%.2f" % (1.0 + 0.06 * float(rating)))
 
@@ -399,6 +401,10 @@ static func _update_form_body(e) -> void:
 	var anim = e.get("animator")
 	if anim != null and is_instance_valid(anim) and anim.has_method(&"set_form"):
 		anim.set_form(e.form)
+	# The form is a different body, so the collision capsule, the hitbox and the
+	# local camera follow its height instead of staying at the base body's.
+	if e != null and is_instance_valid(e) and e.has_method(&"refresh_body_size"):
+		e.refresh_body_size()
 
 ## Damage hook. Returns the amount to apply, or -1 to cancel the hit entirely.
 ##
@@ -513,13 +519,13 @@ static func _away_from_threat(e) -> Vector3:
 		away.y = 0.0
 		if away.length() > 0.1:
 			return away.normalized()
-	return Vector3(-e.global_basis.z.x, 0.0, -e.global_basis.z.z).normalized()
+	return _flat_forward(e)
 
 ## Shared blink body: wall-aware, ground-snapped, with invincibility frames.
 static func _sans_blink(e, dir: Vector3, distance: float, invuln: float) -> void:
 	dir.y = 0.0
 	if dir.length() < 0.1:
-		dir = -e.global_basis.z
+		dir = _flat_forward(e)
 	dir = dir.normalized()
 	var to: Vector3 = e.global_position + dir * distance
 	var space = e.get_world_3d().direct_space_state
@@ -819,9 +825,23 @@ static func bot_fits(e, effect: StringName, reach: float, dist: float, on_target
 
 # ------------------------------------------------------------------ helpers
 
+## Flat right-hand vector for whoever is casting. The local player's body never
+## rotates - the camera rig carries the yaw and only the mesh is turned - so its
+## global basis points at world +X no matter where it faces. Reading the yaw the
+## body is actually drawn with keeps "to his left/right" true for both the
+## player and the bots.
+static func _flat_right(e) -> Vector3:
+	var yaw_value = e.get("yaw")
+	var yaw: float = float(yaw_value) if yaw_value != null else e.global_rotation.y
+	return Vector3(cos(yaw), 0.0, -sin(yaw))
+
+static func _flat_forward(e) -> Vector3:
+	var right := _flat_right(e)
+	return Vector3(-right.z, 0.0, right.x)
+
 static func _safe_dir(e, dir: Vector3) -> Vector3:
 	if dir.length() < 0.01:
-		return -e.global_basis.z
+		return _flat_forward(e)
 	return dir.normalized()
 
 static func _spread(dir: Vector3, degrees: float) -> Vector3:
@@ -1018,10 +1038,8 @@ static func _living_enemies(e) -> Array:
 ## point. Damage is split between them, so the pair hits as hard as one blaster.
 static func _asriel_blasters(e, dir: Vector3, point: Vector3, dps: float,
 		duration: float, reach: float) -> void:
-	var right: Vector3 = e.global_basis.x
-	right.y = 0.0
-	right = right.normalized() if right.length() > 0.01 else Vector3.RIGHT
-	var chest: float = clampf(float(e.class_data.get("rigged_height")) * 0.55, 0.8, 2.2)
+	var right := _flat_right(e)
+	var chest: float = clampf(float(e.class_data.get("rigged_height")) * 0.62, 0.9, 2.3)
 	var side: float = e.class_data.param("blaster_side", 1.6)
 	for s in [-1.0, 1.0]:
 		var origin: Vector3 = e.global_position + right * side * s + Vector3.UP * chest
@@ -1030,9 +1048,7 @@ static func _asriel_blasters(e, dir: Vector3, point: Vector3, dps: float,
 ## Sans: the bone slides in flat from alternating sides instead of flying
 ## straight out of his hand, so consecutive shots cross from left and right.
 static func _side_bone(e, dir: Vector3, point: Vector3, reach: float) -> void:
-	var right: Vector3 = e.global_basis.x
-	right.y = 0.0
-	right = right.normalized() if right.length() > 0.01 else Vector3.RIGHT
+	var right := _flat_right(e)
 	var side: float = -float(e.kit_state.get("bone_side", 1.0))
 	e.kit_state["bone_side"] = side
 	var origin: Vector3 = e.global_position + right * side * e.class_data.param("bone_side", 1.2) \
@@ -1041,7 +1057,7 @@ static func _side_bone(e, dir: Vector3, point: Vector3, reach: float) -> void:
 	if flat.length() < 1.0:
 		flat = Vector3(dir.x, 0.0, dir.z)
 	if flat.length() < 0.01:
-		flat = -e.global_basis.z
+		flat = _flat_forward(e)
 	flat = flat.normalized()
 	var bone = _shoot_from(e, _shot_scene(e), origin, flat, e.class_data.primary_projectile_speed,
 		e.class_data.primary_damage, reach, 1.2, &"karma", e.class_data.param("karma_dps", 2.6))

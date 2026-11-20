@@ -105,7 +105,16 @@ func _ready() -> void:
 		var file: String = String(CombatKit.ABILITY_SFX[effect][0])
 		if not ResourceLoader.exists("res://assets/sounds/abilities/" + file):
 			missing_sfx.append(file)
-	_check("every ability sound exists (%d effects)" % CombatKit.ABILITY_SFX.size(),
+	# Per-fighter takes are picked by kit, not by effect, so they need their own
+	# sweep: a dropped .import leaves the file on disk but ResourceLoader can't
+	# see it, which is exactly how they stayed silent before.
+	for kit in CombatKit.KIT_SFX:
+		for effect in CombatKit.KIT_SFX[kit]:
+			var file: String = String(CombatKit.KIT_SFX[kit][effect][0])
+			if not ResourceLoader.exists("res://assets/sounds/abilities/" + file):
+				missing_sfx.append("%s/%s" % [kit, file])
+	_check("every ability and per-fighter sound exists (%d effects, %d kit clips)"
+			% [CombatKit.ABILITY_SFX.size(), CombatKit.KIT_SFX.size()],
 		missing_sfx.is_empty())
 	if not missing_sfx.is_empty():
 		print("     missing: ", missing_sfx)

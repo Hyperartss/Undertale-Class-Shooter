@@ -205,6 +205,15 @@ Toriel's 2.90 m), and the stage scales each body to it against one fixed
 camera. The same values are the fighters' `rigged_height`, so a match builds
 each body at the size the select screen shows.
 
+A match builds collision, the damageable hitbox and the third-person camera
+from that same number (`CombatEntity.body_height()`): the collision capsule
+spans the body, the hitbox capsule covers it from the feet to the head, and the
+local camera pivot sits at eye level (`0.9 x` height, 1.45-2.9 m) with the
+spring arm standing a little further back for bigger bodies. So a 2.9 m Asriel
+is filmed and hit as a 2.9 m fighter, not from the waist. A transformation
+(NEO, OMEGA, UNDYING) resizes all three to its `form_heights` entry, and back
+when it ends.
+
 Kits and their passives live in `scripts/CombatKit.gd`. Every ability is cast
 through `CombatKit.cast(entity, slot, aim, point, target)`, so players and bots
 run the same code. Generic effect types (`dash`, `teleport`, `bone_zone`,

@@ -83,10 +83,22 @@ func initialize(class_data: ClassData, is_local: bool) -> void:
 		# Spring arm must not collide with our own capsule.
 		spring_arm.add_excluded_object(get_rid())
 
+## Eye level and stand-off follow the body's chart height, so a tall fighter is
+## not filmed from the waist and a short one is not filmed from above. 1.8 m
+## keeps the old framing exactly (1.62 m / 2.3 m). A transformation (NEO, OMEGA)
+## changes the height; CombatKit calls this again through refresh_body_size().
+func apply_body_camera() -> void:
+	var body := body_height()
+	third_person_height = clampf(body * 0.9, 1.45, 4.2)
+	third_person_distance = clampf(2.3 + (body - 1.8) * 0.5, 1.9, 5.5)
+	if spring_arm != null:
+		spring_arm.spring_length = third_person_distance
+	if camera_pivot != null:
+		camera_pivot.global_position = global_position + Vector3(0.0, third_person_height, 0.0)
+
 func _setup_camera() -> void:
 	camera.fov = fov
 	is_third_person = true
-	spring_arm.spring_length = third_person_distance
 	shoulder_shift = shoulder_offset * shoulder_side
 	spring_arm.position.x = shoulder_shift
 	if animator:
@@ -96,7 +108,7 @@ func _setup_camera() -> void:
 	# The pivot follows the fighter by itself (see _follow_camera), so it can
 	# trail behind instead of being bolted to the body.
 	camera_pivot.top_level = true
-	camera_pivot.global_position = global_position + Vector3(0.0, third_person_height, 0.0)
+	apply_body_camera()
 	rotation = Vector3.ZERO
 	yaw = spawn_yaw
 	pitch = 0.0

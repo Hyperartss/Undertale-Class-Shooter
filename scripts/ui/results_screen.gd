@@ -13,6 +13,8 @@ var _game_over_art: TextureRect = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# The match track stops so the win/lose jingle is heard on its own.
+	AudioManager.stop_music()
 	rematch_button.pressed.connect(_on_rematch.bind())
 	menu_button.pressed.connect(_on_menu.bind())
 	InputManager.set_mouse_capture(false)

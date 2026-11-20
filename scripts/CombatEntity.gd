@@ -171,10 +171,39 @@ func initialize(class_data, is_local: bool) -> void:
 	if not GameManager.entity_spawned.is_connected(_on_entity_spawned):
 		GameManager.entity_spawned.connect(_on_entity_spawned)
 
+## Chart height of the body currently worn, in metres (the same number the
+## select stage scales to). Collision, the damageable hitbox and the local
+## camera are all built from it, so a 3 m fighter collides, is hit and is filmed
+## as a 3 m fighter. A transformation reports its own height (NEO, OMEGA,
+## UNDYING) because the animator wears that body instead.
+func body_height() -> float:
+	var h := 1.8
+	if class_data != null:
+		h = float(class_data.get("rigged_height"))
+		if form != &"":
+			var heights = class_data.get("form_heights")
+			if heights is Dictionary and heights.has(form):
+				h = float(heights[form])
+	return clampf(h, 0.6, 6.5)
+
+## Rebuilds collision, the damageable hitbox and the local camera around the
+## current body height. CombatKit calls this whenever a transformation starts
+## or ends, since the drawn body (and therefore the fighter's size) changed.
+func refresh_body_size() -> void:
+	if collision_shape == null or hitbox_area == null:
+		return
+	_setup_collision()
+	_setup_hitbox()
+	if is_local_player and has_method(&"apply_body_camera"):
+		call(&"apply_body_camera")
+
 func _setup_collision() -> void:
+	var body := body_height()
 	var capsule = CapsuleShape3D.new()
-	capsule.radius = 0.5
-	capsule.height = 1.8
+	# A body is about 0.55 m wide at 1.8 m tall; the capsule keeps that ratio
+	# (and its own rules: height must be at least twice the radius).
+	capsule.radius = clampf(0.5 * body / 1.8, 0.28, 0.85)
+	capsule.height = maxf(body, capsule.radius * 2.0 + 0.02)
 	collision_shape.shape = capsule
 	# The entity origin is at the character's feet: the model, camera pivot
 	# and every aim offset in the code are built around that. A capsule is
@@ -192,12 +221,17 @@ func _setup_hitbox() -> void:
 	hitbox_area.monitoring = false
 	hitbox_area.collision_layer = LAYER_ENTITY_HITBOX
 	hitbox_area.collision_mask = 0
-	hitbox_area.position = Vector3(0.0, 0.9, 0.0)
+	var body := body_height()
+	# The damageable capsule spans the whole body, origin at the feet, so a
+	# tall fighter can be hit in the chest and a short one is not hit over its
+	# head. Slightly wider than the collision capsule: this one is meant to be
+	# forgiving.
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = clampf(0.62 * body / 1.8, 0.45, 1.0)
+	capsule.height = maxf(body, capsule.radius * 2.0 + 0.02)
+	hitbox_area.position = Vector3(0.0, capsule.height * 0.5, 0.0)
 	var shape_node := hitbox_area.get_node_or_null(^"HitboxShape") as CollisionShape3D
 	if shape_node != null:
-		var capsule := CapsuleShape3D.new()
-		capsule.radius = 0.6
-		capsule.height = 1.9
 		shape_node.shape = capsule
 
 func _setup_local_player() -> void:
@@ -492,6 +526,8 @@ func apply_vertical(want_jump: bool, can_jump: bool, delta: float) -> bool:
 		return false
 	if want_jump and can_jump and blue_timer <= 0.0 and root_timer <= 0.0:
 		velocity.y = class_data.jump_velocity
+		AudioManager.play_sfx_at("res://assets/sounds/jump.wav", self, -14.0,
+			randf_range(0.97, 1.05))
 		return true
 	if _grounded():
 		velocity.y = 0.0
@@ -539,7 +575,8 @@ func melee_sweep(dir: Vector3, reach: float, damage: float, once_per_target: boo
 	if dir.length() < 0.01:
 		dir = -global_basis.z
 	dir = dir.normalized()
-	var chest := global_position + Vector3.UP * 1.0
+	var chest_scale := body_height() * 0.55
+	var chest := global_position + Vector3.UP * chest_scale
 	var space := get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
@@ -570,7 +607,10 @@ func melee_sweep(dir: Vector3, reach: float, damage: float, once_per_target: boo
 				continue
 			_melee_hits.append(target.get_instance_id())
 		# no hitting through walls
-		var ray := PhysicsRayQueryParameters3D.create(chest, target.global_position + Vector3.UP * 1.0)
+		var target_chest: float = 1.0
+		if target.has_method(&"body_height"):
+			target_chest = target.body_height() * 0.55
+		var ray := PhysicsRayQueryParameters3D.create(chest, target.global_position + Vector3.UP * target_chest)
 		ray.collision_mask = LAYER_WORLD
 		ray.exclude = [get_rid(), target.get_rid()]
 		if not space.intersect_ray(ray).is_empty():
@@ -621,6 +661,7 @@ func _update_footsteps(delta: float) -> void:
 	var grounded := is_on_floor()
 	if grounded and not _was_on_floor and not is_dead:
 		SoulFX.puff(global_position + Vector3.UP * 0.05, class_data.soul_color, 8, 0.42)
+		AudioManager.play_sfx_at("res://assets/sounds/land.wav", self, -12.0)
 		if is_local_player and has_method(&"add_shake"):
 			call(&"add_shake", 0.12)
 	_was_on_floor = grounded
@@ -635,6 +676,8 @@ func _update_footsteps(delta: float) -> void:
 	if _step_timer <= 0.0:
 		_step_timer = 0.40
 		SoulFX.puff(global_position + Vector3.UP * 0.02, class_data.soul_color, 3, 0.22)
+		AudioManager.play_sfx_at("res://assets/sounds/step.wav", self, -17.0,
+			randf_range(0.92, 1.08))
 
 func _update_cooldowns(delta: float) -> void:
 	if not primary_ready:
