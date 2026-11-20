@@ -120,12 +120,31 @@ func _on_body_entered(body: Node3D) -> void:
 	queue_free()
 
 ## Undyne's spears stay in the wall they hit (see CombatEntity.embed_spear).
-## Every shot asks; only her kit leaves anything behind.
+## Every shot asks; only her kit leaves anything behind, and only a wall holds
+## one - the surface normal says whether this was a wall or a floor.
 func _embed() -> void:
 	if source_entity == null or not is_instance_valid(source_entity):
 		return
 	if source_entity.has_method(&"embed_spear"):
-		source_entity.embed_spear(global_position, direction, model_scene, model_length)
+		source_entity.embed_spear(global_position, direction, model_scene, model_length,
+			_surface_normal())
+
+## Outward normal of the face this shot just hit. Shots move in straight steps,
+## so a short ray back along the flight path finds the surface they landed on;
+## with no hit to read, the flight direction stands in for it.
+func _surface_normal() -> Vector3:
+	if not is_inside_tree():
+		return -direction
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(global_position - direction * 2.5,
+			global_position + direction * 0.25)
+	q.collision_mask = 1 << 0  # world (LAYER_WORLD in CombatEntity.gd)
+	if source_entity != null and is_instance_valid(source_entity) and source_entity is CollisionObject3D:
+		q.exclude = [source_entity.get_rid()]
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return -direction
+	return hit.normal
 
 ## Hook for subclasses (explosions).
 func _on_world_hit() -> void:

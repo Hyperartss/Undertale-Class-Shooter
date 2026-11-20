@@ -45,8 +45,23 @@ Cut from the rip sheets in `replacementassets/sprites/` by `tools/cut_sprites.py
 
 The room sheets (`ruins`, `snowdin`, `waterfall`, `hotland`, `core`, `newhome`)
 are 2D room paintings, not tile atlases, and the effect/button sheets are hand
-labelled: each frame would have to be picked by hand, so they are not cut
-automatically and nothing references them yet.
+labelled: each frame has to be picked by hand. `tools/slice_sheets.py` splits
+every sheet into `assets/sprites/<sheet>/` with a `manifest.json` of rects, and
+the pieces the game uses are referenced by path from `scripts/SpriteFX.gd`:
+
+| sprite | used for |
+| --- | --- |
+| `attackeffects/attackeffects_047.png` | every hit impact (`SoulFX.impact`), tinted with the fighter's SOUL colour |
+| `attackeffects/attackeffects_078.png` | the same burst, large, for heavy blows (`strong`) |
+| `attackeffects/attackeffects_048.png` | the red streak along a melee swing (`CombatEntity.melee_sweep`) |
+| `assets/ui/souls/red.png` | the title screen SOUL and the SOUL that shatters on death |
+
+Those are billboards: `SpriteFX.sprite()` sizes by metres, tints white art, and
+`SpriteFX.fade()` drifts and frees. The remaining sheets are unwired because
+each use needs a hand-picked frame: the button sheet has FIGHT/ACT/ITEM/MERCY
+in English and Japanese (the menus are text with a SOUL cursor), the room
+paintings are whole rooms rather than tiles, and the damage-number digits are
+black-on-white panels that would need inverting to read on a dark arena.
 
 ## Music
 None installed, on purpose: the rip pack only has ambience loops and SFX, and

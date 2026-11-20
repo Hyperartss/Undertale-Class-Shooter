@@ -272,8 +272,9 @@ your next life (the respawn screen says so), and if nobody else is left in the
 match — no players and no living bots — you can swap on the spot. The roster
 opens over a frozen match, so the countdown waits for you.
 
-Undyne's spears stick: a spear that hits a wall or the floor stays there for
-12 s (at most 12 at once) with a cyan glow on its butt. Get within 9 m of one
+Undyne's spears stick in walls: a spear that hits one stays there for 12 s (at
+most 12 at once) with a cyan glow on its butt, while a spear that hits the floor
+or a ceiling shatters like any other shot. Get within 9 m of one
 with a clear line to it and press E to yank yourself onto the shaft; you hang
 for up to 1.5 s, then jump (or press E again) to fling yourself off wherever
 you are looking — pitch included: look up to launch high, look down to dive,
@@ -821,6 +822,12 @@ Assets (see `assets/PLACEHOLDERS.md`) - the game runs without these:
 - [x] Sounds and music (`assets/sounds/`, `assets/sounds/music/`): UI blips,
       pads, pickups, victory/defeat and per-ability/item sounds are real files
       now. No music track ships (the pack has none); the title screen is silent.
+- [x] In-game effect art from the sliced sheets (`scripts/SpriteFX.gd`): the
+      four-point hit spark (`attackeffects_047`), the big star burst (`_078`),
+      the knife streak (`_048`) along melee swings, and the real 20x16 SOUL for
+      the title screen and the death shatter. The rest of the hand-labelled
+      sheets (buttons, room paintings, damage-number digits) still need one
+      sprite picked per use, so they are not wired yet.
 - [x] SOUL sprite and GAME OVER art, cut by `tools/cut_sprites.py` into
       `assets/ui/`. The room and effect sheets in `replacementassets/` are
       hand-labelled rips with no frame table, so `tools/slice_sheets.py` finds

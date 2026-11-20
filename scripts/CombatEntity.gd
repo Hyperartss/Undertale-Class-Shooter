@@ -619,6 +619,11 @@ func melee_sweep(dir: Vector3, reach: float, damage: float, once_per_target: boo
 		if hit_kind != &"" and target.has_method(&"apply_hit_effect"):
 			target.apply_hit_effect(hit_kind, hit_value, self)
 		hits += 1
+	# Undertale's own knife streak along the swing. Skipped for the dash slash,
+	# which runs every frame of the dash and would stack a trail of them.
+	if hits > 0 and not once_per_target:
+		var swing: Color = class_data.soul_color if class_data != null else Color.WHITE
+		SpriteFX.slash(chest + dir * maxf(reach * 0.6, 1.0), Color.WHITE.lerp(swing, 0.35))
 	if hits > 0 and is_local_player:
 		_on_melee_hit_confirm()
 	return hits
@@ -1112,12 +1117,23 @@ func _launch_projectile(scene: PackedScene, origin: Vector3, dir: Vector3, speed
 ## How many stuck spears one map keeps at once; the oldest gives way.
 const SPEAR_ANCHOR_LIMIT: int = 12
 
+## How far off vertical a surface's normal may be and still hold a spear: in
+## other words, walls only. A floor or ceiling is too flat to keep one.
+const SPEAR_WALL_NORMAL_LIMIT: float = 0.6
+
 ## Undyne's spears stay where they hit instead of vanishing, and the stuck
 ## spear is a grapple point she can pull herself onto and fling off (see the
 ## spear grapple in scripts/entities/player.gd). Every kit's projectiles ask;
-## only her spears leave an anchor behind.
-func embed_spear(at: Vector3, dir: Vector3, scene: PackedScene, length: float) -> void:
+## only her spears leave an anchor behind, and only in a wall - a spear that
+## hits the floor or a ceiling shatters like any other shot.
+func embed_spear(at: Vector3, dir: Vector3, scene: PackedScene, length: float,
+		normal: Vector3 = Vector3.DOWN) -> void:
 	if class_data == null or StringName(class_data.get("kit")) != &"undyne":
+		return
+	# No surface information counts as flat ground: an older caller must not be
+	# able to leave spears stuck in the floor.
+	var surface: Vector3 = normal.normalized() if normal.length() > 0.01 else Vector3.DOWN
+	if absf(surface.y) >= SPEAR_WALL_NORMAL_LIMIT:
 		return
 	var stuck := get_tree().get_nodes_in_group(&"spear_anchors")
 	if stuck.size() >= SPEAR_ANCHOR_LIMIT:

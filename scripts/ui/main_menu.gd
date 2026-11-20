@@ -25,6 +25,7 @@ var _tip_index: int = 0
 var _tip_chars: float = 0.0
 var _tip_hold: float = 0.0
 var _soul: Control = null
+var _soul_tex: Texture2D = null
 var _time: float = 0.0
 var _stars: Array = []
 
@@ -135,9 +136,20 @@ func _draw() -> void:
 		var p: Vector2 = s[0] * size
 		draw_rect(Rect2(p, Vector2(2, 2) * s[1] * 1.5), Color(1, 1, 1, a * s[1]))
 
+## The REAL 20x16 menu SOUL cut from the rip sheet (tools/cut_sprites.py), falling
+## back to a drawn heart if the art is missing.
+const SOUL_PATH := "res://assets/ui/souls/red.png"
+
 func _draw_soul() -> void:
 	var c := Vector2(_soul.size.x * 0.5, _soul.size.y * 0.5 + sin(_time * 2.0) * 6.0)
 	var s := 1.6 + sin(_time * 4.0) * 0.06
+	if _soul_tex == null:
+		_soul_tex = load(SOUL_PATH) as Texture2D
+	if _soul_tex != null:
+		var w := 44.0 * s
+		var h := w * float(_soul_tex.get_height()) / float(_soul_tex.get_width())
+		_soul.draw_texture_rect(_soul_tex, Rect2(c - Vector2(w, h) * 0.5, Vector2(w, h)), false)
+		return
 	draw_heart(_soul, c, 22.0 * s, UTStyle.RED)
 
 ## A pixel-ish heart polygon, shared by the menus.

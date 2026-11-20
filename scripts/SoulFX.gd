@@ -5,6 +5,7 @@ class_name SoulFX
 ##   shatter() - the SOUL breaks in two, then bursts into shards (on death)
 ##   ring()    - an expanding coloured ring on the floor (casts, heals)
 ##   heart_mesh() - a flat heart, shared by the HUD-less 3D effects
+##   impact()  - Undertale's own spark art (see scripts/SpriteFX.gd)
 ##
 ## Everything here self-frees; callers only pass a node that is inside the
 ## tree so the effect can find the current scene.
@@ -85,25 +86,25 @@ static func shatter(from: Node, pos: Vector3, color: Color) -> void:
 	scene.add_child(root)
 	root.global_position = pos
 
-	var mat := _material(color)
-	var whole := MeshInstance3D.new()
-	whole.mesh = heart_mesh()
-	whole.material_override = mat
-	whole.scale = Vector3.ONE * 0.5
+	# The real 20x16 SOUL art, split down the middle for the crack.
+	var tex := SpriteFX.texture(SpriteFX.SOUL)
+	if tex == null:
+		return
+	var half_w := float(tex.get_width()) * 0.5
+	var whole := SpriteFX.sprite_node(SpriteFX.SOUL, 0.55, color)
+	whole.scale = Vector3.ONE * 0.6
 	root.add_child(whole)
 
-	var halves: Array[MeshInstance3D] = []
+	var halves: Array[Sprite3D] = []
 	for i in 2:
-		var h := MeshInstance3D.new()
-		h.mesh = _half_meshes()[i]
-		h.material_override = mat
+		var region := Rect2(half_w * float(i), 0.0, half_w, float(tex.get_height()))
+		var h := SpriteFX.sprite_node(SpriteFX.SOUL, 0.55, color, region)
 		h.visible = false
-		h.scale = Vector3.ONE * 0.85
 		root.add_child(h)
 		halves.append(h)
 
 	var tw := root.create_tween()
-	tw.tween_property(whole, "scale", Vector3.ONE * 0.85, 0.12).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(whole, "scale", Vector3.ONE, 0.12).set_trans(Tween.TRANS_BACK)
 	tw.tween_interval(0.25)
 	tw.tween_callback(func() -> void:
 		whole.visible = false
@@ -178,40 +179,14 @@ static func puff(from_or_pos, color: Color, count: int = 5, size: float = 0.3) -
 	life.timeout.connect(root.queue_free)
 	root.add_child(life)
 
-## A sharp little burst where a hit lands. Reads as contact without the cost of
-## a full particle system per hit.
-static func impact(from_or_pos, color: Color) -> void:
-	var scene := _scene_of(from_or_pos) if from_or_pos is Node else null
-	if scene == null:
-		scene = _current_scene()
-	var pos: Vector3 = from_or_pos if from_or_pos is Vector3 else Vector3.ZERO
-	if scene == null:
+## A sharp little burst where a hit lands: Undertale's own four-point spark
+## (attackeffects_047), or the big star burst for a heavy blow. One sprite, so a
+## hit costs a quad; the tint carries the fighter's SOUL colour.
+static func impact(from_or_pos, color: Color, strong: bool = false) -> void:
+	if from_or_pos is Node and not (from_or_pos as Node).is_inside_tree():
 		return
-	var root := Node3D.new()
-	root.add_to_group(&"transient_fx")
-	scene.add_child(root)
-	root.global_position = pos
-	var mat := _material(Color(1.0, 0.95, 0.75, 0.95))
-	var accent := _material(Color(color.r, color.g, color.b, 0.9))
-	for i in 6:
-		var quad := QuadMesh.new()
-		quad.size = Vector2(0.16, 0.16)
-		quad.material = accent if i % 2 == 0 else mat
-		var mi := MeshInstance3D.new()
-		mi.mesh = quad
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(mi)
-		var angle := TAU * float(i) / 6.0 + randf_range(-0.3, 0.3)
-		var out := Vector3(sin(angle), randf_range(0.1, 0.7), cos(angle)) * randf_range(0.5, 1.1)
-		var tw := mi.create_tween()
-		tw.tween_property(mi, "position", out, 0.22).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(mi, "transparency", 1.0, 0.22)
-	var life := Timer.new()
-	life.wait_time = 0.3
-	life.one_shot = true
-	life.autostart = true
-	life.timeout.connect(root.queue_free)
-	root.add_child(life)
+	var pos: Vector3 = from_or_pos if from_or_pos is Vector3 else (from_or_pos as Node).global_position
+	SpriteFX.hit_spark(pos, Color.WHITE.lerp(color, 0.45), strong)
 
 ## A fading streak along the dash path, so a blink or chainsaw dash has
 ## direction and length instead of just a position change.

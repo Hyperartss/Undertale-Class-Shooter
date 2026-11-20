@@ -1,8 +1,9 @@
 extends Node3D
 class_name SpearAnchor
 
-## One of Undyne's spears, left standing where it hit a wall or the floor
-## instead of vanishing. It is a grapple point: see the spear grapple in
+## One of Undyne's spears, left standing where it hit a WALL instead of
+## vanishing (a spear that hits the floor or a ceiling shatters - see
+## CombatEntity.embed_spear). It is a grapple point: see the spear grapple in
 ## scripts/entities/player.gd (grab with E, fling off with jump or E again).
 
 ## How long a stuck spear stays in the world before it disappears.
