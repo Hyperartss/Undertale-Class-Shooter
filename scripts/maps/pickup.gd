@@ -1,6 +1,7 @@
 extends Area3D
 
 const ItemModels := preload("res://scripts/ItemModels.gd")
+const UTStyle := preload("res://scripts/ui/ut_style.gd")
 
 ## An item lying on the floor, Quake-style: walk over it to take it, and it
 ## comes back after a while. The items are Undertale's own. Three heal; three
@@ -51,6 +52,7 @@ const KINDS := {
 
 var available: bool = true
 var _visual: Node3D = null
+var _ring: MeshInstance3D = null
 var _time: float = 0.0
 var _respawn_left: float = 0.0
 
@@ -188,22 +190,26 @@ func _build_visual() -> Node3D:
 	if is_powerup():
 		light.light_energy = 2.4
 		light.omni_range = 7.0
-		# A floor ring marks the spot while the powerup is away, so the place
-		# to camp is readable from across the room.
-		var ring := MeshInstance3D.new()
-		var torus := TorusMesh.new()
-		torus.inner_radius = 0.95
-		torus.outer_radius = 1.1
-		torus.rings = 24
-		torus.ring_segments = 6
-		ring.mesh = torus
-		var ring_mat := StandardMaterial3D.new()
-		ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ring_mat.albedo_color = info["color"]
-		ring.material_override = ring_mat
-		ring.name = "PowerRing"
-		ring.position = Vector3(0, 0.06, 0)
-		add_child(ring)
+	# Everything worth picking up gets the same gold floor ring, so "walk over
+	# there" is one colour across the map; powerups get a wider one. A powerup
+	# ring stays lit while the item is away, marking the place to camp.
+	var torus := TorusMesh.new()
+	torus.inner_radius = 1.0 if is_powerup() else 0.55
+	torus.outer_radius = 1.14 if is_powerup() else 0.66
+	torus.rings = 24
+	torus.ring_segments = 6
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.albedo_color = Color(UTStyle.IMPORTANT.r, UTStyle.IMPORTANT.g, UTStyle.IMPORTANT.b, 0.7)
+	ring_mat.emission_enabled = true
+	ring_mat.emission = UTStyle.IMPORTANT
+	ring_mat.emission_energy_multiplier = 0.6
+	_ring = MeshInstance3D.new()
+	_ring.mesh = torus
+	_ring.material_override = ring_mat
+	_ring.name = "ItemRing"
+	_ring.position = Vector3(0, 0.06, 0)
+	add_child(_ring)
 	root.add_child(light)
 	return root
 
@@ -280,6 +286,10 @@ func _set_available(value: bool) -> void:
 	available = value
 	if _visual != null:
 		_visual.visible = value
+	# Heal items take their marker with them; a powerup's ring is left behind
+	# on purpose, so the contested spot stays readable.
+	if _ring != null:
+		_ring.visible = value or is_powerup()
 	if not value:
 		_respawn_left = float(get_info()["respawn"])
 	# A body standing on the spot when it respawns still gets it.

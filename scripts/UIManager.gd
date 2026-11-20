@@ -18,6 +18,12 @@ var current_hud: Node = null
 var current_menu: Node = null
 var _overlays: Array[Node] = []
 var _pause_menu: Node = null
+## Overlays (pause, options, respawn, results, the mid-match picker) get their
+## own layer above the HUD (layer 1). They are screen-space UI, and anything
+## left in canvas layer 0 is run through the match's UndertaleLook shader - the
+## pause menu used to come out with ink outlines for exactly that reason.
+const OVERLAY_LAYER := 2
+var _overlay_layer: CanvasLayer = null
 
 func _ready() -> void:
 	# Menus keep working while the match is paused.
@@ -80,10 +86,19 @@ func hide_hud() -> void:
 		current_hud.queue_free()
 		current_hud = null
 
+## The CanvasLayer the overlays live in, created on first use.
+func _overlay_host() -> CanvasLayer:
+	if _overlay_layer == null or not is_instance_valid(_overlay_layer):
+		_overlay_layer = CanvasLayer.new()
+		_overlay_layer.name = "Overlays"
+		_overlay_layer.layer = OVERLAY_LAYER
+		add_child(_overlay_layer)
+	return _overlay_layer
+
 func _add_overlay(node: Node) -> void:
 	_overlays.append(node)
 	node.tree_exited.connect(func() -> void: _overlays.erase(node))
-	add_child(node)
+	_overlay_host().add_child(node)
 
 ## Frees the pause/options/respawn/results overlays (match teardown).
 func close_overlays() -> void:
@@ -134,6 +149,14 @@ func _close_pause() -> void:
 
 func is_paused() -> bool:
 	return _pause_menu != null and is_instance_valid(_pause_menu)
+
+## True when an open overlay has [param key] set to [param value]. The pause
+## menu uses it to let Escape close the options before the pause itself.
+func has_overlay_with(key: StringName, value: Variant) -> bool:
+	for n in _overlays:
+		if is_instance_valid(n) and n.get(key) == value:
+			return true
+	return false
 
 # ------------------------------------------------------------ HUD relays
 

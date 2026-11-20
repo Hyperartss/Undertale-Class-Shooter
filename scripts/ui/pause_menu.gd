@@ -43,9 +43,8 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
 		# Escape again closes the options first, then the pause.
-		for c in UIManager.get_children():
-			if c != self and c.get(&"opened_from_pause") == true:
-				return
+		if UIManager.has_overlay_with(&"opened_from_pause", true):
+			return
 		get_viewport().set_input_as_handled()
 		_on_resume()
 

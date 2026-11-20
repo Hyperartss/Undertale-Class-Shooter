@@ -250,8 +250,13 @@ The cart mends nearby BLUE fighters.
 The human is always on BLUE. Bots are split evenly between the teams; RED bots
 stand in the cart's path or take the nearest enemy point, BLUE bots push the
 cart and take points. Teammates cannot damage each other: melee, projectiles
-and area abilities all skip friends. Fighters get a BLUE/RED ring at their feet
-so teams read at a glance, and the HUD and scoreboard list each fighter's team.
+and area abilities all skip friends. Every fighter gets a ring at its feet
+coloured by what it is to you rather than by team - white for you, cyan for a
+teammate, orange-red for an enemy, so deathmatch (no teams at all) reads the
+same way - and the scoreboard's TEAM column uses the same cyan/orange-red.
+Fighters' team names are listed in the HUD and scoreboard. Gold marks what is
+worth walking to: a ring under every pickup, a wider one under the payload cart
+(`UTStyle.ALLY` / `ENEMY` / `IMPORTANT`).
 
 ## Controls
 
@@ -412,8 +417,9 @@ value steps from one band to the next. (Godot 4 does not expose the depth
 buffer to `canvas_item` shaders, so the ink comes from the image itself.) Snowdin is cold blue
 paper, Hotland warm orange, the Judgement Hall gold - palette, band count,
 outline width, grain and vignette are per-biome in `LOOKS[biome].post`, and
-`strength` fades the whole thing off. The HUD lives in CanvasLayer 1 and stays
-crisp on top; the overlay is layer 0 and is freed with the map.
+`strength` fades the whole thing off. The overlay is layer 0 and is freed with
+the map; the HUD is layer 1 and the pause/options/results overlays live in a
+CanvasLayer 2, so only the 3D picture is graded - UI above it stays crisp.
 
 
 Tune a biome in `BiomeLook.LOOKS` rather than in a `.tscn`: the values are

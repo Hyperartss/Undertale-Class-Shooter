@@ -175,6 +175,8 @@ func _physics_process(delta: float) -> void:
 		if is_local_player:
 			_end_grapple()
 			_cancel_wheel()
+			if _controls_active():
+				_handle_dead_input()
 			_update_camera(delta)
 		return
 
@@ -206,6 +208,19 @@ func _physics_process(delta: float) -> void:
 ## Input only drives the fighter while a match is actually running.
 func _controls_active() -> bool:
 	return GameManager.is_match_running() and not get_tree().paused
+
+## The few keys that still matter while you are dead and waiting to respawn:
+## R comes back now, F opens the fighter picker for the next life (the respawn
+## screen promises it), Escape pauses. They used to be read inside
+## _handle_input(), which the dead branch above never reaches.
+func _handle_dead_input() -> void:
+	if InputManager.respawn_just_pressed:
+		request_respawn()
+	if InputManager.pause_just_pressed:
+		UIManager.show_pause_menu()
+	if InputMap.has_action(&"change_fighter") and Input.is_action_just_pressed(&"change_fighter") \
+			and GameManager.can_change_class():
+		UIManager.show_class_select_picker()
 
 func _handle_input(delta: float) -> void:
 	var look = InputManager.consume_look()
@@ -249,9 +264,6 @@ func _handle_input(delta: float) -> void:
 		taunt()
 
 	_handle_spear_grab()
-
-	if InputManager.respawn_just_pressed and is_dead:
-		request_respawn()
 
 	if InputManager.pause_just_pressed:
 		_cancel_wheel()

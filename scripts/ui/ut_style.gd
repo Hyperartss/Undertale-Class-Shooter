@@ -20,6 +20,14 @@ const HP_LOSS := Color(0.75, 0.0, 0.0, 1.0)
 const SHIELD_CYAN := Color(0.0, 0.9, 1.0, 1.0)
 const ORANGE := Color(1.0, 0.63, 0.25, 1.0)
 
+## Who is a threat, who is on your side, and what is worth walking to. The
+## rings under fighters, the scoreboard's TEAM column, the cart and the item
+## markers all read from these, so one colour always means one thing:
+## cyan is a friend, orange-red is an enemy, gold is important.
+const ALLY := Color(0.35, 0.85, 1.0, 1.0)
+const ENEMY := Color(1.0, 0.28, 0.18, 1.0)
+const IMPORTANT := Color(1.0, 0.84, 0.25, 1.0)
+
 const FONT_PATHS: Array[String] = [
 	"res://assets/fonts/DeterminationMono.ttf",
 	"res://assets/fonts/DeterminationMonoWebRegular.ttf",

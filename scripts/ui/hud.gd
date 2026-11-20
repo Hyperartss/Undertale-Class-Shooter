@@ -770,6 +770,10 @@ func update_scoreboard(scoreboard: Dictionary) -> void:
 		_score_list.add_child(_score_row("NAME", "TEAM", "FIGHTER", "KILLS", "DEATHS", UTStyle.HP_YELLOW))
 	else:
 		_score_list.add_child(_score_row("NAME", "", "FIGHTER", "KILLS", "DEATHS", UTStyle.HP_YELLOW))
+	# Teams are read the same way the fighter rings are: cyan is your side,
+	# orange-red is the other one. Team identity is still spelled out.
+	var lp = GameManager.local_player
+	var my_team := int(lp.get("team")) if lp != null and is_instance_valid(lp) and lp.get("team") != null else -1
 	var sorted_entries := []
 	for id in scoreboard:
 		sorted_entries.append(scoreboard[id])
@@ -781,7 +785,7 @@ func update_scoreboard(scoreboard: Dictionary) -> void:
 		if team_mode:
 			var t := int(entry.get("team", -1))
 			team_name = GameManager.get_team_name(t)
-			team_color = Color(0.45, 0.7, 1.0) if t == 0 else Color(1.0, 0.42, 0.42)
+			team_color = UTStyle.ALLY if t == my_team and my_team >= 0 else UTStyle.ENEMY
 		var row := _score_row(String(entry.get("name", "???")), team_name,
 				String(entry.class_name).to_upper(), str(entry.kills), str(entry.deaths),
 				UTStyle.HP_YELLOW if is_me else UTStyle.WHITE, team_color)

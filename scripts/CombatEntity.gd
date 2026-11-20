@@ -10,6 +10,10 @@ const LAYER_WORLD: int = 1 << 0
 const LAYER_ENTITY_HITBOX: int = 1 << 1
 const LAYER_PROJECTILE: int = 1 << 2
 
+## Ring colours (cyan ally, orange-red enemy, gold for what matters) live here
+## so the world and the HUD speak the same language.
+const UTStyle := preload("res://scripts/ui/ut_style.gd")
+
 ## Movement feel (Quake-ish): snappy on the ground, steerable but
 ## momentum-preserving in the air, so jump pads and dashes actually carry you.
 const GROUND_ACCEL: float = 70.0
@@ -237,13 +241,14 @@ func _setup_hitbox() -> void:
 func _setup_local_player() -> void:
 	pass
 
-## A flat ring under team fighters, BLUE or RED. It makes friend and foe
-## readable at a glance in the objective modes (deathmatch has no ring).
+## A flat ring under every fighter, coloured by what they are to the human:
+## white for you, cyan for a teammate, orange-red for an enemy. Friend and foe
+## stay readable at a glance in every mode, deathmatch included (there are no
+## teams there, so everyone but you is simply an enemy).
 var _team_ring: MeshInstance3D = null
+var _team_ring_mat: StandardMaterial3D = null
 
 func _setup_team_ring() -> void:
-	if team < 0:
-		return
 	if _team_ring != null and is_instance_valid(_team_ring):
 		return
 	var torus := TorusMesh.new()
@@ -255,10 +260,7 @@ func _setup_team_ring() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.albedo_color = _team_ring_color()
-	mat.emission_enabled = true
-	mat.emission = _team_ring_color()
-	mat.emission_energy_multiplier = 0.8
+	_team_ring_mat = mat
 	_team_ring = MeshInstance3D.new()
 	_team_ring.name = "TeamRing"
 	_team_ring.mesh = torus
@@ -266,13 +268,35 @@ func _setup_team_ring() -> void:
 	_team_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_team_ring.position.y = 0.04
 	add_child(_team_ring)
+	refresh_ring_color()
 
-func _team_ring_color() -> Color:
-	if team == 0:
-		return Color(0.35, 0.62, 1.0, 0.65)
-	if team == 1:
-		return Color(1.0, 0.32, 0.32, 0.65)
-	return Color(0.85, 0.85, 0.9, 0.5)
+## True when the human would shoot at this fighter. Free-for-all entities have
+## team -1, so everyone but you counts.
+func is_hostile() -> bool:
+	var human = GameManager.local_player
+	if human == null or not is_instance_valid(human) or human == self:
+		return false
+	if team < 0:
+		return true
+	return int(human.get("team")) != team
+
+## Colours the ring from the local player's point of view. The human (and so
+## their team) may not exist yet when a fighter spawns, so this runs both on
+## setup and again whenever an entity appears.
+func refresh_ring_color() -> void:
+	if _team_ring_mat == null or not is_instance_valid(_team_ring_mat):
+		return
+	var color := UTStyle.ALLY
+	if is_local_player:
+		color = Color(1.0, 1.0, 1.0)
+	elif is_hostile():
+		color = UTStyle.ENEMY
+	var alpha := 0.70 if color == UTStyle.ENEMY else 0.55
+	_team_ring_mat.albedo_color = Color(color.r, color.g, color.b, alpha)
+	_team_ring_mat.emission_enabled = true
+	_team_ring_mat.emission = color
+	# A stranger's ring glows harder, so an enemy reads at range.
+	_team_ring_mat.emission_energy_multiplier = 1.6 if color == UTStyle.ENEMY else 0.8
 
 ## Attaches the class's character model, rigid, rigged or procedural.
 func _setup_animator() -> void:
@@ -1054,7 +1078,8 @@ func _spawn_node_at(node: Node, position: Vector3) -> void:
 	node.global_position = position
 
 func _on_entity_spawned(entity: CharacterBody3D) -> void:
-	pass
+	# The human's team may land after this fighter spawned; settle the ring then.
+	refresh_ring_color()
 
 # ------------------------------------------------- shared ability bodies
 # Player and bot both route their abilities through these, differing only in

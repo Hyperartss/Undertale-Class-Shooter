@@ -614,6 +614,26 @@ func _make_cart(at: Vector3) -> void:
 	body.position.y = 0.75
 	_cart.add_child(body)
 
+	# The cart is the objective, so it wears the "important" gold ring that
+	# items wear: one colour on the floor means one thing, come here.
+	var objective_ring := MeshInstance3D.new()
+	var ring_torus := TorusMesh.new()
+	ring_torus.inner_radius = 3.2
+	ring_torus.outer_radius = 3.42
+	ring_torus.rings = 48
+	ring_torus.ring_segments = 4
+	objective_ring.mesh = ring_torus
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.albedo_color = Color(UTStyle.IMPORTANT.r, UTStyle.IMPORTANT.g, UTStyle.IMPORTANT.b, 0.6)
+	ring_mat.emission_enabled = true
+	ring_mat.emission = UTStyle.IMPORTANT
+	ring_mat.emission_energy_multiplier = 0.8
+	objective_ring.material_override = ring_mat
+	objective_ring.name = "ObjectiveRing"
+	objective_ring.position.y = 0.06
+	_cart.add_child(objective_ring)
+
 	var rim_mat := StandardMaterial3D.new()
 	rim_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	rim_mat.albedo_color = BLUE_COLOR
