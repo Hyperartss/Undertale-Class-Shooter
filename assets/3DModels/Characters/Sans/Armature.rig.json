@@ -1,0 +1,294 @@
+{
+ "min_y": 0.0,
+ "max_y": 2.0,
+ "parts": {
+  "root": "hips",
+  "hips": "hips",
+  "spine": "spine",
+  "spine2": "Chest",
+  "neck": "Next",
+  "head": "Head",
+  "arm_L": "upper_arm.L",
+  "arm_R": "upper_arm.R",
+  "elbow_L": "forearm.L",
+  "elbow_R": "forearm.R",
+  "wrist_L": "hand.L",
+  "wrist_R": "hand.R",
+  "thigh_L": "thigh.L",
+  "thigh_R": "thigh.R",
+  "knee_L": "shin.L",
+  "knee_R": "shin.R",
+  "ankle_L": "foot.L",
+  "ankle_R": "foot.R",
+  "toe_L": "toe.L",
+  "toe_R": "toe.R"
+ },
+ "bones": [
+  {
+   "name": "R Eye",
+   "parent": "Head",
+   "inherit": null
+  },
+  {
+   "name": "L Eye",
+   "parent": "Head",
+   "inherit": null
+  },
+  {
+   "name": "Head",
+   "parent": "Next",
+   "inherit": null
+  },
+  {
+   "name": "Next",
+   "parent": "Chest",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.004",
+   "parent": "hand.L.003",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.003",
+   "parent": "hand.L.002",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.002",
+   "parent": "hand.L",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.007",
+   "parent": "hand.L.006",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.006",
+   "parent": "hand.L.005",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.005",
+   "parent": "hand.L",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.010",
+   "parent": "hand.L.009",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.009",
+   "parent": "hand.L.008",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.008",
+   "parent": "hand.L",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.013",
+   "parent": "hand.L.012",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.012",
+   "parent": "hand.L.011",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.011",
+   "parent": "hand.L",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.016",
+   "parent": "hand.L.015",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.015",
+   "parent": "hand.L.014",
+   "inherit": null
+  },
+  {
+   "name": "hand.L.014",
+   "parent": "hand.L",
+   "inherit": null
+  },
+  {
+   "name": "hand.L",
+   "parent": "forearm.L",
+   "inherit": null
+  },
+  {
+   "name": "forearm.L",
+   "parent": "upper_arm.L",
+   "inherit": null
+  },
+  {
+   "name": "upper_arm.L",
+   "parent": "shoulder.L",
+   "inherit": null
+  },
+  {
+   "name": "shoulder.L",
+   "parent": "Chest",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.004",
+   "parent": "hand.R.003",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.003",
+   "parent": "hand.R.002",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.002",
+   "parent": "hand.R",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.007",
+   "parent": "hand.R.006",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.006",
+   "parent": "hand.R.005",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.005",
+   "parent": "hand.R",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.010",
+   "parent": "hand.R.009",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.009",
+   "parent": "hand.R.008",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.008",
+   "parent": "hand.R",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.013",
+   "parent": "hand.R.012",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.012",
+   "parent": "hand.R.011",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.011",
+   "parent": "hand.R",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.016",
+   "parent": "hand.R.015",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.015",
+   "parent": "hand.R.014",
+   "inherit": null
+  },
+  {
+   "name": "hand.R.014",
+   "parent": "hand.R",
+   "inherit": null
+  },
+  {
+   "name": "hand.R",
+   "parent": "forearm.R",
+   "inherit": null
+  },
+  {
+   "name": "forearm.R",
+   "parent": "upper_arm.R",
+   "inherit": null
+  },
+  {
+   "name": "upper_arm.R",
+   "parent": "shoulder.R",
+   "inherit": null
+  },
+  {
+   "name": "shoulder.R",
+   "parent": "Chest",
+   "inherit": null
+  },
+  {
+   "name": "Chest",
+   "parent": "spine",
+   "inherit": null
+  },
+  {
+   "name": "spine",
+   "parent": "hips",
+   "inherit": null
+  },
+  {
+   "name": "toe.L",
+   "parent": "foot.L",
+   "inherit": null
+  },
+  {
+   "name": "foot.L",
+   "parent": "shin.L",
+   "inherit": null
+  },
+  {
+   "name": "shin.L",
+   "parent": "thigh.L",
+   "inherit": null
+  },
+  {
+   "name": "thigh.L",
+   "parent": "hips",
+   "inherit": null
+  },
+  {
+   "name": "toe.R",
+   "parent": "foot.R",
+   "inherit": null
+  },
+  {
+   "name": "foot.R",
+   "parent": "shin.R",
+   "inherit": null
+  },
+  {
+   "name": "shin.R",
+   "parent": "thigh.R",
+   "inherit": null
+  },
+  {
+   "name": "thigh.R",
+   "parent": "hips",
+   "inherit": null
+  },
+  {
+   "name": "hips",
+   "parent": null,
+   "inherit": null
+  }
+ ],
+ "note": "Hand-written part map so the game can generate the clips Sans's Blender export does not ship (menu showcase, taunt, hurt...). See scripts/anim/character_animator.gd _add_generated_clips()."
+}

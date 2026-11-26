@@ -142,6 +142,7 @@ bots, difficulty, kill and time limit) -> fighter select -> match -> results.
 │   ├── character_animator.gd     # Rigid + skinned + temp playback (class_name)
 │   ├── anim_store.gd             # Saved clip edits (resources/anim/clips.json)
 │   ├── mmd_rig.gd                # Generated clips for converted PMX rigs
+│   ├── anim_styles.gd            # Per-fighter styling of those clips
 │   └── temp_rig.gd               # Procedural stand-in bodies
 ├── tools/
 │   ├── build_maps.py             # Generates scenes/maps/*.tscn
@@ -502,7 +503,7 @@ from the class's `ClassData`:
 | Back-end | Used by | How it works |
 | --- | --- | --- |
 | **Rigid** | any class with a `PS1Model` (none right now) | The mesh is baked into six part meshes; each hangs off a `Node3D` pivot that is rotated from code-defined keyframe clips |
-| **Skinned** | every fighter | A rigged `PackedScene` (Skeleton3D + AnimationPlayer) is instantiated. Sans's and Chara's/Frisk's GLBs ship clips, mapped onto the game's clip names through `clip_map`; the converted PMX bodies ship none, so `scripts/anim/mmd_rig.gd` generates the same clip set from code |
+| **Skinned** | every fighter | A rigged `PackedScene` (Skeleton3D + AnimationPlayer) is instantiated. Sans's and Chara's/Frisk's GLBs ship clips, mapped onto the game's clip names through `clip_map`; the converted PMX bodies ship none, so `scripts/anim/mmd_rig.gd` generates the same clip set from code, styled per fighter by `scripts/anim/anim_styles.gd` |
 | **Temp** | fallback only | A stand-in figure built from primitives in `scripts/anim/temp_rig.gd`, animated procedurally (walk/run from speed, jump/fall, attack/cast/dash/hurt one-shots, death fall) |
 
 `CombatEntity._setup_animator()` only calls `animator.configure(class_data)`.
@@ -700,6 +701,27 @@ build clips - so the game plays the edited version, and a clip you never touch
 keeps its placeholder animation. "Revert" drops one clip's edit, "Reload"
 re-reads the file.
 
+**Shipped animation set.** `resources/anim/clips.json` ships a hand-keyed
+set for every converted body - all 16 clips for Frisk, Chara, Papyrus, Toriel,
+Undyne (and UNDYING), Asgore, God Asriel, Flowey (and Omega), Mettaton EX and
+NEO - so the generated placeholders below only show for a clip you Revert.
+Each fighter moves like their battle sprites and fan depictions: Papyrus fists
+on hips, marching and laughing NYEH HEH HEH; Toriel hands folded, lobbing fire
+from open palms; Undyne fist on hip, spear upright, javelin throw and NGAHHH
+flex (UNDYING hunched, spear levelled); Asgore trident planted like a staff,
+two-handed sweeps, a bow; Asriel always hovering, Chaos Saber cross-slash and
+an arms-wide laugh; Frisk friendly and determined (hand over the SOUL, a wave);
+Chara head tilted, knife low, a slow creepy flourish; Mettaton EX hip cocked
+and switching showman poses, NEO stiff and hovering; Flowey hopping on his
+stem, lunging and laughing. One-shots keep the lengths ability timing expects.
+These clips use **Flow** interpolation (`"interp": "cubic"` in the file): a
+monotone cubic curve through the keys, so motion passes through a key instead
+of easing to a stop on every one, while a held pose still holds. The **Flow**
+checkbox next to Loop switches a clip between that and the per-key ease.
+`AnimStore.sample()` is the one sampler both the game and the editor preview
+use. The keys came from `tools/anim_author/` (see its README); re-running its
+`export.py` overwrites the file, editor changes included.
+
 The converted PMX bodies get their clips from `scripts/anim/mmd_rig.gd`
 (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `attack_melee`,
 `attack_melee_2`, `attack_ranged`, `attack_heavy`, `cast`, `dash`, `hurt`,
@@ -708,7 +730,17 @@ The converted PMX bodies get their clips from `scripts/anim/mmd_rig.gd`
 an upper-body flinch layered over the legs like every other action; `death` goes limp while the
 procedural fall tips the body; `spawn` rises out of a kneel on respawn. All of
 them show up in the animation editor like any other clip. Bodies that ship
-their own clips (Sans, Chara, Frisk) fall back to what they have.
+their own clips (Sans) fall back to what they have.
+
+Those generated clips are shared, so `scripts/anim/anim_styles.gd` bends them
+per fighter, keyed by the model file the class ships: Toriel keeps her hands
+folded in her sleeves and lobs fire with both palms, Papyrus marches with a
+bouncy chest-out strut, Undyne hunches over her spear and stomps, Flowey bobs
+and hops on his stem, Mettaton switches showman poses mid-idle while NEO stays
+stiff, Asgore barely swings a heavy arm, Asriel floats instead of walking, and
+Frisk and Chara move like the kids they are (Chara slower, head down). A
+persona also sets the pace of the loops, so Papyrus's march is quicker than
+Asgore's lope. Sans is untouched - his GLB ships its own animation.
 
 **Held items** ride the wrist bone. `CharacterAnimator._update_hand_slots()`
 moves each hand slot onto the wrist every frame, in world space, and turns it

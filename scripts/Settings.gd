@@ -23,6 +23,8 @@ var fullscreen: bool = false
 var show_fps: bool = false
 var third_person: bool = true
 var screen_shake: bool = true
+## CRT look over the menus (scripts/MenuScreenFX.gd).
+var menu_crt: bool = true
 
 ## --- match setup (remembered between sessions) ---
 var map_id: StringName = &"ruins"
@@ -51,6 +53,7 @@ func load_settings() -> void:
 	show_fps = bool(cfg.get_value("video", "show_fps", show_fps))
 	third_person = bool(cfg.get_value("video", "third_person", third_person))
 	screen_shake = bool(cfg.get_value("video", "screen_shake", screen_shake))
+	menu_crt = bool(cfg.get_value("video", "menu_crt", menu_crt))
 	master_volume = float(cfg.get_value("audio", "master", master_volume))
 	music_volume = float(cfg.get_value("audio", "music", music_volume))
 	sfx_volume = float(cfg.get_value("audio", "sfx", sfx_volume))
@@ -73,6 +76,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "third_person", third_person)
 	cfg.set_value("video", "screen_shake", screen_shake)
+	cfg.set_value("video", "menu_crt", menu_crt)
 	cfg.set_value("audio", "master", master_volume)
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)

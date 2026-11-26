@@ -13,6 +13,7 @@ rigged_yaw_degrees = 180.0
 rigged_anim_speed = 2.0
 clip_map = Dictionary[StringName, StringName]({
 &"idle": &"idle",
+&"menu": &"idle",
 &"walk": &"walk",
 &"run": &"run",
 &"dash": &"teleport",

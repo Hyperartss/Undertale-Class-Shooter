@@ -54,6 +54,12 @@ var _stage_animator = null
 var _detail_panel: PanelContainer = null
 var _cards: Dictionary = {}        # ClassData -> Button
 var _anim_timer: float = 0.0
+## Stage showcase: the fighter's menu_intro plays once, then its menu loop.
+## Fighters without them (Sans) keep the turntable and random moves.
+var _stage_showcase: bool = false
+var _stage_time: float = 0.0
+## Three-quarter view the showcase turns gently around.
+const STAGE_FACING := PI + 0.35
 
 ## Set before instantiate when the roster is opened mid-match: the pick changes
 ## this life's fighter instead of starting a new match.
@@ -232,7 +238,33 @@ func _show_on_stage(cd: ClassData) -> void:
 	_stage_pivot.scale = Vector3.ONE
 	var s := clampf(_chart_height(cd) / _stage_body_height(anim), 0.2, 6.0)
 	_stage_pivot.scale = Vector3.ONE * s
-	_stage_pivot.rotation.y = PI   # start facing the camera
+	_stage_pivot.rotation.y = STAGE_FACING
+	_arm_stage_fighter(anim, cd)
+	_stage_time = 0.0
+	_stage_showcase = anim.has_method(&"has_clip") and anim.has_clip(&"menu")
+	if _stage_showcase:
+		# Standing still plays the showcase loop; the entrance plays over it once.
+		anim.idle_override = &"menu"
+		anim.play(&"idle", true)
+		if anim.has_clip(&"menu_intro"):
+			anim.play_once(&"menu_intro", true)
+	else:
+		_stage_pivot.rotation.y = PI   # start facing the camera
+
+## Puts the fighter's weapon in their hand on the stage, as in a match.
+func _arm_stage_fighter(anim, cd: ClassData) -> void:
+	if not anim.has_method(&"hand_slot"):
+		return
+	var model: PackedScene = cd.melee_model
+	var style: StringName = &"" if model != null else cd.melee_style
+	if model == null and style == &"":
+		return
+	var item := HeldItem.new()
+	item.name = "Held_R"
+	anim.hand_slot("R").add_child(item)
+	item.anchor = _stage_pivot
+	item.side = "R"
+	item.equip(model, style, cd.melee_model_length)
 
 ## Height the animator actually builds the body at, in metres. Measured from
 ## the posed meshes: rigged_height fits the bone span, which leaves a skull,
@@ -256,6 +288,12 @@ func _chart_height(cd: ClassData) -> float:
 	return cd.rigged_height if cd.rigged_height > 0.0 else SELECT_HEIGHT_FALLBACK
 
 func _process(delta: float) -> void:
+	_stage_time += delta
+	if _stage_showcase:
+		# A slow sway around the three-quarter view, so the pose reads.
+		if _stage_pivot != null:
+			_stage_pivot.rotation.y = STAGE_FACING + sin(_stage_time * 0.45) * 0.3
+		return
 	if _stage_pivot != null:
 		_stage_pivot.rotation.y += delta * 0.6
 	_anim_timer -= delta

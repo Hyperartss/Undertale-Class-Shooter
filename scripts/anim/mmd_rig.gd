@@ -16,6 +16,8 @@ const FPS := 30.0
 
 ## Clips edited in the animation editor; they replace the generated ones.
 const AnimStore := preload("res://scripts/anim/anim_store.gd")
+## Per-fighter styling of the generated poses (scripts/anim/anim_styles.gd).
+const AnimStyles := preload("res://scripts/anim/anim_styles.gd")
 
 ## Body parts the poses address. Each maps to a bone through the sidecar.
 const PARTS: Array[String] = [
@@ -47,7 +49,22 @@ const CLIPS := {
 	&"spawn": [0.55, false],
 	# Victory flex: the taunt key, a bot after a kill, the winners at the end.
 	&"taunt": [1.7, false],
+	# Fighter-select stage only: the entrance pose when the fighter is picked,
+	# then a long showcase loop (see scripts/ui/class_select.gd).
+	&"menu_intro": [1.4, false],
+	&"menu": [5.0, true],
 }
+
+## Foot planting (see _plant_feet()). LOCK clips stand still, so both feet stay
+## exactly where the clip starts them; STEP clips pin whichever foot is lowest
+## to the floor (the stance foot); AIR clips leave the feet alone; everything
+## else only keeps the feet out of the floor.
+const PLANT_LOCK: Array[StringName] = [&"idle", &"menu", &"land"]
+const PLANT_STEP: Array[StringName] = [&"walk", &"run"]
+## A run foot further off the floor than this (fraction of body height) is in
+## its flight phase and is left in the air.
+const RUN_FLIGHT := 0.03
+const PLANT_AIR: Array[StringName] = [&"fall"]
 
 ## Clips that only move the upper body; they layer over the leg cycle.
 const UPPER_ONLY: Array[StringName] = [&"attack_melee", &"attack_melee_2", &"attack_ranged",
@@ -57,6 +74,11 @@ var _skel: Skeleton3D
 var _part_bone: Dictionary = {}     # part name -> bone index
 var _side: Dictionary = {}          # "L" / "R" -> +1.0 or -1.0 (sign of the limb's X)
 var _base: Dictionary = {}          # part -> Quaternion that lowers the A-pose arms
+## Leg chains for foot planting: [thigh, knee, ankle, rest height above the
+## floor plane], one per side with a clean thigh -> knee -> ankle hierarchy.
+var _legs: Array = []
+## The skeleton's own "up" (the floor normal), for foot heights.
+var _up_skel := Vector3.UP
 ## Rotation taking the rig's own up axis to +Y. Poses are authored with +Y up,
 ## and converted FBX rigs often keep their source axes (Z-up), so every pose
 ## rotation has to be mapped through this or it spins about the wrong axis.
@@ -68,6 +90,9 @@ var _bob_dir: Vector3 = Vector3.UP
 var _lower_bones: Dictionary = {}   # bone index -> true for hips, legs and their copies
 ## Key the animation editor saves this rig's edits under (its file name).
 var _model_key: StringName = &""
+## Which fighter's movement style to bend the generated poses with, or &"" for
+## the neutral set. See scripts/anim/anim_styles.gd.
+var _persona: StringName = &""
 
 
 ## Reads the converter's sidecar next to [param model_path]. Empty when absent.
@@ -90,6 +115,7 @@ func build_player(root: Node3D, skeleton: Skeleton3D, sidecar: Dictionary,
 		model_key: StringName = &"") -> AnimationPlayer:
 	_skel = skeleton
 	_model_key = model_key
+	_persona = AnimStyles.persona_for(model_key)
 	if not _resolve(sidecar):
 		return null
 
@@ -97,6 +123,20 @@ func build_player(root: Node3D, skeleton: Skeleton3D, sidecar: Dictionary,
 	player.name = "MmdAnimationPlayer"
 	player.add_animation_library("", build_library(root))
 	return player
+
+
+## For a model that ships its own animations (Sans): resolves the sidecar's
+## part map so the clips the model lacks can be made with make_clip().
+func setup(skeleton: Skeleton3D, sidecar: Dictionary, model_key: StringName) -> bool:
+	_skel = skeleton
+	_model_key = model_key
+	_persona = AnimStyles.persona_for(model_key)
+	return _resolve(sidecar)
+
+
+## One clip, baked for the skeleton under [param root].
+func make_clip(root: Node3D, clip: StringName) -> Animation:
+	return _make_clip(root, clip, clip_length(clip), clip_loops(clip))
 
 
 ## Every clip this rig generates, as a fresh library. Rebuilt from scratch so
@@ -109,10 +149,13 @@ func build_library(root: Node3D) -> AnimationLibrary:
 	return lib
 
 
-## Length of [param clip], honouring a saved edit.
+## Length of [param clip], honouring a saved edit. Loops are paced per fighter,
+## so Papyrus's march is quicker than Asgore's lope.
 func clip_length(clip: StringName) -> float:
 	var edit := AnimStore.get_clip(_model_key, clip)
-	return float(edit.get("length", CLIPS[clip][0])) if not edit.is_empty() else float(CLIPS[clip][0])
+	if not edit.is_empty():
+		return float(edit.get("length", CLIPS[clip][0]))
+	return float(CLIPS[clip][0]) * AnimStyles.clip_pace(_persona, clip)
 
 
 ## Whether [param clip] loops, honouring a saved edit.
@@ -246,6 +289,25 @@ func _resolve(sidecar: Dictionary) -> bool:
 		if d >= 0 and src >= 0:
 			_copies.append([d, src, float(inh.get("weight", 1.0))])
 
+	# Legs that can be planted.
+	_up_skel = (_up_basis.inverse() * Vector3.UP).normalized()
+	_legs.clear()
+	for side in ["L", "R"]:
+		if not (_part_bone.has("thigh_" + side) and _part_bone.has("knee_" + side) and _part_bone.has("ankle_" + side)):
+			continue
+		var t: int = _part_bone["thigh_" + side]
+		var k: int = _part_bone["knee_" + side]
+		var a: int = _part_bone["ankle_" + side]
+		if _skel.get_bone_parent(k) != t or _skel.get_bone_parent(a) != k:
+			continue
+		# The toe, when the rig has one under the ankle: a raised heel still
+		# has its toe on the floor.
+		var toe := _find_bone(str(parts.get("toe_" + side, "")))
+		if toe >= 0 and _skel.get_bone_parent(toe) != a and _skel.get_bone_parent(_skel.get_bone_parent(toe)) != a:
+			toe = -1
+		var toe_h: float = _global_rest(toe).origin.dot(_up_skel) if toe >= 0 else 0.0
+		_legs.append([t, k, a, _global_rest(a).origin.dot(_up_skel), toe, toe_h])
+
 	# Hips and legs (and the D-bones that follow them). Attack and cast clips
 	# leave these out so the layered action never overrides the walk cycle.
 	for part in ["hips", "thigh_L", "thigh_R", "knee_L", "knee_R", "ankle_L", "ankle_R"]:
@@ -320,7 +382,19 @@ func _mix(a: Dictionary, b: Dictionary, f: float) -> Dictionary:
 	return out
 
 
+## The pose for [param clip] at [param t], with this fighter's style applied.
 func _pose_for(clip: StringName, t: float) -> Dictionary:
+	return AnimStyles.shape(_persona, clip, t, _base_pose_for(clip, t))
+
+
+## The neutral pose every fighter shares, before styling.
+func _base_pose_for(clip: StringName, t: float) -> Dictionary:
+	# The menu clips are authored per fighter in clips.json; without one they
+	# fall back to the idle and the taunt.
+	if clip == &"menu":
+		return _base_pose_for(&"idle", t)
+	if clip == &"menu_intro":
+		return _base_pose_for(&"taunt", t)
 	match clip:
 		&"idle":
 			# A slow, asymmetric weight shift: breathing in the spine, a small
@@ -507,28 +581,12 @@ func _pose_for(clip: StringName, t: float) -> Dictionary:
 	return _p()
 
 
-## Samples a saved edit at [param time] seconds, with the same smoothstep blend
-## the authored keys use.
+## Samples a saved edit at [param time] seconds. AnimStore.sample() is shared
+## with the animation editor's preview, so the game plays the curve it shows
+## (smoothstep per key, or one continuous curve for "cubic" clips).
 func _sample_edit(edit: Dictionary, time: float) -> Dictionary:
-	var keys: Array = edit.get("keys", [])
-	if keys.is_empty():
-		return _p()
-	if time <= float(keys[0]["t"]):
-		return keys[0]["pose"]
-	var last: Dictionary = keys[keys.size() - 1]
-	if time >= float(last["t"]):
-		return last["pose"]
-	for i in range(keys.size() - 1):
-		var a: Dictionary = keys[i]
-		var b: Dictionary = keys[i + 1]
-		var ta := float(a["t"])
-		var tb := float(b["t"])
-		if time >= ta and time <= tb:
-			var span := tb - ta
-			var f := 0.0 if span <= 0.0 else (time - ta) / span
-			f = f * f * (3.0 - 2.0 * f)
-			return _mix(a["pose"], b["pose"], f)
-	return last["pose"]
+	var pose := AnimStore.sample(edit, time)
+	return pose if not pose.is_empty() else _p()
 
 
 ## A walk/run cycle. [param leg] and [param arm] are swing amplitudes (radians),
@@ -567,8 +625,16 @@ func _part_rotation(part: String, v: Vector3) -> Quaternion:
 	var side := part.get_slice("_", 1) if part.contains("_") else ""
 	var s: float = _side.get(side, 1.0)
 	var base: Quaternion = _base.get(part, Quaternion.IDENTITY)
-	if part.begins_with("arm_") or part.begins_with("elbow_"):
+	if part.begins_with("arm_"):
 		return Quaternion.from_euler(Vector3(-v.x, s * v.y, s * v.z)) * base
+	if part.begins_with("elbow_"):
+		# The bend happens in the lowered arm's frame (base = arm^-1 * forearm
+		# fix): undo the arm's A-pose correction, bend about the body's own
+		# side-to-side axis, then put the forearm fix back on. Bending before
+		# undoing the correction tilted the hinge by the A-pose angle, so a
+		# plain elbow bend swung the forearm out sideways.
+		var arm_fix: Quaternion = _base.get("arm_" + side, Quaternion.IDENTITY)
+		return arm_fix.inverse() * Quaternion.from_euler(Vector3(-v.x, s * v.y, s * v.z)) * arm_fix * base
 	if part.begins_with("thigh_"):
 		return Quaternion.from_euler(Vector3(-v.x, s * v.y, s * v.z))
 	if part.begins_with("knee_"):
@@ -596,7 +662,13 @@ func _solve(pose: Dictionary) -> Dictionary:
 		var rest := _skel.get_bone_rest(bone).basis.get_rotation_quaternion()
 		out[bone] = (frame.inverse() * delta * frame * rest).normalized()
 
-	# A few passes so copies of copies (twist chains) resolve whatever the order.
+	_apply_copies(out)
+	return out
+
+
+## Append-rotation bones copy a fraction of their source's motion. A few
+## passes so copies of copies (twist chains) resolve whatever the order.
+func _apply_copies(out: Dictionary) -> void:
 	for _pass in range(3):
 		for entry in _copies:
 			var d: int = entry[0]
@@ -611,7 +683,6 @@ func _solve(pose: Dictionary) -> Dictionary:
 				frac = frac.inverse()
 			var d_rest := _skel.get_bone_rest(d).basis.get_rotation_quaternion()
 			out[d] = (d_rest * frac).normalized()
-	return out
 
 
 func _make_clip(root: Node3D, clip: StringName, length: float, loops: bool) -> Animation:
@@ -625,12 +696,17 @@ func _make_clip(root: Node3D, clip: StringName, length: float, loops: bool) -> A
 	var edit: Dictionary = AnimStore.get_clip(_model_key, clip)
 	var tracks := {}   # bone index -> track index
 	var root_track := -1
+	# Where each foot starts, for clips that keep their feet locked.
+	var plant_start := {}
 	for f in range(frames + 1):
 		var time := minf(float(f) / FPS, length)
 		# Looping clips wrap so the last key equals the first.
 		var phase := float(f % frames) / float(frames) if loops else minf(float(f) / float(frames), 1.0)
 		var pose := _sample_edit(edit, time) if not edit.is_empty() else _pose_for(clip, phase)
 		var solved := _solve(pose)
+		var root_pos := _center_rest + _bob_dir * float(pose.get("bob", 0.0)) * _body_height
+		if not upper_only:
+			root_pos = _plant_feet(solved, root_pos, clip, f == 0, plant_start)
 		for bone in solved:
 			if upper_only and _lower_bones.has(bone):
 				continue
@@ -644,6 +720,130 @@ func _make_clip(root: Node3D, clip: StringName, length: float, loops: bool) -> A
 				root_track = anim.add_track(Animation.TYPE_POSITION_3D)
 				anim.track_set_path(root_track, NodePath("%s:%s" % [skel_path,
 						_skel.get_bone_name(_part_bone["root"])]))
-			var bob: float = float(pose.get("bob", 0.0)) * _body_height
-			anim.position_track_insert_key(root_track, time, _center_rest + _bob_dir * bob)
+			anim.position_track_insert_key(root_track, time, root_pos)
 	return anim
+
+
+# ------------------------------------------------------------- foot planting
+
+## Bends the legs (two-bone IK on thigh and knee) so the feet meet the floor:
+## a bob or a hip sway no longer drags them through it or lifts them off it.
+## [param rots] is the solved pose (bone -> local rotation), changed in place;
+## [param root_pos] is the root bone's position this frame. [param first] marks
+## the clip's first frame, whose foot positions [param start] records for
+## locked clips. Returns the root position, lowered when a stepping clip's
+## stance foot would otherwise float.
+func _plant_feet(rots: Dictionary, root_pos: Vector3, clip: StringName, first: bool, start: Dictionary) -> Vector3:
+	if _legs.is_empty() or PLANT_AIR.has(clip):
+		return root_pos
+	var cache := {}
+	var feet := []
+	var contact := []
+	for leg in _legs:
+		feet.append(_fk(int(leg[2]), rots, root_pos, cache).origin)
+		contact.append(_contact(leg, rots, root_pos, cache))
+	var lowest := -1
+	if PLANT_STEP.has(clip):
+		var best := INF
+		for i in _legs.size():
+			if float(contact[i]) < best:
+				best = contact[i]
+				lowest = i
+		# A floating stance foot: the bob lifted the body further than the
+		# straight leg reaches, so bring the body down onto the foot. A run
+		# foot well off the floor is mid-flight and stays there.
+		if best > 0.0 and (clip != &"run" or best < RUN_FLIGHT * _body_height):
+			root_pos -= _bob_dir * best
+			cache.clear()
+			feet.clear()
+			contact.clear()
+			for leg in _legs:
+				feet.append(_fk(int(leg[2]), rots, root_pos, cache).origin)
+				contact.append(_contact(leg, rots, root_pos, cache))
+		elif clip == &"run" and best >= RUN_FLIGHT * _body_height:
+			lowest = -1
+	for i in _legs.size():
+		var leg: Array = _legs[i]
+		var foot: Vector3 = feet[i]
+		# How far the foot's lowest point (heel or toe) is above the floor.
+		var above: float = contact[i]
+		var target := foot
+		if PLANT_LOCK.has(clip):
+			if first:
+				# Locked feet stand on the floor where the clip starts them.
+				start[i] = foot - _up_skel * above
+			target = start.get(i, foot - _up_skel * above)
+		elif i == lowest or above < 0.0:
+			target = foot - _up_skel * above
+		else:
+			continue
+		if target.distance_to(foot) < 0.0005 * _body_height:
+			continue
+		_reach(leg, target, rots, root_pos, cache)
+	_apply_copies(rots)
+	return root_pos
+
+
+## Global (skeleton-space) transform of [param bone] under the pose [param rots].
+func _fk(bone: int, rots: Dictionary, root_pos: Vector3, cache: Dictionary) -> Transform3D:
+	if cache.has(bone):
+		return cache[bone]
+	var rest := _skel.get_bone_rest(bone)
+	var local := Transform3D(Basis(rots.get(bone, rest.basis.get_rotation_quaternion())) * Basis.from_scale(rest.basis.get_scale()),
+			root_pos if _part_bone.get("root", -1) == bone else rest.origin)
+	var parent := _skel.get_bone_parent(bone)
+	var out := local if parent < 0 else _fk(parent, rots, root_pos, cache) * local
+	cache[bone] = out
+	return out
+
+
+## Two-bone IK: turns thigh and knee so the ankle lands on [param target],
+## keeping the knee bending the way it already bends and the foot's angle.
+func _reach(leg: Array, target: Vector3, rots: Dictionary, root_pos: Vector3, cache: Dictionary) -> void:
+	var t: int = leg[0]
+	var k: int = leg[1]
+	var a: int = leg[2]
+	var gt := _fk(t, rots, root_pos, cache)
+	var gk := _fk(k, rots, root_pos, cache)
+	var ga := _fk(a, rots, root_pos, cache)
+	var pt := gt.origin
+	var pk := gk.origin
+	var pa := ga.origin
+	var upper := pk.distance_to(pt)
+	var lower := pa.distance_to(pk)
+	if upper < 0.0001 or lower < 0.0001:
+		return
+	var to_target := target - pt
+	var reach := clampf(to_target.length(), absf(upper - lower) + 0.001, upper + lower - 0.001)
+	var dir := to_target.normalized()
+	# Which way the knee points: where it is now, else forward.
+	var side := (pk - pt) - dir * (pk - pt).dot(dir)
+	if side.length() < 0.0001 * _body_height:
+		side = (_up_basis.inverse() * Vector3(0, 0, 1)) - dir * (_up_basis.inverse() * Vector3(0, 0, 1)).dot(dir)
+	side = side.normalized()
+	var cos_a := clampf((upper * upper + reach * reach - lower * lower) / (2.0 * upper * reach), -1.0, 1.0)
+	var new_k := pt + upper * (dir * cos_a + side * sqrt(1.0 - cos_a * cos_a))
+	var new_a := pt + dir * reach
+
+	var q1 := Quaternion((pk - pt).normalized(), (new_k - pt).normalized())
+	var thigh_g := (q1 * gt.basis.get_rotation_quaternion()).normalized()
+	var q2 := Quaternion((q1 * (pa - pk)).normalized(), (new_a - new_k).normalized())
+	var knee_g := (q2 * q1 * gk.basis.get_rotation_quaternion()).normalized()
+	var ankle_g := ga.basis.get_rotation_quaternion()
+
+	var parent_g := _fk(_skel.get_bone_parent(t), rots, root_pos, cache).basis.get_rotation_quaternion() \
+			if _skel.get_bone_parent(t) >= 0 else Quaternion.IDENTITY
+	rots[t] = (parent_g.inverse() * thigh_g).normalized()
+	rots[k] = (thigh_g.inverse() * knee_g).normalized()
+	rots[a] = (knee_g.inverse() * ankle_g).normalized()
+	# The chain moved: forget it so the next leg reads fresh transforms.
+	cache.clear()
+
+
+## Height of [param leg]'s lowest point (ankle or toe) above where it rests on
+## the floor, in skeleton units: 0 standing, negative sunk in, positive lifted.
+func _contact(leg: Array, rots: Dictionary, root_pos: Vector3, cache: Dictionary) -> float:
+	var h := _fk(int(leg[2]), rots, root_pos, cache).origin.dot(_up_skel) - float(leg[3])
+	if int(leg[4]) >= 0:
+		h = minf(h, _fk(int(leg[4]), rots, root_pos, cache).origin.dot(_up_skel) - float(leg[5]))
+	return h

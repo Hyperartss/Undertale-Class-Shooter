@@ -45,6 +45,9 @@ const RUN_THRESHOLD := 6.0
 ## Clamp on locomotion playback speed, so a fast fall or slow crawl doesn't
 ## turn into a slideshow.
 const SPEED_SCALE_MIN := 0.45
+## Limits for stride-matched pacing (see _measure_strides()).
+const STRIDE_RATE_MIN := 0.35
+const STRIDE_RATE_MAX := 3.0
 const SPEED_SCALE_MAX := 1.75
 ## Procedural times for the clips a skinned model may not ship.
 const HURT_RECOIL_TIME := 0.12
@@ -59,7 +62,7 @@ const LAYER_FADE := 0.12
 ## topples it, jump/land crouch and absorb on it, spawn rises out of a crouch.
 ## Every other one-shot only drives the upper body and layers over the
 ## locomotion cycle, so an attack, dash, taunt or flinch never freezes the legs.
-const FULL_BODY_CLIPS: Array[StringName] = [&"death", &"jump", &"land", &"spawn"]
+const FULL_BODY_CLIPS: Array[StringName] = [&"death", &"jump", &"land", &"spawn", &"menu_intro"]
 ## Bone-name prefixes/fragments that start a leg chain. Used to find the legs in
 ## a rig whose bones are not named in English (converted MMD rigs use 足/もも).
 const LEG_HINTS: Array[String] = [
@@ -163,6 +166,9 @@ var _form: StringName = &""
 ## Stops the animator's own state machine: the animation editor poses the body
 ## itself through [method preview_clip_time] / [method apply_pose_now].
 var manual_pose: bool = false
+## When set (and the body has the clip), standing still plays this loop instead
+## of idle. The fighter-select stage sets it to &"menu" for its showcase.
+var idle_override: StringName = &""
 ## Game clip name the current skinned animation was chosen for.
 var _skinned_clip: StringName = &""
 ## Upper-body bone indices of the current rig, for layered attacks.
@@ -291,6 +297,8 @@ func _teardown() -> void:
 	_temp = null
 	_mmd_rig = null
 	_mmd_root = null
+	_hand_cache.clear()
+	_hand_cache_owner = null
 
 # ---------------------------------------------------------------- rigid rig
 
@@ -351,6 +359,8 @@ func _build_skinned() -> void:
 
 	_player = _find_animation_player(inst)
 	_mmd_info = {}
+	if _player != null:
+		_add_generated_clips(inst)
 	if _player == null:
 		# No authored animation: this is probably an MMD model converted by
 		# tools/pmx_to_glb.py. Generate the clips from code.
@@ -390,6 +400,8 @@ func _build_skinned() -> void:
 	_fit_transform = _compute_fit(inst)
 	_fit.transform = _fit_transform
 
+	_measure_strides()
+
 	# Apply idle immediately too, so the very first rendered frame is posed.
 	# Every later path that would stop the player falls back to idle instead.
 	if default_anim != &"":
@@ -397,6 +409,61 @@ func _build_skinned() -> void:
 		_player.advance(0.0)
 		_skinned_anim = default_anim
 		_skinned_clip = &"idle"
+
+## Ground covered by one walk / run cycle, in the body's own metres, keyed by
+## clip. Filled by _measure_strides(); empty for bodies with no feet to plant.
+var _stride: Dictionary = {}
+
+## Measures how far each foot travels front to back in one walk and run cycle,
+## so playback can be paced to the fighter's real speed: a cycle then covers
+## the distance the body moves and the planted foot stays put instead of
+## skating (small fighters) or stomping in place (big ones). Hovering bodies
+## (Asriel, NEO) barely move their feet and keep the reference-speed pacing.
+func _measure_strides() -> void:
+	_stride.clear()
+	if _player == null or _skeleton == null or _mmd_rig == null or _rig == null:
+		return
+	var feet: Array[int] = []
+	for side in ["L", "R"]:
+		if _mmd_rig._part_bone.has("ankle_" + side):
+			feet.append(int(_mmd_rig._part_bone["ankle_" + side]))
+	if feet.size() < 2:
+		return
+	var to_rig := _relative_xform(_skeleton, _rig)
+	var height := maxf(rigged_height, 0.5)
+	for clip in [&"walk", &"run"]:
+		var anim := _clip_name(clip)
+		if anim == &"" or not _player.has_animation(String(anim)):
+			continue
+		var length := _player.get_animation(String(anim)).length
+		if length <= 0.0:
+			continue
+		var reach := 0.0
+		for bone in feet:
+			var lo := INF
+			var hi := -INF
+			for i in 24:
+				_player.play(String(anim), 0.0)
+				_player.seek(length * float(i) / 24.0, true)
+				var at: Vector3 = to_rig * _skeleton.get_bone_global_pose(bone).origin
+				lo = minf(lo, at.z)
+				hi = maxf(hi, at.z)
+			reach = maxf(reach, hi - lo)
+		# A foot that hardly travels is a hover or a shuffle, not a stride.
+		if reach > height * 0.12:
+			_stride[clip] = reach * 2.0
+	_player.stop()
+
+## [param node]'s transform in [param ancestor]'s space, without needing the
+## tree (the body is measured while it is being built).
+func _relative_xform(node: Node3D, ancestor: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node = node
+	while n != null and n != ancestor:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
 
 ## Sans's bind pose is a T-pose, and his idle holds his right arm in his pocket.
 ## Several clips (run, blaster, bone, teleport) only key the LEFT arm: their
@@ -497,6 +564,39 @@ func _build_mmd_player(inst: Node3D) -> AnimationPlayer:
 	_mmd_rig = generator
 	_mmd_root = inst
 	return player
+
+## A model that ships its own animations (Sans) can still get the clips it
+## lacks - the menu showcase, a taunt, hurt, death... - when a .rig.json part
+## map sits beside it and clips.json has them authored for this body. Baked
+## clips always win; generated ones only fill the gaps.
+func _add_generated_clips(inst: Node3D) -> void:
+	var sidecar := MmdRig.load_sidecar(rigged_model.resource_path)
+	if sidecar.is_empty():
+		return
+	var skeletons := _skeletons(inst)
+	if skeletons.is_empty():
+		return
+	var key := StringName(rigged_model.resource_path.get_file().get_basename())
+	var wanted: Array[StringName] = []
+	for clip in MmdRig.CLIPS:
+		if _clip_name(clip) == &"" and not AnimStore.get_clip(key, clip).is_empty():
+			wanted.append(clip)
+	if wanted.is_empty():
+		return
+	var generator := MmdRig.new()
+	if not generator.setup(skeletons[0], sidecar, key):
+		return
+	# Generated tracks are addressed from the model's root, like the baked ones.
+	var root := _player.get_node_or_null(_player.root_node) as Node3D
+	if root == null:
+		root = inst
+	var lib := _player.get_animation_library(&"")
+	if lib == null:
+		lib = AnimationLibrary.new()
+		_player.add_animation_library(&"", lib)
+	for clip in wanted:
+		lib.add_animation(clip, generator.make_clip(root, clip))
+
 
 func _find_animation_player(n: Node) -> AnimationPlayer:
 	if n is AnimationPlayer:
@@ -843,11 +943,14 @@ func _process(delta: float) -> void:
 		_update_rigid(delta)
 	_update_hand_slots()
 
-## Puts each hand slot on its wrist bone and turns it with the forearm, every
-## frame. Done in world space instead of with a BoneAttachment3D: the slot never
+## Puts each hand slot in its palm and turns it with the hand, every frame.
+## Done in world space instead of with a BoneAttachment3D: the slot never
 ## inherits bone space, so the per-rig scale and rest-pose differences that used
-## to throw props around cannot reach it. Only position and direction are read
-## from the skeleton.
+## to throw props around cannot reach it.
+##
+## Where the rig has finger bones (_hand_info()), the item sits in the palm and
+## the fingers close around it; rigs without fingers hold it just past the
+## wrist.
 func _update_hand_slots() -> void:
 	if _hand_slots.is_empty():
 		return
@@ -860,10 +963,15 @@ func _update_hand_slots() -> void:
 			holder.set_meta(&"bone_driven", false)
 			continue
 		var skel_xf := _skeleton.global_transform
-		var wrist: Vector3 = skel_xf * _skeleton.get_bone_global_pose(bone).origin
+		var body := global_basis.orthonormalized()
+		# Scaled with the body: the fighter-select stage scales a fighter to its
+		# chart height, and the weapon has to grow with the hand holding it.
+		var grow := global_basis.get_scale().x
+		var wrist_pose := _skeleton.get_bone_global_pose(bone)
+		var wrist: Vector3 = skel_xf * wrist_pose.origin
 		# Forearm direction: from the nearest ancestor that is not sitting on
 		# the wrist itself (MMD rigs put a twist bone in between).
-		var fore := -global_basis.y.normalized()
+		var fore := -body.y
 		var up_chain := _skeleton.get_bone_parent(bone)
 		for hop in 3:
 			if up_chain < 0:
@@ -873,20 +981,163 @@ func _update_hand_slots() -> void:
 				fore = (wrist - joint).normalized()
 				break
 			up_chain = _skeleton.get_bone_parent(up_chain)
+
+		var info := _hand_info(side)
+		var holding := _slot_holds_item(holder)
+		_close_fist(info, holding)
 		# A gripped weapon stands at right angles to the forearm: arm hanging
 		# down, it points ahead; arm raised to the front, it points up; arm
-		# overhead, it lies back for the swing.
-		var body := global_basis.orthonormalized()
+		# overhead, it lies back for the swing. A fist's knuckle line runs the
+		# same way, so the weapon passes through the closed fingers.
 		var point := body.x.cross(fore) + body.y * 0.3
 		if point.length() < 0.05:
 			point = body.y
 		point = point.normalized()
+		var palm: Vector3 = wrist + fore * 0.05 * grow
+		if not info.is_empty():
+			palm = skel_xf * (wrist_pose * (info["grip"] as Vector3))
 		var roll := -fore
 		if absf(roll.dot(point)) > 0.95:
 			roll = body.y if absf(body.y.dot(point)) < 0.95 else -body.z
-		var palm := wrist + fore * 0.05
-		holder.global_transform = Transform3D(Basis.looking_at(point, roll), palm)
+		holder.global_transform = Transform3D(Basis.looking_at(point, roll) * Basis.from_scale(Vector3.ONE * grow), palm)
 		holder.set_meta(&"bone_driven", true)
+
+
+func _slot_holds_item(holder: Node) -> bool:
+	for child in holder.get_children():
+		if child.has_method(&"has_item") and child.has_item():
+			return true
+	return false
+
+
+## Per hand: the grip point and weapon axis in the wrist bone's own frame, and
+## the finger bones with their fist rotations. Measured once per body from the
+## rest pose. Empty when the rig has no usable finger bones.
+var _hand_cache: Dictionary = {}
+var _hand_cache_owner: Skeleton3D = null
+
+const FINGER_KEYS := {
+	"thumb": ["thumb", "親指"],
+	"index": ["fore", "pointer", "index", "人指", "人差"],
+	"middle": ["middle", "中指"],
+	"ring": ["third", "ring", "薬指"],
+	"little": ["little", "pinky", "小指"],
+}
+## Helper and tip bones that sit in the finger chains but do not bend skin.
+const FINGER_SKIP := ["握", "拡", "先", "hid", "dummy", "_end", "tip"]
+## Fist: how far each finger segment closes (base, middle, tip), radians.
+const FIST_CURL := [1.15, 1.35, 0.95]
+const THUMB_CURL := [0.25, 0.45, 0.55]
+
+
+func _hand_info(side: String) -> Dictionary:
+	if _skeleton == null:
+		return {}
+	if _hand_cache_owner != _skeleton:
+		_hand_cache.clear()
+		_hand_cache_owner = _skeleton
+	if _hand_cache.has(side):
+		return _hand_cache[side]
+	var info := _measure_hand(side)
+	_hand_cache[side] = info
+	return info
+
+
+func _finger_kind(bone_name: String) -> String:
+	var n := bone_name.to_lower()
+	for skip in FINGER_SKIP:
+		if n.contains(skip):
+			return ""
+	for kind in FINGER_KEYS:
+		for key in FINGER_KEYS[kind]:
+			if n.contains(key):
+				return kind
+	return ""
+
+
+func _measure_hand(side: String) -> Dictionary:
+	var wrist := _cached_hand_bone(side)
+	if wrist < 0:
+		return {}
+	var chains := {}
+	for child in _skeleton.get_bone_children(wrist):
+		var kind := _finger_kind(_skeleton.get_bone_name(child))
+		if kind == "" or chains.has(kind):
+			continue
+		var chain: Array[int] = [child]
+		var at := child
+		for i in 3:
+			var next := -1
+			for c in _skeleton.get_bone_children(at):
+				if _finger_kind(_skeleton.get_bone_name(c)) == kind:
+					next = c
+					break
+			if next < 0:
+				break
+			chain.append(next)
+			at = next
+		chains[kind] = chain
+	var across: Array[String] = []
+	for kind in ["index", "middle", "ring", "little"]:
+		if chains.has(kind):
+			across.append(kind)
+	if across.size() < 2:
+		return {}
+	var rest := func(b: int) -> Vector3:
+		return _skeleton.get_bone_global_rest(b).origin
+	var wrist_rest := _skeleton.get_bone_global_rest(wrist)
+	var first: int = chains[across[0]][0]
+	var last: int = chains[across[-1]][0]
+	var knuckle := Vector3.ZERO
+	for kind in across:
+		knuckle += rest.call(chains[kind][0])
+	knuckle /= float(across.size())
+	var palm_len := knuckle.distance_to(wrist_rest.origin)
+	if palm_len < 0.0001:
+		return {}
+	# Across the knuckles, little finger to index.
+	var axis: Vector3 = (rest.call(first) - rest.call(last)).normalized()
+	var along := (knuckle - wrist_rest.origin) / palm_len
+	# Palm side: perpendicular to both, on the side the thumb sits.
+	var palm_n := axis.cross(along).normalized()
+	if chains.has("thumb"):
+		var t: Vector3 = rest.call(chains["thumb"][0]) - knuckle
+		if t.dot(palm_n) < 0.0:
+			palm_n = -palm_n
+	var grip_rest := wrist_rest.origin + along * palm_len * 0.85 + palm_n * palm_len * 0.3
+	# Fingers close toward the palm: rotate about along x palm_n.
+	var bend_axis := along.cross(palm_n).normalized()
+	var curls: Array = []
+	for kind in chains:
+		var chain: Array = chains[kind]
+		var amounts: Array = THUMB_CURL if kind == "thumb" else FIST_CURL
+		var k := bend_axis
+		if kind == "thumb":
+			var tdir: Vector3 = (rest.call(chain[-1]) - rest.call(chain[0]))
+			if tdir.length() > 0.0001:
+				k = tdir.normalized().cross(palm_n).normalized()
+		for i in chain.size():
+			var b: int = chain[i]
+			var local_axis := (_skeleton.get_bone_global_rest(b).basis.inverse() * k).normalized()
+			var rest_rot := _skeleton.get_bone_rest(b).basis.get_rotation_quaternion()
+			var amount: float = amounts[mini(i, amounts.size() - 1)]
+			curls.append([b, rest_rot, rest_rot * Quaternion(local_axis, amount)])
+	return {
+		"grip": wrist_rest.affine_inverse() * grip_rest,
+		"curls": curls,
+	}
+
+
+## Closes (or opens) the fingers of [param info]'s hand.
+func _close_fist(info: Dictionary, closed: bool) -> void:
+	if info.is_empty() or _skeleton == null:
+		return
+	if bool(info.get("closed", false)) == closed:
+		if not closed:
+			return
+	for entry in info["curls"]:
+		_skeleton.set_bone_pose_rotation(int(entry[0]), entry[2] if closed else entry[1])
+	info["closed"] = closed
 
 func _cached_hand_bone(side: String) -> int:
 	if _hand_bone_cache.has(side) and _hand_bone_owner == _skeleton:
@@ -1012,8 +1263,15 @@ func _play_skinned_locomotion() -> void:
 				_loco_clip = &"walk"
 
 	var clip: StringName = _loco_clip
+	if clip == &"idle" and idle_override != &"" and _clip_name(idle_override) != &"":
+		clip = idle_override
 	var speed_scale := 1.0
-	if clip == &"walk":
+	if _stride.has(clip) and _player != null and _player.has_animation(String(_clip_name(clip))):
+		# One cycle covers exactly the ground the body crosses in that time.
+		var cycle := _player.get_animation(String(_clip_name(clip))).length
+		speed_scale = clampf(_speed * cycle / float(_stride[clip]), STRIDE_RATE_MIN, STRIDE_RATE_MAX) \
+				/ maxf(rigged_anim_speed, 0.01)
+	elif clip == &"walk":
 		speed_scale = clampf(_speed / WALK_REF_SPEED, SPEED_SCALE_MIN, SPEED_SCALE_MAX)
 	elif clip == &"run":
 		speed_scale = clampf(_speed / RUN_REF_SPEED, SPEED_SCALE_MIN, SPEED_SCALE_MAX)
@@ -1371,9 +1629,13 @@ func hand_slot(side: String = "R") -> Node3D:
 	# The slot starts at a body-relative grip, which is where it stays for a
 	# body with no skeleton. On a skinned rig _update_hand_slots() moves it
 	# onto the wrist bone every frame, so the prop follows the arm.
+	# Parented to the animator, not to the body model: a form change (UNDYING,
+	# NEO, Omega, LV20) or a respawn rebuilds the body, and a slot inside it
+	# took the held weapon down with it. Its transform is set in world space
+	# every frame anyway, so it does not need to live in the body.
 	var holder := Node3D.new()
 	holder.name = "Hand_" + side
-	(_rig if _rig != null else self).add_child(holder)
+	add_child(holder)
 	holder.position = Vector3(0.38 if side == "R" else -0.38, 0.9, -0.02)
 	_hand_slots[side] = holder
 	return holder

@@ -91,7 +91,12 @@ func update_grip() -> void:
 ## The saved placement, re-read only when the store or the body changes.
 func _saved_placement() -> Transform3D:
 	var slot := get_parent()
+	# Keyed on the body too: the slot now survives a form change, and each body
+	# has its own saved placement.
 	var owner_id := slot.get_instance_id() if slot != null else 0
+	var rig := _rig_key()
+	if rig != &"":
+		owner_id = hash([owner_id, rig])
 	if _placement_rev == ItemStore.revision and _placement_owner == owner_id:
 		return _placement
 	_placement_rev = ItemStore.revision
@@ -104,6 +109,15 @@ func _saved_placement() -> Transform3D:
 			break
 		n = n.get_parent()
 	return _placement
+
+func _rig_key() -> StringName:
+	var n: Node = get_parent()
+	while n != null:
+		if n.has_method(&"get_rig_key"):
+			return n.get_rig_key()
+		n = n.get_parent()
+	return &""
+
 
 func clear() -> void:
 	for child in get_children():

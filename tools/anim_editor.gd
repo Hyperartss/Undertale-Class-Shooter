@@ -49,7 +49,7 @@ const UTStyle := preload("res://scripts/ui/ut_style.gd")
 const GAME_CLIPS: Array[StringName] = [
 	&"idle", &"walk", &"run", &"fall", &"jump", &"land",
 	&"attack_melee", &"attack_melee_2", &"attack_ranged", &"attack_heavy", &"cast", &"dash",
-	&"hurt", &"death", &"spawn", &"taunt",
+	&"hurt", &"death", &"spawn", &"taunt", &"menu_intro", &"menu",
 ]
 ## What each clip is for, shown under the clip picker.
 const CLIP_HELP := {
@@ -69,6 +69,8 @@ const CLIP_HELP := {
 	&"death": "Going limp; the game tips the body over on top of this.",
 	&"spawn": "Standing up after a respawn.",
 	&"taunt": "The taunt (G), and the winners' pose.",
+	&"menu_intro": "Fighter select: the entrance pose when this fighter is picked.",
+	&"menu": "Fighter select: the showcase loop after the entrance. Loops.",
 }
 ## Plain names for the body parts.
 const PART_NAMES := {
@@ -92,7 +94,7 @@ const ITEM_STYLES: Array[String] = [
 ]
 const UNDO_LIMIT := 80
 ## Clips that loop. The rigid and generated sets agree on these.
-const LOOPING: Array[StringName] = [&"idle", &"walk", &"run", &"fall"]
+const LOOPING: Array[StringName] = [&"idle", &"walk", &"run", &"fall", &"menu"]
 ## Part order for the rigid part rig (matches PS1Model.Part).
 const RIGID_PARTS: Array[String] = ["head", "torso", "arm_l", "arm_r", "leg_l", "leg_r"]
 ## Timeline frames per second, for snapping and the frame readouts.
@@ -129,6 +131,8 @@ var _selected_part: int = 0
 var _clip: StringName = &"idle"
 var _length: float = 1.0
 var _loop: bool = false
+## "cubic" (one flowing curve through the keys) or "smooth" (ease at every key).
+var _interp: String = "cubic"
 ## [{t: float, pose: {part: Vector3}}] in seconds and euler radians.
 var _keys: Array = []
 var _time: float = 0.0
@@ -149,6 +153,7 @@ var _frame_box: SpinBox
 var _frame_label: Label
 var _length_box: SpinBox
 var _loop_check: CheckBox
+var _curve_check: CheckBox
 var _auto_check: CheckBox
 var _snap_check: CheckBox
 var _axis_boxes: Array[SpinBox] = []
@@ -397,6 +402,11 @@ func _build_top_bar() -> Control:
 	_loop_check.text = "Loop"
 	_loop_check.toggled.connect(_on_loop_toggled)
 	row.add_child(_loop_check)
+	_curve_check = CheckBox.new()
+	_curve_check.text = "Flow"
+	_curve_check.tooltip_text = "On: motion flows through each key on one smooth curve.\nOff: every key eases in and out (stops on each key)."
+	_curve_check.toggled.connect(_on_curve_toggled)
+	row.add_child(_curve_check)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -915,11 +925,13 @@ func _load_clip(clip: StringName) -> void:
 	if saved.is_empty():
 		_length = maxf(_animator.get_clip_length(clip), 0.05)
 		_loop = LOOPING.has(clip)
+		_interp = AnimStore.INTERP_CUBIC
 		_keys = _seed_keys(clip)
 		_status.text = "This is the generated animation. Click a dot on the body and drag to change it, then Save."
 	else:
 		_length = float(saved["length"])
 		_loop = bool(saved["loop"])
+		_interp = str(saved.get("interp", AnimStore.INTERP_SMOOTH))
 		_keys = (saved["keys"] as Array).duplicate(true)
 		_status.text = "Editing the saved clip for %s." % String(_animator.get_rig_key())
 	_sort_keys()
@@ -928,6 +940,7 @@ func _load_clip(clip: StringName) -> void:
 	_frame_box.max_value = maxf(round(_length * FPS), 2.0)
 	_length_box.set_value_no_signal(maxf(round(_length * FPS), 2.0))
 	_loop_check.set_pressed_no_signal(_loop)
+	_curve_check.set_pressed_no_signal(_interp == AnimStore.INTERP_CUBIC)
 	_clip_info.text = "%s · %d keys · %s" % [
 		String(_animator.get_rig_key()), _keys.size(), "loop" if _loop else "once"]
 	_sync_all()
@@ -998,27 +1011,14 @@ func _sort_keys() -> void:
 
 # ------------------------------------------------------------------ posing
 
-## Pose between the surrounding keys, using the same smoothstep the game's
-## mmd_rig.gd uses for saved edits, so the preview is the played curve.
+## Pose between the surrounding keys, through AnimStore.sample() - the same
+## function the game's mmd_rig.gd bakes clips with - so the preview is the
+## played curve.
 func _pose_at(seconds: float) -> Dictionary:
 	if _keys.is_empty():
 		return {}
-	if seconds <= float(_keys[0]["t"]):
-		return _keys[0]["pose"]
-	var last: Dictionary = _keys[_keys.size() - 1]
-	if seconds >= float(last["t"]):
-		return last["pose"]
-	for i in range(_keys.size() - 1):
-		var a: Dictionary = _keys[i]
-		var b: Dictionary = _keys[i + 1]
-		var ta := float(a["t"])
-		var tb := float(b["t"])
-		if seconds >= ta and seconds <= tb:
-			var span := tb - ta
-			var f := 0.0 if span <= 0.0 else (seconds - ta) / span
-			f = f * f * (3.0 - 2.0 * f)
-			return _mix_pose(a["pose"], b["pose"], f)
-	return last["pose"]
+	return AnimStore.sample({"keys": _keys, "length": _length, "loop": _loop,
+			"interp": _interp}, seconds)
 
 
 ## Interpolates two poses part by part. A pose also carries non-rotation entries
@@ -1307,7 +1307,7 @@ func _regenerate_clip() -> void:
 
 func _snapshot() -> Dictionary:
 	return {"keys": _keys.duplicate(true), "length": _length, "loop": _loop,
-			"time": _time, "selected": _selected}
+			"interp": _interp, "time": _time, "selected": _selected}
 
 
 ## Remembers the clip before a change. A run of the same kind of change (one
@@ -1329,6 +1329,8 @@ func _restore(state: Dictionary) -> void:
 	_keys = (state["keys"] as Array).duplicate(true)
 	_length = float(state["length"])
 	_loop = bool(state["loop"])
+	_interp = str(state.get("interp", _interp))
+	_curve_check.set_pressed_no_signal(_interp == AnimStore.INTERP_CUBIC)
 	_time = float(state["time"])
 	_selected = clampi(int(state["selected"]), -1, _keys.size() - 1)
 	_frame_box.max_value = maxf(round(_length * FPS), 2.0)
@@ -1803,6 +1805,14 @@ func _on_loop_toggled(on: bool) -> void:
 	_sync_timeline()
 
 
+func _on_curve_toggled(on: bool) -> void:
+	_push_undo("interp")
+	_interp = AnimStore.INTERP_CUBIC if on else AnimStore.INTERP_SMOOTH
+	_stage()
+	_refresh()
+	_apply_time()
+
+
 func _on_turn_changed(value: float) -> void:
 	_spin_root.rotation_degrees.y = value
 
@@ -1818,6 +1828,7 @@ func _stage() -> void:
 	AnimStore.stage_clip(_animator.get_rig_key(), _clip, {
 		"length": _length,
 		"loop": _loop,
+		"interp": _interp,
 		"keys": _keys.duplicate(true),
 	})
 

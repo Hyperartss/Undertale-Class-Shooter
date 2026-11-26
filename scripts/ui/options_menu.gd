@@ -47,6 +47,7 @@ func _build() -> void:
 	_toggle_row(col, "INVERT MOUSE Y", Settings.invert_y, func(v): Settings.invert_y = v)
 	_toggle_row(col, "SCREEN SHAKE", Settings.screen_shake, func(v): Settings.screen_shake = v)
 	_toggle_row(col, "SHOW FPS", Settings.show_fps, func(v): Settings.show_fps = v)
+	_toggle_row(col, "MENU CRT EFFECT", Settings.menu_crt, func(v): Settings.menu_crt = v)
 	_toggle_row(col, "FULLSCREEN", Settings.fullscreen, func(v): Settings.fullscreen = v)
 
 	var gap := Control.new()

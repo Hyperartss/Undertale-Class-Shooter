@@ -209,7 +209,9 @@ types (see README):
   `ClassData.rigged_model`. Sans ships his own AnimationPlayer. MMD models
   (Chara, Frisk) ship none: `tools/pmx_to_glb.py` converts the PMX and writes a
   `<Name>.rig.json` beside the GLB, and `scripts/anim/mmd_rig.gd` generates the
-  clips at runtime. Keep the `.rig.json` next to the GLB, and if you export the
+  clips at runtime (`scripts/anim/anim_styles.gd` bends them per fighter, so
+  Toriel, Papyrus, Undyne, Flowey, Mettaton, Asgore, Asriel, Frisk and Chara
+  each move their own way). Keep the `.rig.json` next to the GLB, and if you export the
   game add `*.json` to the export's non-resource filters.
 
 Currently in the project:

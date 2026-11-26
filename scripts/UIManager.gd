@@ -25,9 +25,17 @@ var _pause_menu: Node = null
 const OVERLAY_LAYER := 2
 var _overlay_layer: CanvasLayer = null
 
+const MenuScreenFX := preload("res://scripts/MenuScreenFX.gd")
+
 func _ready() -> void:
 	# Menus keep working while the match is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# The CRT look over every menu; off while a match runs (the arena has its
+	# own UndertaleLook and the HUD must stay crisp).
+	MenuScreenFX.install(self)
+
+func _process(_delta: float) -> void:
+	MenuScreenFX.set_enabled(self, Settings.menu_crt and not GameManager.is_match_running())
 
 func _swap_menu(path: String) -> Node:
 	_clear_current_menu()
