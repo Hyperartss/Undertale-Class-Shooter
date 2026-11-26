@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/3DModels/Characters/God Asriel 1.0/GodAsriel.glb" id="1_mhkbk"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Items&Powers/Weapons/AsrielSword/AsrielSword.gltf" id="7_sword"]
 
 [resource]
 script = ExtResource("1")
@@ -35,6 +36,8 @@ class_color = Color(0.2, 0.2, 0.25, 1)
 class_display_name = &"Asriel"
 class_description = "An entry fighter with a clean sword swipe and a blaster on each side of him, firing fixed lines that cross on the aim point. The ultimate bombards the whole map with falling stars."
 kit = &"asriel"
+melee_model_length = 1.5
+melee_model = ExtResource("7_sword")
 kit_params = {
 "star_count": 16.0,
 "star_damage": 20.0,

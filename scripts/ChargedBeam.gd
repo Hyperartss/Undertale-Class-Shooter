@@ -13,6 +13,10 @@ var source_entity = null
 ## While set, the beam stays on this caster's chest and tracks its aim (the
 ## player sweeps Megalovania across the room); bots leave it fixed.
 var follow = null
+## While set, the beam rides this node instead (Mettaton NEO's arm cannon):
+## it starts at the node and fires down its -Z, so it sweeps wherever the
+## cannon points. The beam ends when the node goes away.
+var muzzle: Node3D = null
 var time_alive: float = 0.0
 var beam_visual: Node3D = null
 var tick_timer: float = 0.0
@@ -41,7 +45,12 @@ func initialize(dps: float, dur: float, rng: float, owner_entity) -> void:
 func _physics_process(delta: float) -> void:
 	time_alive += delta
 	tick_timer += delta
-	if follow != null and is_instance_valid(follow) and not follow.is_dead:
+	if muzzle != null:
+		if not is_instance_valid(muzzle) or not muzzle.is_inside_tree():
+			queue_free()
+			return
+		global_transform = Transform3D(muzzle.global_basis.orthonormalized(), muzzle.global_position)
+	elif follow != null and is_instance_valid(follow) and not follow.is_dead:
 		global_position = follow.global_position + Vector3.UP * 1.25
 		if follow.has_method(&"get_aim_direction"):
 			var dir: Vector3 = follow.get_aim_direction()

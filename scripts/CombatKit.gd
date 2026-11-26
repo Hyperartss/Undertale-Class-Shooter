@@ -15,6 +15,8 @@ class_name CombatKit
 const LAYER_WORLD := 1 << 0
 const LAYER_ENTITY_HITBOX := 1 << 1
 
+const CHAOS_BUSTER := "res://assets/3DModels/Items&Powers/Weapons/ChaosBuster/chaos_buster.glb"
+const SAVE_STAR := "res://assets/3DModels/Items&Powers/Weapons/savepoint/save_point.glb"
 const FLOWEY_WHEEL = [&"vine_barrage", &"soul_wheel", &"soul_blaster", &"soul_slam"]
 const FLOWEY_WHEEL_NAMES = ["VINE BARRAGE", "SOUL WHEEL", "GASTER BLASTER", "SOUL SLAM"]
 
@@ -405,6 +407,19 @@ static func _update_form_body(e) -> void:
 	# local camera follow its height instead of staying at the base body's.
 	if e != null and is_instance_valid(e) and e.has_method(&"refresh_body_size"):
 		e.refresh_body_size()
+	_update_neo_cannon(e)
+
+## Mettaton NEO wears a Gaster Blaster on his arm for as long as the form
+## lasts; it aims with his view and fires his NEO blaster.
+static func _update_neo_cannon(e) -> void:
+	if e == null or not is_instance_valid(e):
+		return
+	var cannon = e.get_node_or_null(^"NeoCannon")
+	var want: bool = _kit(e) == &"mettaton" and e.form == &"neo"
+	if want and cannon == null and e.is_inside_tree():
+		NeoCannon.attach(e)
+	elif not want and cannon != null:
+		cannon.queue_free()
 
 ## Damage hook. Returns the amount to apply, or -1 to cancel the hit entirely.
 ##
@@ -665,8 +680,9 @@ static func _resolve(e, slot: StringName, effect: StringName, dir: Vector3, poin
 			var overhead: float = float(e.class_data.get("rigged_height")) \
 					+ e.class_data.param("blaster_overhead", 0.9)
 			var top: Vector3 = e.global_position + Vector3.UP * maxf(overhead, 2.2)
-			_beam_at(e, top, _aim_toward(e, top, dir, point),
-				e.class_data.param("blaster_dps", 70.0), maxf(duration, 0.8), reach)
+			var aim: Vector3 = _aim_toward(e, top, dir, point)
+			_beam_at(e, top, aim, e.class_data.param("blaster_dps", 70.0), maxf(duration, 0.8), reach)
+			_blaster_skull(e, top, aim, maxf(duration, 0.8), e.class_data.param("blaster_size", 2.2))
 			e.spawn_cast_ring(Color(0.4, 0.8, 1.0, 1.0), 3.0)
 
 		# ---- Papyrus ----
@@ -749,9 +765,23 @@ static func _resolve(e, slot: StringName, effect: StringName, dir: Vector3, poin
 			if e.is_local_player:
 				_ui_message(e, "* METTATON NEO! The ratings soar.")
 		&"neo_blaster":
-			for i in 3:
-				_shoot(e, _spread(dir, 3.0 * float(i - 1)), 70.0,
-					e.class_data.param("neo_blast", 16.0), reach, 1.0)
+			# A beam out of the arm cannon that sweeps with his view while it
+			# lasts. With no cannon (form just ended) it falls back to the old
+			# three-shot burst.
+			var cannon = e.get_node_or_null(^"NeoCannon")
+			if cannon != null and cannon.muzzle != null:
+				var hold: float = e.class_data.param("neo_beam_time", 0.9)
+				cannon.fire(hold)
+				var beam = _beam_at(e, cannon.muzzle.global_position, -cannon.muzzle.global_basis.z,
+					e.class_data.param("neo_beam_dps", 50.0), hold, reach)
+				if beam != null:
+					beam.muzzle = cannon.muzzle
+					beam.beam_width = e.class_data.param("neo_beam_width", 0.9)
+					beam.beam_color = Color(1.0, 0.4, 0.75, 1.0)
+			else:
+				for i in 3:
+					_shoot(e, _spread(dir, 3.0 * float(i - 1)), 70.0,
+						e.class_data.param("neo_blast", 16.0), reach, 1.0)
 
 		# ---- Flowey ----
 		&"vine":
@@ -964,10 +994,10 @@ static func _beam(e, dir: Vector3, dps: float, duration: float, reach: float, fo
 ## Fires a beam from an explicit point. Used for the chest-height beams (which
 ## can follow the caster) and for blasters that sit beside or above him.
 static func _beam_at(e, origin: Vector3, dir: Vector3, dps: float, duration: float,
-		reach: float, follow: bool = false) -> void:
+		reach: float, follow: bool = false) -> Node3D:
 	var scene = load("res://scenes/projectiles/charged_beam.tscn")
 	if scene == null:
-		return
+		return null
 	var beam = scene.instantiate()
 	var tint = e.class_data.get("projectile_color")
 	if tint is Color and tint.a > 0.0:
@@ -980,6 +1010,7 @@ static func _beam_at(e, origin: Vector3, dir: Vector3, dps: float, duration: flo
 		up = Vector3.RIGHT
 	beam.look_at(beam.global_position + dir, up)
 	beam.call_deferred("initialize", dps * e.attack_multiplier(), duration, reach, e)
+	return beam
 
 ## Direction from a blaster's muzzle to the aimed point, falling back to the
 ## aim direction when the point is on the caster.
@@ -991,6 +1022,46 @@ static func _aim_toward(e, origin: Vector3, dir: Vector3, point: Vector3) -> Vec
 	if to.length() < 0.5:
 		return dir
 	return to.normalized()
+
+## A Gaster Blaster skull at a beam's muzzle, facing along the beam: it pops
+## in, opens its jaw for the beam's [param hold] time, then shuts and vanishes.
+static func _blaster_skull(e, mouth: Vector3, dir: Vector3, hold: float, size: float) -> void:
+	var skull := GasterBlasterModel.create(size)
+	if skull == null or not e.is_inside_tree():
+		return
+	e.get_tree().current_scene.add_child(skull)
+	var up := Vector3.UP if absf(dir.normalized().dot(Vector3.UP)) < 0.98 else Vector3.BACK
+	skull.global_transform = Transform3D(Basis.looking_at(dir, up), mouth)
+	skull.play_shot(hold)
+
+## A prop model on a beam's muzzle for its duration (Asriel's Chaos Busters).
+## [param flip] turns a model whose muzzle ItemModel.build put at the back.
+static func _muzzle_prop(e, model_path: String, mouth: Vector3, dir: Vector3,
+		hold: float, length: float, flip: bool = false) -> void:
+	if not ResourceLoader.exists(model_path) or not e.is_inside_tree():
+		return
+	var built := ItemModel.build(load(model_path), length)
+	if built == null:
+		return
+	var turn := Node3D.new()
+	turn.add_child(built)
+	if flip:
+		turn.rotation.y = PI
+	# Muzzle (the -Z end) on the beam origin, the gun trailing behind it.
+	var box := ItemModel.bounds(turn)
+	turn.position.z -= box.position.z
+	var root := Node3D.new()
+	root.name = "MuzzleProp"
+	root.add_child(turn)
+	e.get_tree().current_scene.add_child(root)
+	var up := Vector3.UP if absf(dir.normalized().dot(Vector3.UP)) < 0.98 else Vector3.BACK
+	root.global_transform = Transform3D(Basis.looking_at(dir, up), mouth)
+	root.scale = Vector3.ONE * 0.05
+	var tw := root.create_tween()
+	tw.tween_property(root, "scale", Vector3.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(maxf(hold, 0.1))
+	tw.tween_property(root, "scale", Vector3.ONE * 0.05, 0.2)
+	tw.tween_callback(root.queue_free)
 
 static func _high_damage_shot(e, dir: Vector3, dmg: float, reach: float) -> void:
 	var scene = e.class_data.special_projectile_scene
@@ -1046,7 +1117,11 @@ static func _asriel_blasters(e, dir: Vector3, point: Vector3, dps: float,
 	var side: float = e.class_data.param("blaster_side", 1.6)
 	for s in [-1.0, 1.0]:
 		var origin: Vector3 = e.global_position + right * side * s + Vector3.UP * chest
-		_beam_at(e, origin, _aim_toward(e, origin, dir, point), dps * 0.5, duration, reach)
+		var aim: Vector3 = _aim_toward(e, origin, dir, point)
+		_beam_at(e, origin, aim, dps * 0.5, duration, reach)
+		# A Chaos Buster hangs at each beam's muzzle while it fires.
+		_muzzle_prop(e, CHAOS_BUSTER, origin, aim, duration,
+			e.class_data.param("buster_length", 1.5), true)
 
 ## Sans: the bone slides in from alternating sides instead of flying straight out
 ## of his hand, so consecutive shots cross from left and right. It is aimed at
@@ -1081,15 +1156,33 @@ static func _chara_save_load(e) -> void:
 		e.velocity = Vector3.ZERO
 		e.invuln_timer = maxf(e.invuln_timer, 0.5)
 		e.has_save = false
+		_clear_save_star(e)
 		SoulFX.ring(e, e.global_position + Vector3.UP * 0.1, Color(1.0, 0.1, 0.15, 1.0), 1.8)
 		if e.is_local_player:
 			_ui_message(e, "* You returned to your SAVE.")
 	else:
 		e.save_position = e.global_position
 		e.has_save = true
+		_place_save_star(e, e.global_position)
 		SoulFX.ring(e, e.global_position + Vector3.UP * 0.1, Color(1.0, 0.9, 0.2, 1.0), 2.0)
 		if e.is_local_player:
 			_ui_message(e, "* You SAVED here. Press M2 again to LOAD.")
+
+## The glowing SAVE star left where Chara saved, until she loads back to it.
+static func _place_save_star(e, at: Vector3) -> void:
+	_clear_save_star(e)
+	if not e.is_inside_tree():
+		return
+	var star := SavePointFX.create(SAVE_STAR, e)
+	e.get_tree().current_scene.add_child(star)
+	star.global_position = at
+	e.kit_state["save_star"] = star
+
+static func _clear_save_star(e) -> void:
+	var old = e.kit_state.get("save_star")
+	if old != null and is_instance_valid(old):
+		old.vanish()
+	e.kit_state.erase("save_star")
 
 ## Chara: 9999. The victim gets one skill check; failing it costs 99% of HP.
 static func _chara_judgement(e, point: Vector3, target) -> void:
@@ -1183,19 +1276,89 @@ static func _fireball(e, dir: Vector3, reach: float) -> void:
 		_shoot(e, dir.rotated(Vector3.UP, deg_to_rad(fan) * t * 2.0),
 			e.class_data.primary_projectile_speed, e.class_data.primary_damage, reach, 1.7, &"burn", burn)
 
-## Undyne: a flurry the victim has to block with a skill check.
+## Undyne: a flurry of spears. They appear in a row in the air above her and
+## hang there aimed at her victims, then launch one after another and home in.
+## Each victim gets a skill check with one press per spear coming at them: a
+## spear they block shatters short of them, one they miss lands. The flurry
+## splits between the target and anyone else close to them.
 static func _undyne_flurry(e, target) -> void:
 	if target == null or not is_instance_valid(target) or target.is_dead:
+		target = _flurry_fallback_target(e)
+	if target == null:
 		return
 	var hits := int(e.class_data.param("flurry_hits", 5.0))
 	var per: float = e.class_data.param("flurry_damage", 20.0)
-	target.start_skill_check(&"spear_flurry", hits, 0.26, e, 0.0, 0.0, per)
-	var victim = target
+	var victims: Array = [target]
+	var spread: float = e.class_data.param("flurry_spread", 6.0)
+	var most := int(e.class_data.param("flurry_targets", 3.0))
+	for ent in _living_enemies(e):
+		if victims.size() >= mini(most, hits):
+			break
+		if ent != target and ent.global_position.distance_to(target.global_position) <= spread:
+			victims.append(ent)
+	# Round-robin the spears, the main target first.
+	var plan: Array = []   # [victim, index of this spear among that victim's]
+	var counts := {}
 	for i in hits:
-		if not is_instance_valid(e) or not is_instance_valid(victim) or victim.is_dead:
-			return
-		SoulFX.ring(e, victim.global_position + Vector3.UP * 0.1, Color(0.3, 0.85, 1.0, 1.0), 1.4)
-		await e.get_tree().create_timer(0.42).timeout
+		var v = victims[i % victims.size()]
+		plan.append([v, int(counts.get(v, 0))])
+		counts[v] = int(counts.get(v, 0)) + 1
+	for v in victims:
+		v.start_skill_check(&"spear_flurry", int(counts[v]), 0.26, e, 0.0, 0.0, 0.0)
+
+	var tree: SceneTree = e.get_tree()
+	var scene: Node = tree.current_scene
+	var right := _flat_right(e)
+	var h: float = maxf(float(e.class_data.get("rigged_height")), 2.0)
+	var spears: Array = []
+	for i in hits:
+		var t: float = 0.0 if hits == 1 else float(i) / float(hits - 1) - 0.5
+		var spot: Vector3 = e.global_position + right * t * e.class_data.param("flurry_width", 3.6) \
+				+ Vector3.UP * (h + 0.5 + (0.5 - absf(t)) * 0.7) - _flat_forward(e) * 0.4
+		var spear := FlurrySpear.create(e.class_data.projectile_model,
+			e.class_data.param("flurry_spear_length", 2.1))
+		spear.caster = e
+		spear.victim = plan[i][0]
+		spear.damage = per
+		scene.add_child(spear)
+		spear.global_position = spot
+		spears.append(spear)
+		SoulFX.ring(e, spot, Color(0.3, 0.85, 1.0, 1.0), 0.6)
+		await tree.create_timer(0.06).timeout
+	# Let them hang for a beat: the tell to get ready to block.
+	await tree.create_timer(e.class_data.param("flurry_hang", 0.5)).timeout
+	for i in hits:
+		var spear = spears[i]
+		if spear == null or not is_instance_valid(spear):
+			continue
+		var v = plan[i][0]
+		var idx: int = plan[i][1]
+		# Wait for this spear's press on the victim's skill check (a bot's is
+		# decided at once; a player's comes as they hit the bar).
+		var waited := 0.0
+		while is_instance_valid(v) and not v.is_dead and v.skill_log.size() <= idx \
+				and v.is_skill_check_active() and waited < 2.0:
+			await tree.process_frame
+			waited += tree.root.get_process_delta_time()
+		var was_blocked := false
+		if is_instance_valid(v) and idx < v.skill_log.size():
+			was_blocked = bool(v.skill_log[idx])
+		if is_instance_valid(spear):
+			spear.launch(was_blocked)
+		await tree.create_timer(0.16).timeout
+
+## Nobody under the crosshair: the closest enemy in front of her, in range.
+static func _flurry_fallback_target(e):
+	var best = null
+	var best_d: float = maxf(e.class_data.special_range, 25.0)
+	var fwd := _flat_forward(e)
+	for ent in _living_enemies(e):
+		var to: Vector3 = ent.global_position - e.global_position
+		var d := to.length()
+		if d < best_d and (d < 3.0 or fwd.dot(Vector3(to.x, 0.0, to.z).normalized()) > 0.3):
+			best = ent
+			best_d = d
+	return best
 
 ## Asgore: shatter one random ability's cooldown on the target.
 static func _asgore_break(e, point: Vector3, target) -> void:

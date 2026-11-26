@@ -18,6 +18,13 @@ const OUTWARD_DEGREES := 8.0
 ## "R" or "L"; the left hand mirrors the outward tilt.
 var side: String = "R"
 
+## How far up a short weapon the fist closes, as a fraction of its length.
+const GRIP_FRACTION := 0.16
+
+## Length of the equipped item in metres (0 when empty); the hand tilts a
+## short blade forward and stands a long shaft up.
+var reach: float = 0.0
+
 var _grip: Node3D
 ## What is being held: the model's file name or the stand-in's style. This is
 ## the name its placement is saved under (see scripts/anim/item_store.gd).
@@ -59,15 +66,62 @@ func equip(model: PackedScene, style: StringName = &"", length: float = 0.0) -> 
 	# rather than assumed: models and stand-ins don't share an origin.
 	var box := ItemModel.bounds(built)
 	var centre := box.get_center()
+	reach = box.size.z
+	# A model split into named parts (a sword's Blade / Handle / Pommel) is
+	# centred on its handle rather than on the overall box: a wide, lopsided
+	# guard pulled the box centre off the blade, so the blade passed beside
+	# the fist instead of through it.
+	var handle := _part_bounds(built, ["handle", "grip", "hilt"])
+	if handle.size.length() > 0.0:
+		centre.x = handle.get_center().x
+		centre.y = handle.get_center().y
+		var blade := _part_bounds(built, ["blade"])
+		if blade.size.length() > 0.0:
+			centre.x = blade.get_center().x
+			centre.y = blade.get_center().y
 	built.position += Vector3(-centre.x, -centre.y, -box.end.z)
 	# Long weapons (a spear, a trident) are held a third of the way up the
 	# shaft rather than by the very end.
-	if box.size.z > 1.3:
+	# Short ones (knives, a pan) are held round the middle of the handle, which
+	# sits on the back sixth or so, so the fist closes on the handle and not
+	# on the pommel with the whole handle hanging out below.
+	if handle.size.length() > 0.0:
+		# Named handle: the fist closes a third of the way up it from the back
+		# (its front end is the guard).
+		built.position.z += box.end.z - (handle.end.z - handle.size.z * 0.3)
+	elif box.size.z > 1.3:
 		built.position.z += box.size.z * 0.3
+	else:
+		built.position.z += box.size.z * GRIP_FRACTION
 	_grip = Node3D.new()
 	_grip.name = "Grip"
 	add_child(_grip)
 	_grip.add_child(built)
+
+
+## Bounds, in [param built]'s parent space, of its mesh parts whose names
+## contain any of [param keys] (case-insensitive). Empty when none match.
+static func _part_bounds(built: Node3D, keys: Array) -> AABB:
+	var out := AABB()
+	var has := false
+	for node in built.find_children("*", "MeshInstance3D", true, false):
+		var lower := String(node.name).to_lower()
+		var hit := false
+		for k in keys:
+			if lower.contains(k):
+				hit = true
+		if not hit:
+			continue
+		var t := Transform3D.IDENTITY
+		var n: Node = node
+		while n != null and n != built.get_parent():
+			if n is Node3D:
+				t = (n as Node3D).transform * t
+			n = n.get_parent()
+		var b := ItemModel._mesh_bounds(node as MeshInstance3D, t)
+		out = b if not has else out.merge(b)
+		has = true
+	return out
 
 
 func _process(_delta: float) -> void:
@@ -123,6 +177,7 @@ func clear() -> void:
 	for child in get_children():
 		child.queue_free()
 	_grip = null
+	reach = 0.0
 
 
 func has_item() -> bool:

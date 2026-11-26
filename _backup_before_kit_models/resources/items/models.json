@@ -1,0 +1,27 @@
+{
+  "_readme": [
+    "Item model slots. Drop a model at any path and put it in the matching 'model' field.",
+    "Leave 'model' empty to use the built-in stand-in (ItemPlaceholders / pickup.gd).",
+    "If 'model' is empty, a file named <id>.glb / .gltf / .obj is also found automatically in",
+    "assets/3DModels/Items&Powers/ or assets/3DModels/Items&Powers/Weapons/ (the id, or a folder of the same name).",
+    "Held items are measured and turned so their longest axis points -Z; pickups are seated on the floor.",
+    "'rotation' is degrees, 'offset' is metres, 'scale' multiplies the model."
+  ],
+  "items": {
+    "toy_knife":            {"model": "res://assets/3DModels/Items&Powers/Weapons/Toy Knife/toy_knife.glb", "scale": 0.09, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "tough_glove":          {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "empty_gun":            {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "burnt_pan":            {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "trident":              {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "armor_bandage":        {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "armor_stained_apron":  {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "armor_heart_locket":   {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+
+    "candy":                {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "nice_cream":           {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "pie":                  {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "determination":        {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "sea_tea":              {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "temmie_armor":         {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]}
+  }
+}

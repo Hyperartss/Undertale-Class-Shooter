@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Asgore 1.0/Asgore.glb" id="1_8sf2t"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Items&Powers/Weapons/Asgore's Trident/trident.glb" id="7_trident"]
 
 [resource]
 script = ExtResource("1")
@@ -35,6 +36,8 @@ class_color = Color(0.85, 0.65, 0.25, 1)
 class_display_name = &"Asgore"
 class_description = "The tanky melee king: a long burning trident, a BREAK that doubles a random enemy ability's cooldown, and a trident spin that cuts anyone nearby and bats every projectile away at a random angle."
 kit = &"asgore"
+melee_model_length = 4.4
+melee_model = ExtResource("7_trident")
 kit_params = {
 "break_time": 9.0,
 "burn_dps": 4.0,

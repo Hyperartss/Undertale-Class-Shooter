@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/God Asriel 1.0/GodAsriel.glb" id="1_mhkbk"]
+
+[resource]
+script = ExtResource("1")
+rigged_model = ExtResource("1_mhkbk")
+rigged_height = 2.9
+rigged_yaw_degrees = 180.0
+rigged_anim_speed = 1.0
+temp_model_id = &"asriel"
+max_hp = 125.0
+move_speed = 9.0
+jump_velocity = 13.0
+primary_attack_name = &"Sword Swipe"
+primary_effect_type = &"sword_swipe"
+primary_damage = 22.0
+primary_range = 2.9
+primary_spread_degrees = 1.5
+projectile_color = Color(1, 0.95, 0.5, 1)
+projectile_scale = 1.4
+zone_color = Color(0.6, 0.85, 1, 1)
+secondary_name = &"Blaster"
+secondary_cooldown = 6.0
+secondary_duration = 1.0
+secondary_effect_type = &"blaster_fixed"
+secondary_range = 30.0
+secondary_effect_value = 50.0
+special_name = &"Falling Stars"
+special_cooldown = 34.0
+special_effect_type = &"falling_stars"
+special_range = 0.0
+class_color = Color(0.2, 0.2, 0.25, 1)
+class_display_name = &"Asriel"
+class_description = "An entry fighter with a clean sword swipe and a blaster on each side of him, firing fixed lines that cross on the aim point. The ultimate bombards the whole map with falling stars."
+kit = &"asriel"
+kit_params = {
+"star_count": 16.0,
+"star_damage": 20.0,
+"star_radius": 4.0,
+"blaster_side": 1.6
+}
+soul_color = Color(1, 1, 1, 1)

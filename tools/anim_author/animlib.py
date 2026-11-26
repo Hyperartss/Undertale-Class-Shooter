@@ -11,10 +11,12 @@ import numpy as np
 PARTS = ["hips", "spine", "spine2", "neck", "head", "arm_L", "arm_R", "elbow_L", "elbow_R",
          "wrist_L", "wrist_R", "thigh_L", "thigh_R", "knee_L", "knee_R", "ankle_L", "ankle_R"]
 
-# Generated lengths in mmd_rig.gd. One-shots keep them so ability timing is unchanged.
-ONESHOT_LEN = {"jump": 0.45, "land": 0.30, "attack_melee": 0.5, "attack_ranged": 0.4,
-               "attack_heavy": 0.9, "cast": 0.8, "dash": 0.35, "attack_melee_2": 0.5,
-               "hurt": 0.32, "death": 0.9, "spawn": 0.55, "taunt": 1.7}
+# One-shot lengths, matching CLIPS in mmd_rig.gd. Animation only: no ability
+# waits on a clip, so these set how the move reads, not when it hits. (They
+# were ~25% shorter and the swings and flinches read as twitchy.)
+ONESHOT_LEN = {"jump": 0.55, "land": 0.40, "attack_melee": 0.65, "attack_ranged": 0.55,
+               "attack_heavy": 1.1, "cast": 1.0, "dash": 0.45, "attack_melee_2": 0.65,
+               "hurt": 0.42, "death": 1.2, "spawn": 0.8, "taunt": 1.7}
 LOOPS = {"idle", "walk", "run", "fall"}
 
 

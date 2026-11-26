@@ -12,7 +12,7 @@
     "tough_glove":          {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
     "empty_gun":            {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
     "burnt_pan":            {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
-    "trident":              {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
+    "trident":              {"model": "res://assets/3DModels/Items&Powers/Weapons/Asgore's Trident/trident.glb", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
     "armor_bandage":        {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
     "armor_stained_apron":  {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},
     "armor_heart_locket":   {"model": "", "scale": 1.0, "rotation": [0, 0, 0], "offset": [0, 0, 0]},

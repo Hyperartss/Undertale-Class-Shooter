@@ -31,22 +31,22 @@ const CLIPS := {
 	&"idle": [3.2, true],
 	&"walk": [0.9, true],
 	&"run": [0.6, true],
-	&"jump": [0.45, false],
+	&"jump": [0.55, false],
 	&"fall": [1.0, true],
-	&"land": [0.30, false],
-	&"attack_melee": [0.5, false],
-	&"attack_ranged": [0.4, false],
-	&"attack_heavy": [0.9, false],
-	&"cast": [0.8, false],
-	&"dash": [0.35, false],
+	&"land": [0.40, false],
+	&"attack_melee": [0.65, false],
+	&"attack_ranged": [0.55, false],
+	&"attack_heavy": [1.1, false],
+	&"cast": [1.0, false],
+	&"dash": [0.45, false],
 	# Second melee swing (a backhand), alternated with attack_melee.
-	&"attack_melee_2": [0.5, false],
+	&"attack_melee_2": [0.65, false],
 	# Flinch when hit: layered, so the legs keep running.
-	&"hurt": [0.32, false],
+	&"hurt": [0.42, false],
 	# Going limp; CharacterAnimator's fall tips the body over on top of this.
-	&"death": [0.9, false],
+	&"death": [1.2, false],
 	# Rising out of a crouch as the SOUL reforms.
-	&"spawn": [0.55, false],
+	&"spawn": [0.8, false],
 	# Victory flex: the taunt key, a bot after a kill, the winners at the end.
 	&"taunt": [1.7, false],
 	# Fighter-select stage only: the entrance pose when the fighter is picked,

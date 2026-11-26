@@ -67,12 +67,12 @@ def kid(model, creepy=False):
         cut = add(base, spine=V(0.3, -0.55, 0), spine2=V(0.1, -0.25), head=V(0.0, 0.3),
                   arm_R=V(1.35, 0, 0.55), elbow_R=V(-0.4), wrist_R=V(-0.3), arm_L=V(-0.4, 0, 0.35))
         hold = add(cut, arm_R=V(-0.1, 0, 0.1), spine=V(-0.05, 0.1))
-        C["attack_melee"] = Clip(0.5, False, [(0, ready), (0.22, coil), (0.4, cut), (0.6, hold), (1.0, base)])
+        C["attack_melee"] = Clip(ONESHOT_LEN["attack_melee"], False, [(0, ready), (0.22, coil), (0.4, cut), (0.6, hold), (1.0, base)])
         back = add(base, spine=V(0.15, -0.5), spine2=V(0, -0.2), head=V(0.05, 0.3),
                    arm_R=V(0.9, 0, 0.75), elbow_R=V(0.9))
         cut2 = add(base, spine=V(0.25, 0.5), spine2=V(0.05, 0.25), head=V(0.0, -0.35),
                    arm_R=V(1.2, 0, -0.45), elbow_R=V(-0.3), arm_L=V(-0.3, 0, 0.3))
-        C["attack_melee_2"] = Clip(0.5, False, [(0, cut), (0.2, back), (0.42, cut2), (0.62, cut2), (1.0, base)])
+        C["attack_melee_2"] = Clip(ONESHOT_LEN["attack_melee_2"], False, [(0, cut), (0.2, back), (0.42, cut2), (0.62, cut2), (1.0, base)])
     else:
         ready = add(base, arm_R=V(0.4, 0, 0.1), elbow_R=V(0.6))
         coil = add(base, spine=V(-0.05, 0.5, 0), spine2=V(0, 0.22), head=V(0.0, -0.4),
@@ -80,24 +80,24 @@ def kid(model, creepy=False):
         cut = add(base, spine=V(0.25, -0.55, 0), spine2=V(0.08, -0.28), head=V(0.0, 0.35),
                   arm_R=V(1.25, 0, 0.75), elbow_R=V(-0.35), arm_L=V(-0.35, 0, 0.3))
         follow = add(cut, arm_R=V(-0.35, 0, 0.15), spine=V(0.05, -0.1), elbow_R=V(0.2))
-        C["attack_melee"] = Clip(0.5, False, [(0, ready), (0.26, coil), (0.42, cut), (0.62, follow), (1.0, base)])
+        C["attack_melee"] = Clip(ONESHOT_LEN["attack_melee"], False, [(0, ready), (0.26, coil), (0.42, cut), (0.62, follow), (1.0, base)])
         back = add(base, spine=V(0.1, -0.5), spine2=V(0, -0.22), head=V(0, 0.35),
                    arm_R=V(0.7, 0, 0.9), elbow_R=V(1.2), arm_L=V(0.2, 0, 0.3))
         cut2 = add(base, spine=V(0.2, 0.55), spine2=V(0.05, 0.25), head=V(0, -0.4),
                    arm_R=V(1.5, 0, -0.5), elbow_R=V(-0.3), arm_L=V(-0.35, 0, 0.35))
-        C["attack_melee_2"] = Clip(0.5, False, [(0, follow), (0.22, back), (0.44, cut2), (0.64, cut2), (1.0, base)])
+        C["attack_melee_2"] = Clip(ONESHOT_LEN["attack_melee_2"], False, [(0, follow), (0.22, back), (0.44, cut2), (0.64, cut2), (1.0, base)])
 
     # ---------------- ranged / heavy: overhand throw, two-handed downward stab
     aim = add(base, spine=V(-0.1, 0.4), spine2=V(0, 0.2), head=V(0, -0.35),
               arm_R=V(2.6, 0, 0.35), elbow_R=V(1.3), arm_L=V(1.2, 0, 0.1), elbow_L=V(0.2))
     throw = add(base, spine=V(0.35, -0.4), spine2=V(0.1, -0.2), head=V(0, 0.3),
                 arm_R=V(1.2, 0, 0.0), elbow_R=V(-0.1), arm_L=V(-0.4, 0, 0.35))
-    C["attack_ranged"] = Clip(0.4, False, [(0, base), (0.3, aim), (0.5, throw), (0.7, throw), (1.0, base)])
+    C["attack_ranged"] = Clip(ONESHOT_LEN["attack_ranged"], False, [(0, base), (0.3, aim), (0.5, throw), (0.7, throw), (1.0, base)])
     high = add(base, spine=V(-0.3), head=V(-0.25), arm_R=V(2.9, 0, -0.15), arm_L=V(2.9, 0, -0.15),
                elbow_R=V(0.8), elbow_L=V(0.8))
     stab = add(base, spine=V(0.6), spine2=V(0.15), head=V(0.15), arm_R=V(1.2, 0, -0.25), arm_L=V(1.2, 0, -0.25),
                elbow_R=V(0.0), elbow_L=V(0.0))
-    C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.38, high), (0.52, stab), (0.75, stab), (1.0, base)])
+    C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.38, high), (0.52, stab), (0.75, stab), (1.0, base)])
 
     # ---------------- cast
     if creepy:
@@ -106,14 +106,14 @@ def kid(model, creepy=False):
                    arm_L=V(0.2, 0, 0.4))
         strike = add(base, spine=V(0.5, -0.15), spine2=V(0.15), head=V(0.25, 0, 0.1),
                      arm_R=V(1.0, 0, 0.05), elbow_R=V(0.1), arm_L=V(-0.3, 0, 0.3))
-        C["cast"] = Clip(0.8, False, [(0, base), (0.4, lift), (0.55, lift), (0.68, strike), (0.85, strike), (1.0, base)])
+        C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.4, lift), (0.55, lift), (0.68, strike), (0.85, strike), (1.0, base)])
     else:
         # Hand over the SOUL, then fist out: determination.
         heart = add(base, spine=V(0.18), head=V(0.25), arm_L=V(0.65, 0, -0.2), elbow_L=V(1.8),
                     arm_R=V(0.4, 0, 0.15), elbow_R=V(1.0))
         out = add(base, spine=V(-0.12, -0.15), head=V(-0.15, 0.12), arm_L=V(1.55, 0, 0.1), elbow_L=V(-0.15),
                   wrist_L=V(-0.2), arm_R=V(-0.25, 0, 0.35), elbow_R=V(0.6))
-        C["cast"] = Clip(0.8, False, [(0, base), (0.3, heart), (0.45, heart), (0.58, out), (0.85, out), (1.0, base)])
+        C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.3, heart), (0.45, heart), (0.58, out), (0.85, out), (1.0, base)])
 
     C["dash"] = dash(base)
     C["hurt"] = hurt(base)

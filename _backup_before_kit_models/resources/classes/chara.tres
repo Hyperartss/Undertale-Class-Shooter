@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=3 format=3 uid="uid://bkxq8z7rj4f8a"]
+
+[ext_resource type="Script" path="res://scripts/ClassData.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/3DModels/Characters/Chara/Chara.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/3DModels/Items&Powers/Weapons/Chara's knife/knife.glb" id="3_knife"]
+
+[resource]
+script = ExtResource("1")
+rigged_model = ExtResource("2")
+rigged_height = 1.65
+rigged_yaw_degrees = 180.0
+rigged_anim_speed = 1.0
+max_hp = 120.0
+move_speed = 9.8
+jump_velocity = 14.0
+gravity_scale = 1.0
+primary_attack_name = "Melee Knife"
+primary_effect_type = &"knife"
+primary_damage = 22.0
+primary_cooldown = 0.45
+primary_range = 2.7
+primary_is_projectile = false
+primary_ammo = -1
+primary_spread_degrees = 0.0
+primary_hitscan = false
+secondary_name = "Save & Load"
+secondary_cooldown = 7.0
+secondary_duration = 0.0
+secondary_effect_type = &"save_load"
+secondary_range = 0.0
+secondary_effect_value = 0.0
+special_name = "9999"
+special_cooldown = 32.0
+special_duration = 0.0
+special_effect_type = &"judgement"
+special_effect_value = 0.0
+special_range = 22.0
+kit = &"chara"
+kit_params = {"hp_per_lv": 8.0}
+melee_model = ExtResource("3_knife")
+melee_model_length = 0.55
+temp_model_id = &"chara"
+class_color = Color(0.8, 0.1, 0.1, 1.0)
+universe = &"Undertale"
+soul_color = Color(1, 0.1, 0.15, 1)
+class_display_name = "Chara"
+class_description = "A snowball: every kill raises POWER, adding attack, armour and max HP. Save a spot with Save & Load and pop back to it when a fight turns. 9999 demands a skill check - fail it and lose 99% of your HP."

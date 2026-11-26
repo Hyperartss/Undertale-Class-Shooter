@@ -117,6 +117,9 @@ var break_timer: float = 0.0
 var broken_slot: StringName = &""
 ## The local player's active skill check (Chara's 9999, Undyne's flurry).
 var skill_check: Dictionary = {}
+## One entry per hit of the latest skill check, true where it was blocked.
+## Undyne's flurry reads it to decide which spears land.
+var skill_log: Array = []
 
 ## Movement state shared by player and bot.
 var launch_timer: float = 0.0        # > 0 right after a jump pad: no ground snap
@@ -363,6 +366,9 @@ func _held_spec_main() -> Dictionary:
 	return {"style": class_data.melee_style}
 
 func _held_spec_off() -> Dictionary:
+	# Asriel's Chaos Saber is a pair: a sword in each hand.
+	if StringName(class_data.get("kit")) == &"asriel" and class_data.melee_model != null:
+		return {"model": class_data.melee_model, "length": class_data.melee_model_length}
 	if StringName(class_data.get("kit")) != &"frisk" or form == &"lv20":
 		return {}
 	var armors: Array = kit_state.get("armors", [])
@@ -1356,11 +1362,14 @@ func start_skill_check(kind: StringName, hits: int, window: float, source,
 	if is_dead:
 		return
 	hits = maxi(hits, 1)
+	skill_log = []
 	if not is_local_player:
 		var chance := 0.35 + 0.18 * float(GameManager.bot_difficulty)
 		var blocked := 0
 		for i in hits:
-			if randf() < chance:
+			var ok := randf() < chance
+			skill_log.append(ok)
+			if ok:
 				blocked += 1
 		_resolve_skill_check(kind, blocked, hits, source, pass_damage, fail_damage, per_hit)
 		return
@@ -1407,6 +1416,7 @@ func _update_skill_check(delta: float) -> void:
 func _resolve_skill_hit(hit_in_time: bool) -> void:
 	var window: float = float(skill_check.get("width", 0.2))
 	var ok: bool = hit_in_time and absf(float(skill_check.get("pos", 0.0)) - float(skill_check.get("zone", 0.5))) <= window * 0.5
+	skill_log.append(ok)
 	if ok:
 		skill_check["blocked"] = int(skill_check.get("blocked", 0)) + 1
 	var hit: int = int(skill_check.get("hit", 0)) + 1
@@ -1443,7 +1453,8 @@ func _resolve_skill_check(kind: StringName, blocked: int, total: int, source,
 					UIManager.show_item_message("* You failed the skill check.")
 		&"spear_flurry":
 			var missed: int = maxi(total - blocked, 0)
-			if missed > 0:
+			# per_hit 0: the spears themselves deal the damage as they land.
+			if missed > 0 and per_hit > 0.0:
 				take_damage(per_hit * float(missed), src)
 			if is_local_player:
 				UIManager.show_item_message("* Blocked %d/%d spears." % [blocked, total])

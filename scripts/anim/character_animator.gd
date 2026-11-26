@@ -569,7 +569,23 @@ func _build_mmd_player(inst: Node3D) -> AnimationPlayer:
 ## lacks - the menu showcase, a taunt, hurt, death... - when a .rig.json part
 ## map sits beside it and clips.json has them authored for this body. Baked
 ## clips always win; generated ones only fill the gaps.
+## Clips this body got from clips.json rather than from its own file. They
+## are authored in real time, so the rig's playback rate (which speeds up a
+## model's own slow baked clips, Sans's 2x) must not apply to them.
+var _generated_anims: Dictionary = {}
+
+
+## Playback rate for [param anim]: the rig's rate for its own baked clips, 1 for
+## generated ones and for the idle/menu loops (those were authored to be
+## watched at their own pace; at 2x Sans's idle bobbed twice a second).
+func _anim_rate(anim: StringName, clip: StringName = &"") -> float:
+	if _generated_anims.has(anim) or clip in [&"idle", &"menu"]:
+		return 1.0
+	return maxf(rigged_anim_speed, 0.01)
+
+
 func _add_generated_clips(inst: Node3D) -> void:
+	_generated_anims.clear()
 	var sidecar := MmdRig.load_sidecar(rigged_model.resource_path)
 	if sidecar.is_empty():
 		return
@@ -596,6 +612,7 @@ func _add_generated_clips(inst: Node3D) -> void:
 		_player.add_animation_library(&"", lib)
 	for clip in wanted:
 		lib.add_animation(clip, generator.make_clip(root, clip))
+		_generated_anims[clip] = true
 
 
 func _find_animation_player(n: Node) -> AnimationPlayer:
@@ -893,7 +910,7 @@ func _find_anim(anim_name: String) -> StringName:
 func _play_anim(anim: StringName, speed: float = 1.0, clip: StringName = &"") -> void:
 	if _player == null or anim == &"" or not _player.has_animation(String(anim)):
 		return
-	var rate := speed * maxf(rigged_anim_speed, 0.01)
+	var rate := speed * _anim_rate(anim, clip)
 	if _skinned_anim == anim and _player.is_playing():
 		# Already running: only refresh the playback rate.
 		_player.speed_scale = rate
@@ -989,7 +1006,11 @@ func _update_hand_slots() -> void:
 		# down, it points ahead; arm raised to the front, it points up; arm
 		# overhead, it lies back for the swing. A fist's knuckle line runs the
 		# same way, so the weapon passes through the closed fingers.
-		var point := body.x.cross(fore) + body.y * 0.3
+		# A blade (a knife, a sword) is held with the wrist cocked down a
+		# little, so at rest it points ahead rather than standing up past the
+		# face; a polearm (spear, trident) keeps the lift that clears the ground.
+		var lift := 0.3 if _slot_item_reach(holder) > 1.6 else -0.3
+		var point := body.x.cross(fore) + body.y * lift
 		if point.length() < 0.05:
 			point = body.y
 		point = point.normalized()
@@ -1001,6 +1022,14 @@ func _update_hand_slots() -> void:
 			roll = body.y if absf(body.y.dot(point)) < 0.95 else -body.z
 		holder.global_transform = Transform3D(Basis.looking_at(point, roll) * Basis.from_scale(Vector3.ONE * grow), palm)
 		holder.set_meta(&"bone_driven", true)
+
+
+func _slot_item_reach(holder: Node) -> float:
+	for child in holder.get_children():
+		var r: Variant = child.get(&"reach")
+		if r != null:
+			return float(r)
+	return 0.0
 
 
 func _slot_holds_item(holder: Node) -> bool:
@@ -1270,7 +1299,7 @@ func _play_skinned_locomotion() -> void:
 		# One cycle covers exactly the ground the body crosses in that time.
 		var cycle := _player.get_animation(String(_clip_name(clip))).length
 		speed_scale = clampf(_speed * cycle / float(_stride[clip]), STRIDE_RATE_MIN, STRIDE_RATE_MAX) \
-				/ maxf(rigged_anim_speed, 0.01)
+				/ _anim_rate(_clip_name(clip), clip)
 	elif clip == &"walk":
 		speed_scale = clampf(_speed / WALK_REF_SPEED, SPEED_SCALE_MIN, SPEED_SCALE_MAX)
 	elif clip == &"run":
@@ -1416,7 +1445,7 @@ func _apply_layered_action() -> void:
 	var sample_anim: Animation = _tracks[0][2]
 	if not _type_lock.is_empty():
 		# Action running: fade in and chase the clip's own clock.
-		sample_time = clampf(_locked_time * maxf(rigged_anim_speed, 0.01), 0.0, sample_anim.length)
+		sample_time = clampf(_locked_time * _anim_rate(_clip_name(_type_lock)), 0.0, sample_anim.length)
 		weight = clampf(_locked_time / LAYER_FADE, 0.0, 1.0)
 	else:
 		# Fading hold: hold the final pose while the player's pose takes
@@ -1558,7 +1587,7 @@ func play_once(clip_name: StringName, restart: bool = false) -> void:
 		# A new one-shot replaces the old one.
 		_locked = clip_name
 		_locked_time = 0.0
-		_locked_duration = _player.get_animation(String(anim)).length / maxf(rigged_anim_speed, 0.01)
+		_locked_duration = _player.get_animation(String(anim)).length / _anim_rate(anim)
 		_layer_fade_time = 0.0
 		var tracks := []
 		if _is_layered_action(clip_name):

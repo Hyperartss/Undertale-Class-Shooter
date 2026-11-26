@@ -41,24 +41,24 @@ def papyrus(model):
     ready = pose(base, arm_R=V(0.5, 0, 0.2), elbow_R=V(0.9))
     wind = pose(base, spine=V(-0.25, 0.3), head=V(-0.2, -0.2), arm_R=V(2.9, 0, 0.2), elbow_R=V(1.0))
     chop = pose(base, spine=V(0.45, -0.2), spine2=V(0.1), head=V(0.15, 0.1), arm_R=V(1.0, 0, -0.1), elbow_R=V(0.0))
-    C["attack_melee"] = Clip(0.5, False, [(0, ready), (0.28, wind), (0.44, chop), (0.64, chop), (1.0, base)])
+    C["attack_melee"] = Clip(ONESHOT_LEN["attack_melee"], False, [(0, ready), (0.28, wind), (0.44, chop), (0.64, chop), (1.0, base)])
     side = pose(base, spine=V(0.1, 0.5), head=V(0, -0.4), arm_R=V(1.3, 0, -0.6), elbow_R=V(1.2))
     sweep = pose(base, spine=V(0.2, -0.5), head=V(0, 0.35), arm_R=V(1.4, 0, 1.0), elbow_R=V(0.1))
-    C["attack_melee_2"] = Clip(0.5, False, [(0, chop), (0.22, side), (0.44, sweep), (0.64, sweep), (1.0, base)])
+    C["attack_melee_2"] = Clip(ONESHOT_LEN["attack_melee_2"], False, [(0, chop), (0.22, side), (0.44, sweep), (0.64, sweep), (1.0, base)])
     # Throw: wind the bone back past the head, fling it with a lunge.
     back = pose(base, spine=V(-0.2, 0.45), spine2=V(0, 0.2), head=V(-0.1, -0.4), arm_R=V(2.6, 0, 0.5), elbow_R=V(1.6))
     fling = pose(base, spine=V(0.35, -0.35), head=V(0.05, 0.3), arm_R=V(1.4, 0, 0.0), elbow_R=V(-0.1))
-    C["attack_ranged"] = Clip(0.4, False, [(0, base), (0.3, back), (0.5, fling), (0.72, fling), (1.0, base)])
+    C["attack_ranged"] = Clip(ONESHOT_LEN["attack_ranged"], False, [(0, base), (0.3, back), (0.5, fling), (0.72, fling), (1.0, base)])
     # Blue attack: a dramatic point, then a two-fisted slam.
     up = pose(base, spine=V(-0.3), head=V(-0.3), arm_R=V(3.0, 0, 0.2), arm_L=V(3.0, 0, 0.2),
               elbow_R=V(0.9), elbow_L=V(0.9))
     slam = pose(base, spine=V(0.55), spine2=V(0.15), head=V(0.2), arm_R=V(1.1, 0, -0.2), arm_L=V(1.1, 0, -0.2),
                 elbow_R=V(0.1), elbow_L=V(0.1))
-    C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.4, up), (0.55, slam), (0.78, slam), (1.0, base)])
+    C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.4, up), (0.55, slam), (0.78, slam), (1.0, base)])
     point = pose(base, spine=V(-0.15, -0.25), head=V(-0.2, 0.2), arm_R=V(1.6, 0, 0.1), elbow_R=V(0.0),
                  wrist_R=V(-0.2))
     flourish = pose(base, spine=V(0.0, 0.25), head=V(0.05, -0.15), arm_R=V(2.4, 0, 0.9), elbow_R=V(1.4))
-    C["cast"] = Clip(0.8, False, [(0, base), (0.25, flourish), (0.45, point), (0.85, point), (1.0, base)])
+    C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.25, flourish), (0.45, point), (0.85, point), (1.0, base)])
     C["dash"] = dash(base)
     C["hurt"] = hurt(base, 1.2)
     C["death"] = death(base)
@@ -76,7 +76,9 @@ def toriel(model):
     """Toriel: hands folded in her sleeves, calm and upright. Her robe hides
     the legs, so steps stay small; magic comes from open palms."""
     C = {}
-    fold = dict(arm_L=V(0.2, 0, 0.12), arm_R=V(0.22, 0, 0.12), elbow_L=V(1.6, -1.2, 0), elbow_R=V(1.6, -1.15, 0),
+    # Upper arms carried forward and a little out so the folded forearms sit
+    # in front of her robe instead of sinking into her chest.
+    fold = dict(arm_L=V(0.5, 0, 0.24), arm_R=V(0.52, 0, 0.24), elbow_L=V(1.35, -1.0, 0), elbow_R=V(1.35, -0.95, 0),
                 wrist_L=V(0.15), wrist_R=V(0.15))
     base = pose(spine=V(-0.02), head=V(0.02), **fold)
     k0 = add(base)
@@ -97,7 +99,9 @@ def toriel(model):
         p["arm_L"] = [-0.35 * c + 0.2, 0, 0.18]; p["arm_R"] = [0.35 * c + 0.2, 0, 0.18]
         p["elbow_L"] = [1.1, 0, 0]; p["elbow_R"] = [1.1, 0, 0]
         return p
-    C["run"] = gait(0.42, RUN_LEGS, base=pose(), stride=0.62, knee_gain=0.75, bob=(0.014, 0.016), lean=0.18,
+    # Shorter, tucked strides: her robe is one sheet over the legs, and a full
+    # stride pushed her knees out through it.
+    C["run"] = gait(0.42, RUN_LEGS, base=pose(), stride=0.42, knee_gain=0.45, bob=(0.014, 0.016), lean=0.18,
                     arm=0.0, hip_twist=0.08, spine_twist=0.08, post=run_arms)
     C["jump"] = jump(base, k=0.5, arms_up=0.3)
     C["fall"] = fall(pose(), k=0.4, arms=0.7)
@@ -107,11 +111,11 @@ def toriel(model):
     draw_ = pose(base, spine=V(0.0, 0.35), head=V(0, -0.25), arm_R=V(0.9, 0, 0.45), elbow_R=V(2.0), wrist_R=V(0.6))
     push = pose(base, spine=V(0.15, -0.25), head=V(0.05, 0.2), arm_R=V(1.55, 0, 0.05), elbow_R=V(0.05),
                 wrist_R=V(0.7))
-    C["attack_ranged"] = Clip(0.4, False, [(0, base), (0.3, draw_), (0.5, push), (0.72, push), (1.0, base)])
+    C["attack_ranged"] = Clip(ONESHOT_LEN["attack_ranged"], False, [(0, base), (0.3, draw_), (0.5, push), (0.72, push), (1.0, base)])
     pushL = pose(base, spine=V(0.15, 0.25), head=V(0.05, -0.2), arm_L=V(1.55, 0, 0.05), elbow_L=V(0.05),
                  wrist_L=V(0.7))
-    C["attack_melee"] = Clip(0.5, False, [(0, base), (0.3, draw_), (0.46, push), (0.66, push), (1.0, base)])
-    C["attack_melee_2"] = Clip(0.5, False, [(0, push), (0.3, pose(base, spine=V(0, -0.3), arm_L=V(0.9, 0, 0.45),
+    C["attack_melee"] = Clip(ONESHOT_LEN["attack_melee"], False, [(0, base), (0.3, draw_), (0.46, push), (0.66, push), (1.0, base)])
+    C["attack_melee_2"] = Clip(ONESHOT_LEN["attack_melee_2"], False, [(0, push), (0.3, pose(base, spine=V(0, -0.3), arm_L=V(0.9, 0, 0.45),
                                                                     elbow_L=V(2.0), wrist_L=V(0.6))),
                                             (0.46, pushL), (0.66, pushL), (1.0, base)])
     # Fire wall: both hands rise from the hips, palms up, and sweep out.
@@ -121,13 +125,13 @@ def toriel(model):
                   elbow_L=V(0.4), elbow_R=V(0.4), wrist_L=V(0.4), wrist_R=V(0.4))
     sweep = pose(base, spine=V(0.1), head=V(0.0), arm_L=V(1.3, 0, 1.1), arm_R=V(1.3, 0, 1.1),
                  elbow_L=V(0.1), elbow_R=V(0.1), wrist_L=V(0.6), wrist_R=V(0.6))
-    C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.3, low), (0.52, raise_), (0.66, sweep), (0.85, sweep),
+    C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.3, low), (0.52, raise_), (0.66, sweep), (0.85, sweep),
                                           (1.0, base)])
     cup = pose(base, spine=V(0.1), head=V(0.25), arm_L=V(0.9, 0, -0.1), arm_R=V(0.9, 0, -0.1),
                elbow_L=V(1.3), elbow_R=V(1.3), wrist_L=V(-0.6), wrist_R=V(-0.6))
     open_ = pose(base, spine=V(-0.15), head=V(-0.15), arm_L=V(1.2, 0, 0.9), arm_R=V(1.2, 0, 0.9),
                  elbow_L=V(0.2), elbow_R=V(0.2), wrist_L=V(0.5), wrist_R=V(0.5))
-    C["cast"] = Clip(0.8, False, [(0, base), (0.35, cup), (0.55, open_), (0.85, open_), (1.0, base)])
+    C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.35, cup), (0.55, open_), (0.85, open_), (1.0, base)])
     C["dash"] = dash(base, 0.7)
     C["hurt"] = hurt(base, 0.8)
     C["death"] = death(base, 0.9)
@@ -190,16 +194,16 @@ def undyne(model, undying=False):
                arm_R=V(2.3, 0, 0.7), elbow_R=V(1.5), arm_L=V(1.5, 0, 0.0), elbow_L=V(0.15))
     hurl = pose(base, spine=V(0.4, -0.45), spine2=V(0.1, -0.2), head=V(0.05, 0.35),
                 arm_R=V(1.4, 0, -0.1), elbow_R=V(0.05), arm_L=V(-0.4, 0, 0.45), elbow_L=V(1.0))
-    C["attack_ranged"] = Clip(0.4, False, [(0, base), (0.3, aim), (0.48, hurl), (0.7, hurl), (1.0, base)])
+    C["attack_ranged"] = Clip(ONESHOT_LEN["attack_ranged"], False, [(0, base), (0.3, aim), (0.48, hurl), (0.7, hurl), (1.0, base)])
     # Spear spikes: stab down into the floor.
     lift = pose(base, spine=V(-0.2, 0.15), head=V(-0.15), arm_R=V(2.8, 0, 0.2), elbow_R=V(0.6),
                 arm_L=V(0.8, 0, 0.4), elbow_L=V(0.4))
     stab = pose(base, spine=V(0.55, -0.1), spine2=V(0.15), head=V(0.15), arm_R=V(0.6, 0, 0.0), elbow_R=V(0.0),
                 arm_L=V(0.3, 0, 0.6), elbow_L=V(0.6))
-    C["attack_melee"] = Clip(0.5, False, [(0, base), (0.3, lift), (0.45, stab), (0.7, stab), (1.0, base)])
+    C["attack_melee"] = Clip(ONESHOT_LEN["attack_melee"], False, [(0, base), (0.3, lift), (0.45, stab), (0.7, stab), (1.0, base)])
     swing = pose(base, spine=V(0.15, -0.55), head=V(0, 0.4), arm_R=V(1.3, 0, 0.95), elbow_R=V(0.3),
                  arm_L=V(0.4, 0, 0.3))
-    C["attack_melee_2"] = Clip(0.5, False, [(0, stab), (0.25, pose(base, spine=V(0, 0.4), arm_R=V(1.2, 0, -0.5),
+    C["attack_melee_2"] = Clip(ONESHOT_LEN["attack_melee_2"], False, [(0, stab), (0.25, pose(base, spine=V(0, 0.4), arm_R=V(1.2, 0, -0.5),
                                                                     elbow_R=V(1.0))),
                                             (0.45, swing), (0.66, swing), (1.0, base)])
     # Flurry: thrust the right arm forward and command the spears.
@@ -207,8 +211,8 @@ def undyne(model, undying=False):
                   arm_L=V(0.5, 0, 0.5), elbow_L=V(1.6))
     command = pose(base, spine=V(-0.1, -0.3), head=V(-0.15, 0.2), arm_R=V(1.6, 0, 0.0), elbow_R=V(0.0),
                    wrist_R=V(-0.4), arm_L=V(-0.3, 0, 0.6), elbow_L=V(1.3))
-    C["cast"] = Clip(0.8, False, [(0, base), (0.28, gather), (0.42, command), (0.85, command), (1.0, base)])
-    C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.35, lift), (0.5, stab), (0.8, stab), (1.0, base)])
+    C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.28, gather), (0.42, command), (0.85, command), (1.0, base)])
+    C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.35, lift), (0.5, stab), (0.8, stab), (1.0, base)])
     C["dash"] = dash(base, 1.1)
     C["hurt"] = hurt(base)
     C["death"] = death(base)
@@ -255,21 +259,21 @@ def asgore(model):
                  arm_R=V(0.6, 0, 0.35), elbow_R=V(1.9), arm_L=V(1.0, 0, -0.1), elbow_L=V(1.5))
     thrust = pose(base, spine=V(0.3, -0.25), spine2=V(0.1, -0.1), head=V(0.05, 0.2),
                   arm_R=V(1.3, 0, 0.0), elbow_R=V(0.9), arm_L=V(1.4, 0, -0.25), elbow_L=V(0.6))
-    C["attack_melee"] = Clip(0.5, False, [(0, base), (0.3, draw_), (0.48, thrust), (0.7, thrust), (1.0, base)])
-    C["attack_melee_2"] = Clip(0.5, False, [(0, thrust), (0.3, draw_), (0.48, thrust), (0.7, thrust), (1.0, base)])
-    C["attack_ranged"] = Clip(0.4, False, [(0, base), (0.3, draw_), (0.5, thrust), (0.72, thrust), (1.0, base)])
+    C["attack_melee"] = Clip(ONESHOT_LEN["attack_melee"], False, [(0, base), (0.3, draw_), (0.48, thrust), (0.7, thrust), (1.0, base)])
+    C["attack_melee_2"] = Clip(ONESHOT_LEN["attack_melee_2"], False, [(0, thrust), (0.3, draw_), (0.48, thrust), (0.7, thrust), (1.0, base)])
+    C["attack_ranged"] = Clip(ONESHOT_LEN["attack_ranged"], False, [(0, base), (0.3, draw_), (0.5, thrust), (0.72, thrust), (1.0, base)])
     # Trident spin: wind all the way round, a huge flat sweep.
     wind = pose(base, spine=V(0.05, 0.8), spine2=V(0, 0.35), head=V(0, -0.5),
                 arm_R=V(1.2, 0, -0.6), elbow_R=V(0.8), arm_L=V(1.2, 0, -0.4), elbow_L=V(1.2))
     sweep = pose(base, spine=V(0.2, -0.8), spine2=V(0.05, -0.35), head=V(0, 0.45),
                  arm_R=V(1.4, 0, 1.0), elbow_R=V(0.4), arm_L=V(1.3, 0, 0.2), elbow_L=V(0.8))
-    C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.35, wind), (0.58, sweep), (0.8, sweep), (1.0, base)])
+    C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.35, wind), (0.58, sweep), (0.8, sweep), (1.0, base)])
     # Break: plant the trident and spread the free hand - fire gathers.
     plant = pose(base, spine=V(0.2), head=V(0.2), arm_R=V(0.6, 0, 0.1), elbow_R=V(1.0),
                  arm_L=V(0.9, 0, 0.2), elbow_L=V(1.6), wrist_L=V(-0.4))
     flare = pose(base, spine=V(-0.15), head=V(-0.15), arm_R=V(0.45, 0, 0.15), elbow_R=V(1.2),
                  arm_L=V(1.2, 0, 1.0), elbow_L=V(0.15), wrist_L=V(0.5))
-    C["cast"] = Clip(0.8, False, [(0, base), (0.35, plant), (0.55, flare), (0.85, flare), (1.0, base)])
+    C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.35, plant), (0.55, flare), (0.85, flare), (1.0, base)])
     C["dash"] = dash(base, 0.8)
     C["hurt"] = hurt(base, 0.7)
     C["death"] = death(base, 0.9)
@@ -303,10 +307,10 @@ def asriel(model):
     zoom2 = add(zoom, bob=0.01, arm_L=V(0.08), arm_R=V(0.08), thigh_R=V(0.1))
     C["run"] = Clip(0.9, True, [(0, zoom), (0.5, zoom2)])
     rise = add(base, spine=V(-0.2), head=V(-0.25), arm_L=V(0.4, 0, 0.5), arm_R=V(0.4, 0, 0.5), bob=0.03)
-    C["jump"] = Clip(0.45, False, [(0, base), (0.25, add(base, bob=-0.01, spine=V(0.15))), (0.7, rise), (1.0, rise)])
+    C["jump"] = Clip(ONESHOT_LEN["jump"], False, [(0, base), (0.25, add(base, bob=-0.01, spine=V(0.15))), (0.7, rise), (1.0, rise)])
     C["fall"] = Clip(1.6, True, [(0, add(base, arm_L=V(0, 0, 0.25), arm_R=V(0, 0, 0.25))),
                                  (0.5, add(base, arm_L=V(0, 0, 0.35), arm_R=V(0, 0, 0.3), bob=0.008))])
-    C["land"] = Clip(0.3, False, [(0, add(base, bob=-0.02, spine=V(0.2), knee_L=V(0.3), knee_R=V(0.3))),
+    C["land"] = Clip(ONESHOT_LEN["land"], False, [(0, add(base, bob=-0.02, spine=V(0.2), knee_L=V(0.3), knee_R=V(0.3))),
                                   (1.0, base)])
 
     # Chaos Saber: both arms cross high, then rip outward.
@@ -314,29 +318,29 @@ def asriel(model):
                  elbow_L=V(0.8), elbow_R=V(0.8))
     rip = pose(base, spine=V(0.3, -0.15), head=V(0.1, 0.1), arm_L=V(0.9, 0, 1.25), arm_R=V(1.0, 0, 1.2),
                elbow_L=V(0.1), elbow_R=V(0.1))
-    C["attack_melee"] = Clip(0.5, False, [(0, base), (0.3, cross), (0.46, rip), (0.68, rip), (1.0, base)])
+    C["attack_melee"] = Clip(ONESHOT_LEN["attack_melee"], False, [(0, base), (0.3, cross), (0.46, rip), (0.68, rip), (1.0, base)])
     low = pose(base, spine=V(0.35, 0.25), arm_L=V(0.4, 0, -0.3), arm_R=V(0.5, 0, -0.3), elbow_L=V(0.6),
                elbow_R=V(0.6))
     up_ = pose(base, spine=V(-0.25, -0.2), head=V(-0.2), arm_L=V(2.7, 0, 0.6), arm_R=V(2.7, 0, 0.6),
                elbow_L=V(0.2), elbow_R=V(0.2))
-    C["attack_melee_2"] = Clip(0.5, False, [(0, rip), (0.25, low), (0.46, up_), (0.66, up_), (1.0, base)])
-    C["attack_ranged"] = Clip(0.4, False, [(0, base), (0.3, cross), (0.5, rip), (0.72, rip), (1.0, base)])
+    C["attack_melee_2"] = Clip(ONESHOT_LEN["attack_melee_2"], False, [(0, rip), (0.25, low), (0.46, up_), (0.66, up_), (1.0, base)])
+    C["attack_ranged"] = Clip(ONESHOT_LEN["attack_ranged"], False, [(0, base), (0.3, cross), (0.5, rip), (0.72, rip), (1.0, base)])
     # Star Blazing: one hand to the sky, then down.
     sky = pose(base, spine=V(-0.35, -0.15), head=V(-0.4), arm_R=V(3.0, 0, 0.3), elbow_R=V(0.05),
                arm_L=V(0.3, 0, 0.9), elbow_L=V(0.3))
     call = pose(base, spine=V(0.35, 0.1), head=V(0.1), arm_R=V(1.2, 0, 0.1), elbow_R=V(0.05),
                 arm_L=V(0.3, 0, 0.9), elbow_L=V(0.3))
-    C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.35, sky), (0.55, sky), (0.7, call), (0.88, call), (1.0, base)])
+    C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.35, sky), (0.55, sky), (0.7, call), (0.88, call), (1.0, base)])
     # Blaster: hands together in front, then thrown open.
     together = pose(base, spine=V(0.15), head=V(0.1), arm_L=V(1.3, 0, -0.35), arm_R=V(1.3, 0, -0.35),
                     elbow_L=V(0.9), elbow_R=V(0.9), wrist_L=V(0.4), wrist_R=V(0.4))
     blast = pose(base, spine=V(-0.2), head=V(-0.2), arm_L=V(1.5, 0, 0.35), arm_R=V(1.5, 0, 0.35),
                  elbow_L=V(0.0), elbow_R=V(0.0), wrist_L=V(0.8), wrist_R=V(0.8))
-    C["cast"] = Clip(0.8, False, [(0, base), (0.35, together), (0.5, blast), (0.85, blast), (1.0, base)])
-    C["dash"] = Clip(0.35, False, [(0, base), (0.25, zoom), (0.75, zoom), (1.0, base)])
+    C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.35, together), (0.5, blast), (0.85, blast), (1.0, base)])
+    C["dash"] = Clip(ONESHOT_LEN["dash"], False, [(0, base), (0.25, zoom), (0.75, zoom), (1.0, base)])
     C["hurt"] = hurt(base, 0.8)
     C["death"] = death(base)
-    C["spawn"] = Clip(0.55, False, [(0, add(base, spine=V(0.5), head=V(0.4), arm_L=V(0.9, 0, -0.4),
+    C["spawn"] = Clip(ONESHOT_LEN["spawn"], False, [(0, add(base, spine=V(0.5), head=V(0.4), arm_L=V(0.9, 0, -0.4),
                                                 arm_R=V(0.9, 0, -0.4), elbow_L=V(1.2), elbow_R=V(1.2), bob=-0.03)),
                                     (0.5, add(base, spine=V(-0.25), head=V(-0.3), arm_L=V(0.5, 0, 0.9),
                                               arm_R=V(0.5, 0, 0.9), bob=0.01)),
@@ -369,14 +373,14 @@ def flowey(model, omega=False):
         rear = P(V(-0.2), V(-0.3, 0, 0.4), V(-0.3, 0, 0.4), V(0.6), V(0.6), 0.02)
         for n in ["attack_melee", "attack_melee_2", "attack_ranged"]:
             C[n] = Clip(ONESHOT_LEN[n], False, [(0, base), (0.35, rear), (0.55, lunge), (0.75, lunge), (1.0, base)])
-        C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.4, rear), (0.6, lunge), (0.85, lunge), (1.0, base)])
-        C["cast"] = Clip(0.8, False, [(0, base), (0.4, rear), (0.6, P(V(-0.1), V(0.2, 0, 0.6), V(0.2, 0, 0.6),
+        C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.4, rear), (0.6, lunge), (0.85, lunge), (1.0, base)])
+        C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.4, rear), (0.6, P(V(-0.1), V(0.2, 0, 0.6), V(0.2, 0, 0.6),
                                                                     V(0.1), V(0.1), 0.02)), (1.0, base)])
         for n in ["jump", "land", "dash", "spawn"]:
             C[n] = Clip(ONESHOT_LEN[n], False, [(0, base), (0.5, add(base, bob=0.01)), (1.0, base)])
         C["fall"] = Clip(1.0, True, [(0, a), (0.5, b)])
-        C["hurt"] = Clip(0.32, False, [(0, base), (0.3, P(V(-0.15, 0.1), V(-0.2, 0, 0.3), V(-0.2, 0, 0.3))), (1.0, base)])
-        C["death"] = Clip(0.9, False, [(0, base), (0.4, P(V(-0.2))), (1.0, P(V(0.35), V(-0.3, 0, -0.1),
+        C["hurt"] = Clip(ONESHOT_LEN["hurt"], False, [(0, base), (0.3, P(V(-0.15, 0.1), V(-0.2, 0, 0.3), V(-0.2, 0, 0.3))), (1.0, base)])
+        C["death"] = Clip(ONESHOT_LEN["death"], False, [(0, base), (0.4, P(V(-0.2))), (1.0, P(V(0.35), V(-0.3, 0, -0.1),
                                                                                 V(-0.3, 0, -0.1), V(0.0), V(0.0), -0.02))])
         laugh = P(V(-0.15), V(0.3, 0, 0.5), V(0.3, 0, 0.5), V(0.5), V(0.5), 0.01)
         C["taunt"] = Clip(1.7, False, [(0, base), (0.2, laugh), (0.35, add(laugh, spine=V(0.06), head=V(0.06))),
@@ -395,33 +399,33 @@ def flowey(model, omega=False):
     C["walk"] = Clip(0.7, True, [(0, squash), (0.35, stretch), (0.6, add(stretch, bob=-0.03)), (0.85, squash)])
     C["run"] = Clip(0.45, True, [(0, add(squash, spine=V(0.1))), (0.4, add(stretch, spine=V(0.15), bob=0.03)),
                                  (0.8, squash)])
-    C["jump"] = Clip(0.45, False, [(0, base), (0.3, squash), (0.6, stretch), (1.0, add(stretch, bob=-0.03))])
+    C["jump"] = Clip(ONESHOT_LEN["jump"], False, [(0, base), (0.3, squash), (0.6, stretch), (1.0, add(stretch, bob=-0.03))])
     C["fall"] = Clip(0.6, True, [(0, add(stretch, head=V(-0.1, 0.1))), (0.5, add(stretch, head=V(-0.1, -0.1)))])
-    C["land"] = Clip(0.3, False, [(0, add(squash, bob=-0.02)), (0.5, add(base, bob=0.01, spine=V(-0.05))), (1.0, base)])
+    C["land"] = Clip(ONESHOT_LEN["land"], False, [(0, add(squash, bob=-0.02)), (0.5, add(base, bob=0.01, spine=V(-0.05))), (1.0, base)])
     # Vines: the head pulls back, then snaps forward with a grin.
     back = F(V(-0.25), V(-0.15), V(-0.1), V(-0.2), 0.01)
     snap = F(V(0.22), V(0.14), V(0.08), V(-0.06), -0.01)
-    C["attack_ranged"] = Clip(0.4, False, [(0, base), (0.3, back), (0.48, snap), (0.7, snap), (1.0, base)])
-    C["attack_melee"] = Clip(0.5, False, [(0, base), (0.3, add(back, spine=V(0, 0.3))), (0.48, add(snap, spine=V(0, -0.3))),
+    C["attack_ranged"] = Clip(ONESHOT_LEN["attack_ranged"], False, [(0, base), (0.3, back), (0.48, snap), (0.7, snap), (1.0, base)])
+    C["attack_melee"] = Clip(ONESHOT_LEN["attack_melee"], False, [(0, base), (0.3, add(back, spine=V(0, 0.3))), (0.48, add(snap, spine=V(0, -0.3))),
                                           (0.7, add(snap, spine=V(0, -0.3))), (1.0, base)])
-    C["attack_melee_2"] = Clip(0.5, False, [(0, base), (0.3, add(back, spine=V(0, -0.3))),
+    C["attack_melee_2"] = Clip(ONESHOT_LEN["attack_melee_2"], False, [(0, base), (0.3, add(back, spine=V(0, -0.3))),
                                             (0.48, add(snap, spine=V(0, 0.3))), (0.7, add(snap, spine=V(0, 0.3))),
                                             (1.0, base)])
     # Spike floor: duck down into the ground, then pop up.
     duck = F(V(0.32), V(0.22), V(0.08), V(-0.3), -0.08)
     pop = F(V(-0.15), V(-0.1), V(0), V(-0.15), 0.06)
-    C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.35, duck), (0.55, duck), (0.7, pop), (1.0, base)])
+    C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.35, duck), (0.55, duck), (0.7, pop), (1.0, base)])
     # Omega: shake with power, grow, face to the sky.
     shake = F(V(0.05, 0, 0.08), V(0.03, 0, 0.06), V(0, 0, 0.05), V(0, 0, 0.1), -0.02)
     shake2 = F(V(0.05, 0, -0.08), V(0.03, 0, -0.06), V(0, 0, -0.05), V(0, 0, -0.1), -0.02)
     grow = F(V(-0.2), V(-0.15), V(-0.1), V(-0.35), 0.08)
-    C["cast"] = Clip(0.8, False, [(0, base), (0.15, shake), (0.3, shake2), (0.45, shake), (0.7, grow), (1.0, base)])
-    C["dash"] = Clip(0.35, False, [(0, base), (0.3, F(V(0.35), V(0.15), V(0.05), V(-0.3), -0.02)), (0.8, snap), (1.0, base)])
-    C["hurt"] = Clip(0.32, False, [(0, base), (0.25, F(V(-0.3, 0.2), V(-0.15, 0.1), V(0, 0, 0.1), V(-0.2, 0.2, 0.15))),
+    C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.15, shake), (0.3, shake2), (0.45, shake), (0.7, grow), (1.0, base)])
+    C["dash"] = Clip(ONESHOT_LEN["dash"], False, [(0, base), (0.3, F(V(0.35), V(0.15), V(0.05), V(-0.3), -0.02)), (0.8, snap), (1.0, base)])
+    C["hurt"] = Clip(ONESHOT_LEN["hurt"], False, [(0, base), (0.25, F(V(-0.3, 0.2), V(-0.15, 0.1), V(0, 0, 0.1), V(-0.2, 0.2, 0.15))),
                                    (1.0, base)])
     wilt = F(V(0.5, 0, 0.2), V(0.45, 0, 0.15), V(0.4), V(0.5), -0.03)
-    C["death"] = Clip(0.9, False, [(0, base), (0.25, F(V(-0.2), V(-0.1), V(0), V(-0.3))), (0.8, wilt), (1.0, wilt)])
-    C["spawn"] = Clip(0.55, False, [(0, F(V(0.3), V(0.3), V(0.2), V(0.3), -0.15)), (0.6, stretch), (1.0, base)])
+    C["death"] = Clip(ONESHOT_LEN["death"], False, [(0, base), (0.25, F(V(-0.2), V(-0.1), V(0), V(-0.3))), (0.8, wilt), (1.0, wilt)])
+    C["spawn"] = Clip(ONESHOT_LEN["spawn"], False, [(0, F(V(0.3), V(0.3), V(0.2), V(0.3), -0.15)), (0.6, stretch), (1.0, base)])
     # Laughing at you: head thrown back, the whole stalk shaking.
     la = F(V(-0.2), V(-0.15), V(-0.1), V(-0.4, 0, 0.1), 0.02)
     lb = F(V(-0.12), V(-0.1), V(-0.05), V(-0.3, 0, -0.08), 0.0)
@@ -450,15 +454,15 @@ def mettaton(model, neo=False):
         for n in ["attack_ranged", "attack_melee", "attack_melee_2"]:
             C[n] = Clip(ONESHOT_LEN[n], False, [(0, base), (0.25, aim), (0.42, kick), (0.7, aim), (1.0, base)])
         both = pose(base, arm_L=V(1.57, 0, 0.1), arm_R=V(1.57, 0, 0.1), elbow_L=V(0), elbow_R=V(0))
-        C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.3, both), (0.45, add(both, spine=V(-0.12), arm_L=V(0.25),
+        C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.3, both), (0.45, add(both, spine=V(-0.12), arm_L=V(0.25),
                                                                                    arm_R=V(0.25))),
                                               (0.8, both), (1.0, base)])
-        C["cast"] = Clip(0.8, False, [(0, base), (0.4, pose(base, arm_L=V(0.3, 0, 1.3), arm_R=V(0.3, 0, 1.3),
+        C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.4, pose(base, arm_L=V(0.3, 0, 1.3), arm_R=V(0.3, 0, 1.3),
                                                                 spine=V(-0.2), head=V(-0.2), bob=0.04)), (1.0, base)])
-        C["jump"] = Clip(0.45, False, [(0, base), (0.6, add(base, bob=0.02)), (1.0, base)])
+        C["jump"] = Clip(ONESHOT_LEN["jump"], False, [(0, base), (0.6, add(base, bob=0.02)), (1.0, base)])
         C["fall"] = Clip(1.0, True, [(0, base), (0.5, add(base, bob=0.005))])
-        C["land"] = Clip(0.3, False, [(0, add(base, bob=-0.01, knee_L=V(0.3), knee_R=V(0.3))), (1.0, base)])
-        C["dash"] = Clip(0.35, False, [(0, base), (0.3, add(glide, spine=V(0.25))), (1.0, add(glide, spine=V(0.25)))])
+        C["land"] = Clip(ONESHOT_LEN["land"], False, [(0, add(base, bob=-0.01, knee_L=V(0.3), knee_R=V(0.3))), (1.0, base)])
+        C["dash"] = Clip(ONESHOT_LEN["dash"], False, [(0, base), (0.3, add(glide, spine=V(0.25))), (1.0, add(glide, spine=V(0.25)))])
         C["hurt"] = hurt(base, 0.6)
         C["death"] = death(base)
         C["spawn"] = spawn(base)
@@ -497,18 +501,18 @@ def mettaton(model, neo=False):
     # Chainsaw dash: a high showy kick into the lunge.
     kick = pose(base, spine=V(-0.25, 0.1), head=V(-0.1), arm_R=V(1.6, 0, 0.3), elbow_R=V(0.2),
                 arm_L=V(0.4, 0, 1.1), elbow_L=V(0.2))
-    C["attack_melee"] = Clip(0.5, False, [(0, base), (0.3, kick), (0.6, kick), (1.0, base)])
-    C["attack_melee_2"] = Clip(0.5, False, [(0, base), (0.3, mirror(kick)), (0.6, mirror(kick)), (1.0, base)])
+    C["attack_melee"] = Clip(ONESHOT_LEN["attack_melee"], False, [(0, base), (0.3, kick), (0.6, kick), (1.0, base)])
+    C["attack_melee_2"] = Clip(ONESHOT_LEN["attack_melee_2"], False, [(0, base), (0.3, mirror(kick)), (0.6, mirror(kick)), (1.0, base)])
     point = pose(base, spine=V(0.05, -0.25), head=V(0, 0.2), arm_R=V(1.57, 0, 0.0), elbow_R=V(0.0), wrist_R=V(-0.3))
-    C["attack_ranged"] = Clip(0.4, False, [(0, base), (0.25, point), (0.45, add(point, arm_R=V(0.2), spine=V(-0.1))),
+    C["attack_ranged"] = Clip(ONESHOT_LEN["attack_ranged"], False, [(0, base), (0.25, point), (0.45, add(point, arm_R=V(0.2), spine=V(-0.1))),
                                            (0.75, point), (1.0, base)])
-    C["attack_heavy"] = Clip(0.9, False, [(0, base), (0.3, kick), (0.5, add(kick, spine=V(0.4), arm_R=V(-0.6))),
+    C["attack_heavy"] = Clip(ONESHOT_LEN["attack_heavy"], False, [(0, base), (0.3, kick), (0.5, add(kick, spine=V(0.4), arm_R=V(-0.6))),
                                           (0.8, add(kick, spine=V(0.4), arm_R=V(-0.6))), (1.0, base)])
     # Healing spin: arms out, head back.
     spin = pose(base, spine=V(-0.2, 0.3), head=V(-0.3), arm_L=V(0.4, 0, 1.4), arm_R=V(0.4, 0, 1.4),
                 elbow_L=V(0.0), elbow_R=V(0.0))
     spin2 = add(spin, spine=V(0, -0.6), head=V(0, 0.3))
-    C["cast"] = Clip(0.8, False, [(0, base), (0.25, spin), (0.5, spin2), (0.75, spin), (1.0, base)])
+    C["cast"] = Clip(ONESHOT_LEN["cast"], False, [(0, base), (0.25, spin), (0.5, spin2), (0.75, spin), (1.0, base)])
     C["dash"] = dash(base)
     C["hurt"] = hurt(base)
     C["death"] = death(base)

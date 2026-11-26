@@ -48,9 +48,33 @@ const KINDS := {
 	},
 }
 
+## Food models that stand in for a heal pickup. Each respawn picks one at
+## random, so a candy spot might hold a Spider Donut one minute and a
+## Glamburger the next. The heal stays the pickup's own; only the look and the
+## name change. "" keeps the built-in primitives (the Monster Candy, the Nice
+## Cream). Models: Mettaton foods and the Spider Bake Sale by their MMD author
+## (see the README in each folder).
+const FOOD_DIR := "res://assets/3DModels/Items&Powers/Healing/"
+const FOOD_VARIANTS := {
+	"candy": [
+		{"name": "Monster Candy", "model": ""},
+		{"name": "Spider Donut", "model": "spiderbakesale/spider_donut.glb", "size": 0.6, "tilt": 60.0},
+		{"name": "Spider Cider", "model": "spiderbakesale/spider_cider.glb", "size": 0.7},
+		{"name": "Starfait", "model": "mttfood/starfait.glb", "size": 0.7},
+		{"name": "Glamburger", "model": "mttfood/glamburger.glb", "size": 0.6},
+	],
+	"nice_cream": [
+		{"name": "Nice Cream", "model": ""},
+		{"name": "Legendary Hero", "model": "mttfood/legendary_hero.glb", "size": 0.8, "tilt": 70.0},
+		{"name": "Steak in the Shape of Mettaton's Face", "model": "mttfood/mtt_steak.glb", "size": 0.8},
+	],
+}
+
 @export_enum("candy", "nice_cream", "pie", "determination", "sea_tea", "temmie_armor") var kind: String = "candy"
 
 var available: bool = true
+## The food this spot is showing right now (one of [constant FOOD_VARIANTS]).
+var _food: Dictionary = {}
 var _visual: Node3D = null
 var _ring: MeshInstance3D = null
 var _time: float = 0.0
@@ -73,6 +97,7 @@ func _ready() -> void:
 	col.position = Vector3(0, 0.8, 0)
 	add_child(col)
 
+	_food = _pick_food()
 	_visual = _build_visual()
 	add_child(_visual)
 	body_entered.connect(_on_body_entered)
@@ -82,6 +107,38 @@ func get_info() -> Dictionary:
 
 func is_powerup() -> bool:
 	return get_info().has("power")
+
+## The name shown when it is eaten: the food on display, or the kind's own.
+func get_display_name() -> String:
+	return String(_food.get("name", get_info()["name"]))
+
+func _pick_food() -> Dictionary:
+	var list: Array = FOOD_VARIANTS.get(kind, [])
+	if list.is_empty():
+		return {}
+	return list[randi() % list.size()]
+
+## The chosen food's model, sized to [param size] metres across its longest
+## side and seated on y = 0, or null for the built-in look.
+func _food_model() -> Node3D:
+	var rel := String(_food.get("model", ""))
+	if rel.is_empty() or not ResourceLoader.exists(FOOD_DIR + rel):
+		return null
+	var packed := load(FOOD_DIR + rel) as PackedScene
+	if packed == null:
+		return null
+	var inst := packed.instantiate() as Node3D
+	var holder := Node3D.new()
+	holder.name = "Food"
+	holder.add_child(inst)
+	# Flat foods (a donut, a sandwich) are stood up to face the room.
+	inst.rotation_degrees.x = float(_food.get("tilt", 0.0))
+	var box := ItemModel.bounds(holder)
+	var longest := maxf(box.size.x, maxf(box.size.y, box.size.z))
+	inst.scale = Vector3.ONE * (float(_food.get("size", 0.6)) / maxf(longest, 0.001))
+	box = ItemModel.bounds(holder)
+	inst.position -= Vector3(box.get_center().x, box.get_center().y, box.get_center().z)
+	return holder
 
 func get_heal_amount() -> float:
 	return float(get_info()["heal"])
@@ -176,7 +233,9 @@ func _build_visual() -> Node3D:
 
 	# A model dropped into resources/items/models.json replaces the primitives
 	# above. The glow and the powerup ring below are added either way.
-	var modelled := ItemModels.build_pickup(kind)
+	var modelled := _food_model()
+	if modelled == null and String(_food.get("model", "-")) != "":
+		modelled = ItemModels.build_pickup(kind)
 	if modelled != null:
 		for child in root.get_children():
 			root.remove_child(child)
@@ -245,7 +304,7 @@ func try_consume(body: Node) -> bool:
 		return false
 	body.heal(get_heal_amount(), body)
 	if body.get("is_local_player") == true:
-		UIManager.show_item_message("* You ate the %s." % get_info()["name"])
+		UIManager.show_item_message("* You ate the %s." % get_display_name())
 		AudioManager.play_if_present("res://assets/sounds/abilities/eat.wav", -4.0)
 		AudioManager.play_if_present("res://assets/sounds/heal.wav", -10.0)
 	_set_available(false)
@@ -293,6 +352,17 @@ func _set_available(value: bool) -> void:
 	if not value:
 		_respawn_left = float(get_info()["respawn"])
 	# A body standing on the spot when it respawns still gets it.
+	# Something new on the plate each time it comes back.
+	if value and not FOOD_VARIANTS.get(kind, []).is_empty():
+		_food = _pick_food()
+		if _visual != null:
+			_visual.queue_free()
+		_ring = null
+		for child in get_children():
+			if child.name == &"ItemRing":
+				child.queue_free()
+		_visual = _build_visual()
+		add_child(_visual)
 	if value:
 		for b in get_overlapping_bodies():
 			if try_consume(b):

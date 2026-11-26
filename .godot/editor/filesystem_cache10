@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1795671090
+::res://::1795677194
 icon.svg::CompressedTexture2D::2275832317636843868::1791788559::1792463647::1::::<><><>0<>0<>2e21ea199abe80982c06a8d996b205ba<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
 README.md::TextFile::-1::1795596757::0::1::::<><><>0<>0<><>::
 ::res://_shots/::1795154438
@@ -490,13 +490,71 @@ p.png::CompressedTexture2D::4623696067816924923::1465337878::1793871639::1::::<>
 t014.png::CompressedTexture2D::7882468200750649656::1465611090::1793871639::1::::<><><>0<>0<>d179cbaaa4544b3d6f8ba75c1031cfe1<>res://.godot/imported/t014.png-33ea746b5d5ac9209e3cabef386da455.ctex::
 top2.png::CompressedTexture2D::866689563745314253::1465353726::1793871639::1::::<><><>0<>0<>74777b18cfe74cfc0a8ec856cf844590<>res://.godot/imported/top2.png-e3681ee2ab171d5fe95ec11621b1a59e.ctex::
 top.png::CompressedTexture2D::711754403627627265::1465336590::1793871639::1::::<><><>0<>0<>a419cf743c6670af37b7e93ceca0f9a5<>res://.godot/imported/top.png-891350ea5d4d38c3d0eceefdd707de15.ctex::
-::res://assets/3DModels/Items&Powers/::1792608668
-::res://assets/3DModels/Items&Powers/Weapons/::1795075011
+::res://assets/3DModels/Items&Powers/::1795672775
+::res://assets/3DModels/Items&Powers/Healing/::1795672775
+::res://assets/3DModels/Items&Powers/Healing/mttfood/::1795674522
+glamburger.glb::PackedScene::98642419043881250::1795674521::1795677198::1::::<><><>0<>0<>6390464c78c560e1bd52de009b991413<>res://.godot/imported/glamburger.glb-ecf70b01e2d57d7969c8c3a7bf0fd440.scn::uid://bttaauntxkw3b::::res://assets/3DModels/Items&Powers/Healing/mttfood/glamburger_bottombun.png<>uid://b77xfjugfkdca::::res://assets/3DModels/Items&Powers/Healing/mttfood/glamburger_meat.png<>uid://cqw772eyxgke8::::res://assets/3DModels/Items&Powers/Healing/mttfood/glamburger_bun.png<>uid://bsrrhx2igdlw2::::res://assets/3DModels/Items&Powers/Healing/mttfood/glamburger_sparkly.png
+legendary_hero.glb::PackedScene::103598846426062757::1795674521::1795677198::1::::<><><>0<>0<>67d86d4bf9ca33c1602ab7265511df64<>res://.godot/imported/legendary_hero.glb-e2de89c13323a692dbfaddcdd4762b84.scn::uid://detr7l8kit5is::::res://assets/3DModels/Items&Powers/Healing/mttfood/legendary_hero_bun.png
+MTTFoods.png::CompressedTexture2D::6002265444590248680::1461248787::1795672859::1::::<><><>0<>0<>473de0c8853272a4d660654a0dbbb62d<>res://.godot/imported/MTTFoods.png-1405b04250beb2afb4b7b8f2b54d7c76.ctex::
+mtt_steak.glb::PackedScene::1760957295634896012::1795674522::1795677199::1::::<><><>0<>0<>f556b76eb2680e2df58e458533b0476b<>res://.godot/imported/mtt_steak.glb-629319a98b7376023b4295770d6fe7ec.scn::uid://wy0ma5spbe1h::::res://assets/3DModels/Items&Powers/Healing/mttfood/mtt_steak_steak.png
+README!!!IMPORTANT!!!.txt::TextFile::-1::1461249356::0::1::::<><><>0<>0<><>::
+glamburger_bottombun.png::CompressedTexture2D::3759232961586740593::1795677196::1795677201::1::::<><><>0<>0<>fd21c17f985bfb84efb5d32e8551b553<>res://.godot/imported/glamburger_bottombun.png-748e74b9e519efa5376d7ffd2bb5e348.s3tc.ctex::
+glamburger_meat.png::CompressedTexture2D::4699929691929133744::1795677196::1795677201::1::::<><><>0<>0<>dffe128d2aae5d057e57b430bdf4a9e7<>res://.godot/imported/glamburger_meat.png-03bfba3996ad7e423d9750fe69ee2877.s3tc.ctex::
+glamburger_bun.png::CompressedTexture2D::5943280690788623857::1795677197::1795677201::1::::<><><>0<>0<>f0bcb9e3f9e12a0872936f57b90afa6a<>res://.godot/imported/glamburger_bun.png-d2bf0117e534a9e0b82f67777472062b.s3tc.ctex::
+glamburger_sparkly.png::CompressedTexture2D::3685960230549469675::1795677197::1795677201::1::::<><><>0<>0<>70676df7240e98c810d6f5b129843701<>res://.godot/imported/glamburger_sparkly.png-13bfd45ad9a5ad0f31b21dfddb55bda0.s3tc.ctex::
+legendary_hero_bun.png::CompressedTexture2D::7480330566441778994::1795677198::1795677201::1::::<><><>0<>0<>122be5737ecac6ff5c63b872d854de20<>res://.godot/imported/legendary_hero_bun.png-f1d63b6097a56fb4d8a4b805fd0ee8a9.s3tc.ctex::
+mtt_steak_steak.png::CompressedTexture2D::1595239027662227395::1795677198::1795677201::1::::<><><>0<>0<>66053549d6ee1a77f9d16f62f9027a83<>res://.godot/imported/mtt_steak_steak.png-1b3a687a32393c38766dc969ed00583a.s3tc.ctex::
+starfait_sparkle.png::CompressedTexture2D::2770718329136544730::1795677199::1795677201::1::::<><><>0<>0<>1346d5de3ee6ce240c74e15d29fe6b91<>res://.godot/imported/starfait_sparkle.png-6e15629b007b174fb7ae9fd0d1872e24.s3tc.ctex::
+starfait_drink.png::CompressedTexture2D::6427651337659785494::1795677199::1795677201::1::::<><><>0<>0<>e476cb409a32cc347bfbd21b650236b4<>res://.godot/imported/starfait_drink.png-fdcd458e8b205a06eb365122d2f05c27.s3tc.ctex::
+starfait.glb::PackedScene::5620522101251431388::1795674522::1795677199::1::::<><><>0<>0<>530252ce8cee7afa13e081162cfe2154<>res://.godot/imported/starfait.glb-a180bb1f5b77f76e4ccf68441923a938.scn::uid://cxtuqjcueccjm::::res://assets/3DModels/Items&Powers/Healing/mttfood/starfait_drink.png<>uid://bfqflc7aikl75::::res://assets/3DModels/Items&Powers/Healing/mttfood/starfait_sparkle.png
+::res://assets/3DModels/Items&Powers/Healing/mttfood/MQO/::1461245058
+::res://assets/3DModels/Items&Powers/Healing/mttfood/texntoonBurger/::1795672859
+bottombun.bmp::CompressedTexture2D::4345069061508769377::1461209329::1795672859::1::::<><><>0<>0<>9d958a798a0675e061ed29219812e2af<>res://.godot/imported/bottombun.bmp-fbc413a2325aa047d2e51fe7367c5d9b.ctex::
+bun.bmp::CompressedTexture2D::3365661925503268400::1461209105::1795672859::1::::<><><>0<>0<>569b5ed850024846e862785ceaf61c46<>res://.godot/imported/bun.bmp-db86b10763e5cc1c62bfdf5898cdeae1.ctex::
+meat.bmp::CompressedTexture2D::4260423918008662989::1461208362::1795672859::1::::<><><>0<>0<>fa3118b87d6080af33863625d20b7c09<>res://.godot/imported/meat.bmp-04d7b8353bfa859f4f4afa1f4a769986.ctex::
+sparkly.bmp::CompressedTexture2D::6673896418702427226::1461165520::1795672859::1::::<><><>0<>0<>69fcce08c5d8289f79078621b0cd971d<>res://.godot/imported/sparkly.bmp-ebde4bff3cae72effc64a5b37663b032.ctex::
+tn1.bmp::CompressedTexture2D::4307753311648826912::1461212075::1795672859::1::::<><><>0<>0<>86b6aa898d68285577a9b2bf065b576f<>res://.godot/imported/tn1.bmp-306b4deeeeea94aaa517016346b47195.ctex::
+tn2.bmp::CompressedTexture2D::1787142429816131807::1461212100::1795672859::1::::<><><>0<>0<>18ca4f5c52c0e3556b6882a52758831c<>res://.godot/imported/tn2.bmp-cfa4e5828d076615161120e818886673.ctex::
+tn3.bmp::CompressedTexture2D::4231591131238357740::1461212121::1795672859::1::::<><><>0<>0<>a811dbc5332c952aef0aa834254861a1<>res://.godot/imported/tn3.bmp-e53821760c93a505bc98a5249c1af885.ctex::
+::res://assets/3DModels/Items&Powers/Healing/mttfood/texntoonLegendaryHero/::1795672859
+bun.bmp::CompressedTexture2D::2168598793523789650::1461244108::1795672859::1::::<><><>0<>0<>71d05497684ff0f6da2c3ec171c7175c<>res://.godot/imported/bun.bmp-7049224d1d0c31a4b6e781ad3b3bea10.ctex::
+tn1.png::CompressedTexture2D::8248827887839541299::1461244736::1795672859::1::::<><><>0<>0<>6b411275c6ca8f70e6f8815e2d4947e6<>res://.godot/imported/tn1.png-060fddd9b01145e43ad2a3b09b73fb02.ctex::
+tn2.bmp::CompressedTexture2D::4218269741962612389::1461212100::1795672859::1::::<><><>0<>0<>e15601215af2bb11855d8e7b03318d84<>res://.godot/imported/tn2.bmp-02038f9184737337e6ae7ac9f365a85a.ctex::
+::res://assets/3DModels/Items&Powers/Healing/mttfood/texntoonMTTsteak/::1795672859
+steak.bmp::CompressedTexture2D::3299982676195870459::1461235220::1795672859::1::::<><><>0<>0<>760ae08a740bf251ec52a70c48d366d6<>res://.godot/imported/steak.bmp-ac8695bf8cd2be9ae3be176a18e780d2.ctex::
+tn3.bmp::CompressedTexture2D::7814560834144344029::1461212121::1795672859::1::::<><><>0<>0<>e88e489b489d5ae5c48429abfeccee72<>res://.godot/imported/tn3.bmp-c570e00179fcaac42e02f4a775b9656e.ctex::
+::res://assets/3DModels/Items&Powers/Healing/mttfood/texntoonstarfait/::1795672859
+drink.bmp::CompressedTexture2D::1648618816648011488::1461217148::1795672859::1::::<><><>0<>0<>fbed2f94a2d6f6745d62d95f56e7220e<>res://.godot/imported/drink.bmp-75956e8c997f73219cbc8597083e80aa.ctex::
+sparkle.png::CompressedTexture2D::6211990668759240640::1461230608::1795672859::1::::<><><>0<>0<>52837edb740da412f9e2fab83bb91d46<>res://.godot/imported/sparkle.png-97e7f2e24b28aadb10290d21f35d396b.ctex::
+tn4.bmp::CompressedTexture2D::1319620221192337679::1461212154::1795672859::1::::<><><>0<>0<>44fba2717bf081660396f0a3d0272e8e<>res://.godot/imported/tn4.bmp-e618d8b876bbf9ac97ae08296c7b1ff3.ctex::
+tn5.bmp::CompressedTexture2D::2313297741994487481::1461212173::1795672859::1::::<><><>0<>0<>9102acbc2fa1aa6b1e4d3f17b99b00dd<>res://.godot/imported/tn5.bmp-86a94417bf5fba3eca80034ac1259ff2.ctex::
+tn6.bmp::CompressedTexture2D::223017869047584708::1461212197::1795672859::1::::<><><>0<>0<>2a872f6f43534e955b00afacd279a03e<>res://.godot/imported/tn6.bmp-381802878c3a1db6977191848a7bee96.ctex::
+::res://assets/3DModels/Items&Powers/Healing/spiderbakesale/::1795674523
+preview.jpg::CompressedTexture2D::1603917792269638714::1461741453::1795672859::1::::<><><>0<>0<>007237415b539c4e0ceb16e8b7564c96<>res://.godot/imported/preview.jpg-c79fcc502bdbfd0ae29fe7f294579943.ctex::
+README!!!IMPORTANT!!!.txt::TextFile::-1::1461812401::0::1::::<><><>0<>0<><>::
+spider_cider.glb::PackedScene::1449070195973333049::1795674522::1795677199::1::::<><><>0<>0<>1f339c763f0bc0bf36af3bcb3cd3817d<>res://.godot/imported/spider_cider.glb-5f401e1da1d42d89ec18eb4c167a7121.scn::
+spider_donut.glb::PackedScene::1453973041774250922::1795674523::1795677199::1::::<><><>0<>0<>076df9c5e98fd0ce69a308d066efe824<>res://.godot/imported/spider_donut.glb-dc33ced467d4ef4ccb14e1e215519bc3.scn::
+::res://assets/3DModels/Items&Powers/Healing/spiderbakesale/MQO/::1461570571
+::res://assets/3DModels/Items&Powers/Healing/spiderbakesale/sphntoon/::1795672859
+tn1.png::CompressedTexture2D::3579577713647988894::1461570257::1795672859::1::::<><><>0<>0<>43024448e8f8b4a5bd47b7ccff912131<>res://.godot/imported/tn1.png-34651471062a374056d7e7b07543e67b.ctex::
+tn2.png::CompressedTexture2D::8094605475577383391::1461570282::1795672859::1::::<><><>0<>0<>b740f313a1cbc36eec7a6686061752a9<>res://.godot/imported/tn2.png-e7ee0a7b65b76d3e2836548908513096.ctex::
+tn3 (2).png::CompressedTexture2D::4922668760498208563::1460146300::1795672859::1::::<><><>0<>0<>150c34f87cb4fd4d1f93bfff92fda231<>res://.godot/imported/tn3 (2).png-8af33a3b2a46ef46936c90fdc631d486.ctex::
+tn3.png::CompressedTexture2D::5629074625227748420::1461570365::1795672859::1::::<><><>0<>0<>c81d9392bf6d496d7db026b05217666e<>res://.godot/imported/tn3.png-0a2af44495831d9aaea4a3b5bb444256.ctex::
+::res://assets/3DModels/Items&Powers/Weapons/::1795674523
+::res://assets/3DModels/Items&Powers/Weapons/Asgore's Trident/::1795674523
+01.png::CompressedTexture2D::3361747530478733780::1452493426::1795672859::1::::<><><>0<>0<>d100ba5e74cd7f301caa18f0c46f5e69<>res://.godot/imported/01.png-5d2ce526598a14810754b3deec6f0d60.ctex::
+READ ME.txt::TextFile::-1::1448775645::0::1::::<><><>0<>0<><>::
+trident_01.png::CompressedTexture2D::260705855276784172::1795677199::1795677201::1::::<><><>0<>0<>3ddf74f83e84b0583b708bed136a6019<>res://.godot/imported/trident_01.png-60832aa7da8b06af88211ca60f913e8e.s3tc.ctex::
+trident.glb::PackedScene::2781138343313309971::1795674523::1795677200::1::::<><><>0<>0<>66bf4ad50fbcb5c6de33ac9578b4fed6<>res://.godot/imported/trident.glb-acb18f6924d1a148237c8806a73fad87.scn::uid://dyj11f448t6k::::res://assets/3DModels/Items&Powers/Weapons/Asgore's Trident/trident_01.png
+::res://assets/3DModels/Items&Powers/Weapons/AsrielSword/::1795672860
+AsrielSword.gltf::PackedScene::5999374243247683475::1746905056::1795672860::1::::<><><>0<>0<>296c37f31b1c4f29cd56895dbc4d86eb<>res://.godot/imported/AsrielSword.gltf-74fb9d0010065b0f41fa5f36d21d60d7.scn::
 ::res://assets/3DModels/Items&Powers/Weapons/Bone attack/::1793920787
 bone.glb::PackedScene::1007275204245889742::1793920783::1793920787::1::::<><><>0<>0<>49dd2655b4f2509f25050cade5d80321<>res://.godot/imported/bone.glb-3085d48e043f5390f22629c037a1243c.scn::
 bone.rig.json::JSON::-1::1793920783::0::1::::<><><>0<>0<><>::
 readme.txt::TextFile::-1::1447391788::0::1::::<><><>0<>0<><>::
 t00n1.bmp::CompressedTexture2D::7045076997947550054::1446348295::1793920389::1::::<><><>0<>0<>94d5eeb0355c963e8a198600306ed81c<>res://.godot/imported/t00n1.bmp-2d64d1053f5fc08dee26208b372494d4.ctex::
+::res://assets/3DModels/Items&Powers/Weapons/ChaosBuster/::1795674523
+chaos_buster.glb::PackedScene::2607423434733303874::1795674523::1795677200::1::::<><><>0<>0<>b42203804d172a1c5eed8c539d615ae5<>res://.godot/imported/chaos_buster.glb-df4189760cfb3d7e2ec02f76a2f308bd.scn::
 ::res://assets/3DModels/Items&Powers/Weapons/Chara's knife/::1793921628
 knife.bmp::CompressedTexture2D::6788551597063501379::1460946944::1792608794::1::::<><><>0<>0<>fb0813152608a22dd235d18b7935b417<>res://.godot/imported/knife.bmp-6882ea05d6a213c29857fbc3fccdddd7.ctex::
 knife.glb::PackedScene::7025669343001999414::1793920783::1793920787::1::::<><><>0<>0<>343667f5074a182541ac46e2a287226b<>res://.godot/imported/knife.glb-97cecbc0e5d2b3c7f0f0b64e54b6391f.scn::uid://ba32mpnjidbeh::::res://assets/3DModels/Items&Powers/Weapons/Chara's knife/knife_knife.png
@@ -517,9 +575,10 @@ preview.jpg::CompressedTexture2D::6465506970508523497::1489935524::1792608794::1
 real_knife_rip.glb::PackedScene::7838028474702242737::1795075012::1795117560::1::::<><><>0<>0<>9b6124f32af66d2ff7d5c3e63c5abbc8<>res://.godot/imported/real_knife_rip.glb-2b94d026951e98c1a04a4dba244d244b.scn::uid://84wwhynvhcud::::res://assets/3DModels/Items&Powers/Weapons/Real Knife/real_knife_rip_knife.png<>uid://d0tb2vda1t26y::::res://assets/3DModels/Items&Powers/Weapons/Real Knife/real_knife_rip_knife_1.png
 real_knife_rip_knife.png::CompressedTexture2D::2377474261587330779::1795075149::1795117560::1::::<><><>0<>0<>f4c9f07042029186fe34298e8bfda095<>res://.godot/imported/real_knife_rip_knife.png-9ece8de0b4c2c2c4af66078708770191.s3tc.ctex::
 real_knife_rip_knife_1.png::CompressedTexture2D::8953316360445737242::1795075149::1795117560::1::::<><><>0<>0<>bf75427148c27062af78fb4f9767104b<>res://.godot/imported/real_knife_rip_knife_1.png-449d193439f20301ba46ede223d71531.s3tc.ctex::
-::res://assets/3DModels/Items&Powers/Weapons/savepoint/::1793920389
+::res://assets/3DModels/Items&Powers/Weapons/savepoint/::1795674523
 README!!!IMPORTANT!!!.txt::TextFile::-1::1456112754::0::1::::<><><>0<>0<><>::
 savestar.jpg::CompressedTexture2D::6628904150557589435::1457061150::1793920389::1::::<><><>0<>0<>3dd5551bfc424fc0c4024bdfb06023e6<>res://.godot/imported/savestar.jpg-5c9b799d9bf9702bed4d966d6e9f150e.ctex::
+save_point.glb::PackedScene::5308505415145202761::1795674523::1795677200::1::::<><><>0<>0<>be3de0141feffa10c7334afea170b13a<>res://.godot/imported/save_point.glb-3f5101e360afea8c01d520ddbc0e437b.scn::
 ::res://assets/3DModels/Items&Powers/Weapons/Toriel's Fire/::1793920787
 fire.glb::PackedScene::2065301513438793781::1793920784::1793920787::1::::<><><>0<>0<>2d28d4b0c42943e881aae19096a170d1<>res://.godot/imported/fire.glb-0fcdc197176b4e53d31460e66204bbd6.scn::
 fire.rig.json::JSON::-1::1793920784::0::1::::<><><>0<>0<><>::
@@ -3666,20 +3725,20 @@ fighter_select_showcase.png::CompressedTexture2D::7950127754515136096::179564406
 ::res://resources/::1795074488
 ::res://resources/anim/::1795663243
 clips.json::JSON::-1::1795663243::0::1::::<><><>0<>0<><>::
-::res://resources/classes/::1795663243
-asgore.tres::Resource/ClassData::-1::1795120525::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Asgore 1.0/Asgore.glb
-asriel.tres::Resource/ClassData::-1::1795121567::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/God Asriel 1.0/GodAsriel.glb
-chara.tres::Resource/ClassData::3136821574802995598::1795120525::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Chara/Chara.glb<>res://assets/3DModels/Items&Powers/Weapons/Chara's knife/knife.glb
+::res://resources/classes/::1795674519
+asgore.tres::Resource/ClassData::-1::1795674519::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Asgore 1.0/Asgore.glb<>res://assets/3DModels/Items&Powers/Weapons/Asgore's Trident/trident.glb
+asriel.tres::Resource/ClassData::-1::1795674519::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/God Asriel 1.0/GodAsriel.glb<>res://assets/3DModels/Items&Powers/Weapons/AsrielSword/AsrielSword.gltf
+chara.tres::Resource/ClassData::3136821574802995598::1795674519::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Chara/Chara.glb<>res://assets/3DModels/Items&Powers/Weapons/Chara's knife/knife.glb
 flowey.tres::Resource/ClassData::-1::1795120525::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Flowey 1.0/Flowey.glb<>res://assets/3DModels/Characters/Omega Flowey/OmegaFlowey.glb
-frisk.tres::Resource/ClassData::1287393156182157591::1795120525::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Frisk/Frisk.glb<>res://assets/3DModels/Items&Powers/Weapons/Chara's knife/real_knife.glb
+frisk.tres::Resource/ClassData::1287393156182157591::1795674519::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Frisk/Frisk.glb<>res://assets/3DModels/Items&Powers/Weapons/Chara's knife/real_knife.glb
 mettaton.tres::Resource/ClassData::-1::1795120525::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Mettaton/Mettaton EX/MettatonEX.glb<>res://assets/3DModels/Characters/Mettaton/Mettaton NEO/MettatonNEO.glb
 papyrus.tres::Resource/ClassData::-1::1795120525::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Papyrus/Papyrus.glb<>res://assets/3DModels/Items&Powers/Weapons/Bone attack/bone.glb<>res://assets/3DModels/Items&Powers/Weapons/Bone attack/bone.glb
 sans.tres::Resource/ClassData::5595556671182723245::1795663243::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Sans/Armature.glb<>res://assets/3DModels/Items&Powers/Weapons/Bone attack/bone.glb
 toriel.tres::Resource/ClassData::-1::1795120525::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Toriel 1.0/Toriel.glb<>res://assets/3DModels/Items&Powers/Weapons/Toriel's Fire/fire.glb
 undyne.tres::Resource/ClassData::-1::1795136736::0::1::::<><><>0<>0<><>::res://scripts/ClassData.gd<>res://assets/3DModels/Characters/Undyne/UndyneUndying.glb<>res://assets/3DModels/Characters/Undyne/Undyne.glb<>res://assets/3DModels/Characters/Undyne/Spear.glb<>res://assets/3DModels/Characters/Undyne/Spear.glb
 ::res://resources/effects/::1791786708
-::res://resources/items/::1795074488
-models.json::JSON::-1::1795075121::0::1::::<><><>0<>0<><>::
+::res://resources/items/::1795674520
+models.json::JSON::-1::1795674520::0::1::::<><><>0<>0<><>::
 ::res://resources/maps/::1795075168
 ::res://resources/models/::1792462906
 chara.tres::Resource/PS1Model::-1::1791923955::0::1::::<><><>0<>0<><>::res://scripts/anim/ps1_model.gd
@@ -3731,18 +3790,18 @@ options_menu.tscn::PackedScene::-1::1793565479::0::1::::<><><>0<>0<><>::res://sc
 pause_menu.tscn::PackedScene::-1::1793565380::0::1::::<><><>0<>0<><>::res://scripts/ui/pause_menu.gd
 respawn_screen.tscn::PackedScene::-1::1793565380::0::1::::<><><>0<>0<><>::res://scripts/ui/respawn_screen.gd
 results_screen.tscn::PackedScene::-1::1791918764::0::1::::<><><>0<>0<><>::res://scripts/ui/results_screen.gd
-::res://scripts/::1795643511
+::res://scripts/::1795676070
 AudioManager.gd::GDScript::7953824684201943053::1795076754::0::1::::AudioManagerClass<>Node<><>0<>0<><>::
 BaseProjectile.gd::GDScript::4362041022471729806::1795145180::0::1::::BaseProjectile<>Area3D<><>0<>0<><>::
 BiomeLook.gd::GDScript::3312668180056941138::1795193843::0::1::::<>RefCounted<><>0<>0<><>::
 BoneZone.gd::GDScript::82355632166309777::1793565380::0::1::::BoneZone<>Area3D<><>0<>0<><>::
-ChargedBeam.gd::GDScript::2794172779438426641::1793565381::0::1::::ChargedBeam<>Node3D<><>0<>0<><>::
+ChargedBeam.gd::GDScript::2794172779438426641::1795674518::0::1::::ChargedBeam<>Node3D<><>0<>0<><>::
 ClassData.gd::GDScript::4075639148576665923::1793921981::0::1::::ClassData<>Resource<><>0<>0<><>::
-CombatEntity.gd::GDScript::7972823459884114407::1795154135::0::1::::CombatEntity<>CharacterBody3D<><>0<>0<><>::
-CombatKit.gd::GDScript::4860956893761632523::1795157788::0::1::::CombatKit<>RefCounted<><>0<>0<><>::
+CombatEntity.gd::GDScript::7972823459884114407::1795674518::0::1::::CombatEntity<>CharacterBody3D<><>0<>0<><>::
+CombatKit.gd::GDScript::4860956893761632523::1795676070::0::1::::CombatKit<>RefCounted<><>0<>0<><>::
 DamageNumber.gd::GDScript::5948166769987626639::1791833137::0::1::::DamageNumber<>Label3D<><>0<>0<><>::
 GameManager.gd::GDScript::60574391775509355::1795133715::0::1::::GameManagerClass<>Node<><>0<>0<><>::
-HeldItem.gd::GDScript::2852236324836225829::1795641189::0::1::::HeldItem<>Node3D<><>0<>0<><>::
+HeldItem.gd::GDScript::2852236324836225829::1795674517::0::1::::HeldItem<>Node3D<><>0<>0<><>::
 HighDamageProjectile.gd::GDScript::931486186244192475::1793565381::0::1::::HighDamageProjectile<>BaseProjectile<><>0<>0<><>::
 InputManager.gd::GDScript::7269508873375452471::1795136713::0::1::::InputManagerClass<>Node<><>0<>0<><>::
 ItemModel.gd::GDScript::4416451671366586101::1795122054::0::1::::ItemModel<>RefCounted<><>0<>0<><>::
@@ -3759,10 +3818,10 @@ SpriteFX.gd::GDScript::8012973829503107408::1795145179::0::1::::SpriteFX<>RefCou
 UIManager.gd::GDScript::4295023319941803806::1795641190::0::1::::UIManagerClass<>Node<><>0<>0<><>::
 UndertaleFilter.gd::GDScript::4375191722340906523::1795193843::0::1::::<>RefCounted<><>0<>0<><>::
 ::res://scripts/ai/::1791786708
-::res://scripts/anim/::1795645932
+::res://scripts/anim/::1795674518
 anim_store.gd::GDScript::1316246675786236453::1795596757::0::1::::<>RefCounted<><>0<>0<><>::
 anim_styles.gd::GDScript::3848814144561587194::1795195481::0::1::::<>RefCounted<><>0<>0<><>::
-character_animator.gd::GDScript::1574294777441443377::1795645932::0::1::::CharacterAnimator<>Node3D<><>0<>0<><>::
+character_animator.gd::GDScript::1574294777441443377::1795674518::0::1::::CharacterAnimator<>Node3D<><>0<>0<><>::
 item_store.gd::GDScript::7639178293300965524::1794897964::0::1::::<>RefCounted<><>0<>0<><>::
 mmd_rig.gd::GDScript::239938304950513513::1795645932::0::1::::<>RefCounted<><>0<>0<><>::
 ps1_anim.gd::GDScript::1358806756526989570::1793873766::0::1::::PS1Anim<>RefCounted<><>0<>0<><>::
@@ -3774,10 +3833,16 @@ arena.gd::GDScript::663238026901561896::1793565382::0::1::::<>Node3D<><>0<>0<><>
 bot.gd::GDScript::7022092238282776885::1795067505::0::1::::<>CombatEntity<><>0<>0<><>::
 player.gd::GDScript::6559633255946487216::1795154534::0::1::::<>CombatEntity<><>0<>0<><>::
 spawn_point.gd::GDScript::6415910362551139949::1795067505::0::1::::<>Node3D<><>0<>1<><>::
-::res://scripts/maps/::1795068854
+::res://scripts/fx/::1795676070
+arm_aim_modifier.gd::GDScript::3972095329635742428::1795674520::0::1::::ArmAimModifier<>SkeletonModifier3D<><>0<>0<><>::
+flurry_spear.gd::GDScript::2836809776493532190::1795674520::0::1::::FlurrySpear<>Node3D<><>0<>0<><>::
+gaster_blaster_model.gd::GDScript::552161752629734037::1795674520::0::1::::GasterBlasterModel<>Node3D<><>0<>0<><>::
+neo_cannon.gd::GDScript::1717894319465877609::1795676070::0::1::::NeoCannon<>Node3D<><>0<>0<><>::
+save_point_fx.gd::GDScript::120296130251441680::1795674521::0::1::::SavePointFX<>Node3D<><>0<>0<><>::
+::res://scripts/maps/::1795674518
 cart_route.gd::GDScript::3312303140895121196::1795067513::0::1::::<>Node3D<><>0<>1<><>::
 jump_pad.gd::GDScript::5735424315385236037::1793565481::0::1::::<>Area3D<><>0<>0<><>::
-pickup.gd::GDScript::1642779686491803654::1795154135::0::1::::<>Area3D<><>0<>0<><>::
+pickup.gd::GDScript::1642779686491803654::1795674518::0::1::::<>Area3D<><>0<>0<><>::
 point_marker.gd::GDScript::5079601924642275572::1795067513::0::1::::<>Marker3D<><>0<>1<><>::
 route_corner.gd::GDScript::2608567109527267013::1795067513::0::1::::<>Marker3D<><>0<>1<><>::
 ::res://scripts/ui/::1795644052
