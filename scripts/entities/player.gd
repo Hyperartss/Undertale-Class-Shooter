@@ -84,6 +84,23 @@ var _hang_timer: float = 0.0
 ## Anchors she has already been prompted about, so the hint shows once each.
 var _grab_hinted: Array = []
 
+## Online: on the host, a remote human's fighter reads this instead of the
+## keyboard (see scripts/net/net_input.gd). Null for everyone else.
+var net_input = null
+## Online, on the host: the fighter a remote player picked while dead.
+var net_pending_class = null
+## Set while a client replays an ability: the host's aim for that cast.
+var _replay_aim = null
+
+## Where this fighter's controls come from: the keyboard, or a remote player.
+func _in():
+	return net_input if net_input != null else InputManager
+
+## The ability wheel is a local menu; a remote player's wheel lives on their
+## own screen.
+func _wheel_open() -> bool:
+	return is_local_player and AbilityWheel.is_open
+
 ## References
 @onready var raycast_3d: RayCast3D = get_node("CameraPivot/SpringArm/Camera/RayCast3D")
 
@@ -167,12 +184,25 @@ func _follow_camera(delta: float) -> void:
 	camera_hides_body = spring_arm.get_hit_length() < BODY_HIDE_DISTANCE
 
 func _physics_process(delta: float) -> void:
+	if net_puppet:
+		super._physics_process(delta)
+		if is_local_player:
+			_client_local_tick(delta)
+		return
+	if net_input != null:
+		net_input.begin_tick()
+	_controlled_tick(delta)
+	if net_input != null:
+		net_input.end_tick()
+
+func _controlled_tick(delta: float) -> void:
 	super._physics_process(delta)
+	var controlled := is_local_player or net_input != null
 
 	if is_dead:
 		velocity = Vector3.ZERO
 		move_and_slide()
-		if is_local_player:
+		if controlled:
 			_end_grapple()
 			_cancel_wheel()
 			if _controls_active():
@@ -180,7 +210,7 @@ func _physics_process(delta: float) -> void:
 			_update_camera(delta)
 		return
 
-	if is_local_player:
+	if controlled:
 		if recover_if_out_of_bounds():
 			pass
 		if _controls_active():
@@ -188,7 +218,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			wish_dir = Vector3.ZERO
 			_cancel_wheel()
-			InputManager.consume_look()
+			if is_local_player:
+				InputManager.consume_look()
 		if is_grappling():
 			_update_grapple(delta)
 		else:
@@ -205,15 +236,20 @@ func _physics_process(delta: float) -> void:
 	if is_third_person and third_person_mesh:
 		third_person_mesh.global_rotation.y = lerp_angle(third_person_mesh.global_rotation.y, yaw, 0.25)
 
-## Input only drives the fighter while a match is actually running.
+## Input only drives the fighter while a match is actually running (and,
+## online, while no menu is open over it: the game does not pause there).
 func _controls_active() -> bool:
-	return GameManager.is_match_running() and not get_tree().paused
+	if not GameManager.is_match_running() or get_tree().paused:
+		return false
+	return not (is_local_player and UIManager.menu_open())
 
 ## The few keys that still matter while you are dead and waiting to respawn:
 ## R comes back now, F opens the fighter picker for the next life (the respawn
 ## screen promises it), Escape pauses. They used to be read inside
 ## _handle_input(), which the dead branch above never reaches.
 func _handle_dead_input() -> void:
+	if not is_local_player:
+		return
 	if InputManager.respawn_just_pressed:
 		request_respawn()
 	if InputManager.pause_just_pressed:
@@ -223,31 +259,36 @@ func _handle_dead_input() -> void:
 		UIManager.show_class_select_picker()
 
 func _handle_input(delta: float) -> void:
-	var look = InputManager.consume_look()
-	if AbilityWheel.is_open:
-		# The picker is cursor-driven; swallow look so the camera stays still.
-		pass
+	if net_input != null:
+		# A remote player's camera is on their screen; they send where it points.
+		yaw = net_input.yaw
+		pitch = clamp(net_input.pitch, -1.4, 1.4)
 	else:
-		yaw -= look.x
-		pitch -= look.y * (-1.0 if InputManager.invert_y else 1.0)
-		pitch = clamp(pitch, -1.4, 1.4)
+		var look = InputManager.consume_look()
+		if AbilityWheel.is_open:
+			# The picker is cursor-driven; swallow look so the camera stays still.
+			pass
+		else:
+			yaw -= look.x
+			pitch -= look.y * (-1.0 if InputManager.invert_y else 1.0)
+			pitch = clamp(pitch, -1.4, 1.4)
 
 	camera_pivot.rotation.y = yaw
 	camera_pivot.rotation.x = pitch
 
-	wish_dir = InputManager.get_move_direction(camera_pivot.global_basis)
+	wish_dir = _in().get_move_direction(camera_pivot.global_basis)
 	_update_ability_wheel(delta)
 
 	# Sans: holding dodge is a stance; the blink itself only fires when a hit
 	# would land (CombatKit.before_damage).
-	if InputManager.dodge_pressed and not AbilityWheel.is_open:
+	if _in().dodge_pressed and not _wheel_open():
 		CombatKit.manual_dodge(self, wish_dir, delta)
 	else:
 		CombatKit.release_dodge(self)
 
 	# Holding jump keeps hopping (Quake 3 style), which is what makes
 	# bunnyhopping playable without frame-perfect presses.
-	if InputManager.jump_just_pressed or (InputManager.jump_pressed and not AbilityWheel.is_open):
+	if _in().jump_just_pressed or (_in().jump_pressed and not _wheel_open()):
 		jump_buffer = JUMP_BUFFER_MAX
 	else:
 		jump_buffer -= delta
@@ -257,13 +298,16 @@ func _handle_input(delta: float) -> void:
 	else:
 		coyote_time -= delta
 
-	if InputManager.toggle_camera_just_pressed:
+	if _in().toggle_camera_just_pressed:
 		toggle_camera()
 
-	if InputManager.taunt_just_pressed and not AbilityWheel.is_open:
+	if _in().taunt_just_pressed and not _wheel_open():
 		taunt()
 
 	_handle_spear_grab()
+
+	if not is_local_player:
+		return
 
 	if InputManager.pause_just_pressed:
 		_cancel_wheel()
@@ -278,6 +322,9 @@ func _handle_input(delta: float) -> void:
 ## Hold-to-open, release-to-pick. Slots without a wheel behave exactly as
 ## before; a wheel slot is swallowed here so it does not also attack on press.
 func _update_ability_wheel(delta: float) -> void:
+	# A remote player works their wheel on their own screen and sends the pick.
+	if net_input != null:
+		return
 	if _wheel_slot == &"":
 		for slot in [&"primary", &"secondary", &"special"]:
 			if _slot_just_pressed(slot) and CombatKit.wheel_available(self, slot):
@@ -319,6 +366,9 @@ func _finish_wheel() -> void:
 	_wheel_slot = &""
 	_wheel_ui_open = false
 	AbilityWheel.close_wheel()
+	if Net.is_client():
+		Net.send_cmd("wheel", [String(slot), idx, slot == &"special"])
+		return
 	CombatKit.wheel_choose(self, slot, idx)
 	# Picking a SOUL attack should fire it right away; weapons and armour only
 	# change what the next tap will use.
@@ -328,10 +378,17 @@ func _finish_wheel() -> void:
 func _cancel_wheel() -> void:
 	_wheel_slot = &""
 	_wheel_ui_open = false
-	if AbilityWheel.is_open:
+	if is_local_player and AbilityWheel.is_open:
 		AbilityWheel.close_wheel()
 
 func _cast_slot(slot: StringName) -> void:
+	if Net.is_client():
+		Net.send_cmd("cast", [String(slot)])
+		return
+	net_cast_slot(slot)
+
+## Casts [param slot] if it is ready (the host runs this for remote wheels).
+func net_cast_slot(slot: StringName) -> void:
 	match slot:
 		&"primary":
 			if can_use_primary():
@@ -346,21 +403,21 @@ func _cast_slot(slot: StringName) -> void:
 func _slot_pressed(slot: StringName) -> bool:
 	match slot:
 		&"primary":
-			return InputManager.primary_pressed
+			return _in().primary_pressed
 		&"secondary":
-			return InputManager.secondary_pressed
+			return _in().secondary_pressed
 		&"special":
-			return InputManager.special_pressed
+			return _in().special_pressed
 	return false
 
 func _slot_just_pressed(slot: StringName) -> bool:
 	match slot:
 		&"primary":
-			return InputManager.primary_just_pressed
+			return _in().primary_just_pressed
 		&"secondary":
-			return InputManager.secondary_just_pressed
+			return _in().secondary_just_pressed
 		&"special":
-			return InputManager.special_just_pressed
+			return _in().special_just_pressed
 	return false
 
 func _handle_movement(delta: float) -> void:
@@ -408,14 +465,14 @@ func toggle_camera() -> void:
 
 func _handle_attacks() -> void:
 	# A wheel slot is handled on release by _update_ability_wheel().
-	if _wheel_slot != &"" or AbilityWheel.is_open:
+	if _wheel_slot != &"" or _wheel_open():
 		return
 	# Primary is automatic: hold to keep attacking.
-	if InputManager.primary_pressed and can_use_primary():
+	if _in().primary_pressed and can_use_primary():
 		use_primary()
-	if InputManager.secondary_just_pressed and can_use_secondary():
+	if _in().secondary_just_pressed and can_use_secondary():
 		use_secondary()
-	if InputManager.special_just_pressed and can_use_special():
+	if _in().special_just_pressed and can_use_special():
 		use_special()
 
 # ---------------------------------------------------------------- aiming
@@ -426,6 +483,10 @@ func _chest() -> Vector3:
 ## Where the crosshair points in the world: the first wall or fighter along
 ## the camera ray, or a point far away.
 func get_aim_point(max_dist: float = 250.0) -> Vector3:
+	if _replay_aim != null:
+		return _replay_aim[1]
+	if net_input != null and net_input.has_aim:
+		return net_input.aim_point
 	var from := camera.global_position
 	var dir := -camera.global_basis.z
 	if not is_inside_tree():
@@ -442,6 +503,10 @@ func get_aim_point(max_dist: float = 250.0) -> Vector3:
 
 ## Unit direction from the chest to the crosshair target.
 func get_aim_direction() -> Vector3:
+	if _replay_aim != null:
+		return _replay_aim[0]
+	if net_input != null and net_input.has_aim:
+		return net_input.aim_dir
 	var to := get_aim_point() - _chest()
 	if to.length() < 1.5:
 		return -camera.global_basis.z
@@ -455,6 +520,12 @@ func get_flat_aim() -> Vector3:
 ## The fighter under (or nearest) the crosshair, for targeted abilities such as
 ## Asgore's Break and Chara's 9999.
 func get_aim_target():
+	if _replay_aim != null:
+		return _replay_aim[2]
+	if net_input != null and net_input.aim_target_nid != 0:
+		var t = Net.entity(net_input.aim_target_nid)
+		if t != null:
+			return t
 	var point := get_aim_point()
 	var best = null
 	var best_d := 3.5
@@ -593,16 +664,16 @@ func _handle_spear_grab() -> void:
 		return
 	if is_grappling():
 		# Jump (or E again) launches her off the shaft.
-		if InputManager.jump_just_pressed or InputManager.grab_just_pressed:
+		if _in().jump_just_pressed or _in().grab_just_pressed:
 			_fling_off_spear()
 		return
 	var anchor = _grabbable_spear()
 	if anchor == null:
 		return
-	if is_local_player and not _grab_hinted.has(anchor.get_instance_id()):
+	if is_human() and not _grab_hinted.has(anchor.get_instance_id()):
 		_grab_hinted.append(anchor.get_instance_id())
-		UIManager.show_item_message("* Press E to grab the spear.")
-	if InputManager.grab_just_pressed:
+		tell("* Press E to grab the spear.")
+	if _in().grab_just_pressed:
 		_start_grapple(anchor)
 
 ## Nearest stuck spear she has a clear line to, within reach, or null.
@@ -638,8 +709,7 @@ func _start_grapple(anchor) -> void:
 	var tint: Color = class_data.soul_color if class_data != null else Color(0.4, 0.9, 1.0)
 	SoulFX.streak(self, global_position + Vector3.UP, anchor.global_position - global_position, tint, 3.0)
 	AudioManager.play_sfx_at("res://assets/sounds/abilities/spear.wav", self, -6.0, 1.15)
-	if is_local_player:
-		UIManager.show_item_message("* Jump or E again to fling off.")
+	tell("* Jump or E again to fling off.")
 
 ## Pulls her onto the shaft, then holds her there. Gravity and movement input
 ## are skipped for as long as this runs (see _physics_process).
@@ -859,8 +929,17 @@ func _on_melee_hit_confirm() -> void:
 func request_respawn() -> void:
 	if not is_dead:
 		return
+	if Net.is_client():
+		Net.send_cmd("respawn")
+		return
 	# A fighter picked while dead is the one this life is played as.
-	GameManager.apply_pending_class()
+	if net_peer != 0:
+		if net_pending_class != null:
+			var next_class = net_pending_class
+			net_pending_class = null
+			GameManager.apply_class_to(self, next_class)
+	else:
+		GameManager.apply_pending_class()
 	var spawn_point = GameManager.pick_spawn_point(self)
 	if spawn_point:
 		global_position = spawn_point.global_position
@@ -874,5 +953,106 @@ func lerp_angle(from: float, to: float, weight: float) -> float:
 	return from + wrapf(to - from, -PI, PI) * weight
 
 func _exit_tree() -> void:
-	if _wheel_slot != &"" or _wheel_ui_open:
+	if is_local_player and (_wheel_slot != &"" or _wheel_ui_open):
 		AbilityWheel.close_wheel()
+
+# ================================================================== online
+
+## The skill-check key comes from whoever plays this fighter.
+func _skill_press() -> bool:
+	return _in().jump_just_pressed
+
+## Client, your own fighter: camera, look, the ability wheel and the menus run
+## here; movement and attacks are the host's (see Net._physics_process for the
+## packet that carries the keys there).
+func _client_local_tick(delta: float) -> void:
+	if is_dead:
+		_cancel_wheel()
+		if _controls_active():
+			_handle_dead_input()
+		_update_camera(delta)
+		return
+	if _controls_active():
+		var look = InputManager.consume_look()
+		if not AbilityWheel.is_open:
+			yaw -= look.x
+			pitch -= look.y * (-1.0 if InputManager.invert_y else 1.0)
+			pitch = clamp(pitch, -1.4, 1.4)
+		camera_pivot.rotation = Vector3(pitch, yaw, 0.0)
+		wish_dir = InputManager.get_move_direction(camera_pivot.global_basis)
+		_update_ability_wheel(delta)
+		if InputManager.toggle_camera_just_pressed:
+			toggle_camera()
+		if InputManager.pause_just_pressed:
+			_cancel_wheel()
+			UIManager.show_pause_menu()
+		if InputMap.has_action(&"change_fighter") and Input.is_action_just_pressed(&"change_fighter") \
+				and not AbilityWheel.is_open and GameManager.can_change_class():
+			_cancel_wheel()
+			UIManager.show_class_select_picker()
+	else:
+		wish_dir = Vector3.ZERO
+		_cancel_wheel()
+		InputManager.consume_look()
+	_update_camera(delta)
+	# Your own turning shows at once instead of waiting for the host.
+	if third_person_mesh:
+		third_person_mesh.global_rotation.y = lerp_angle(third_person_mesh.global_rotation.y, yaw, 0.35)
+
+## Client: the keys and the aim for this tick, sent to the host (Net adds the
+## sequence number and the press counters).
+func net_input_packet() -> Array:
+	var NI := preload("res://scripts/net/net_input.gd")
+	var active := _controls_active() and not is_dead
+	var held := 0
+	var masked := net_masked_slots()
+	if active:
+		if InputManager.jump_pressed and not AbilityWheel.is_open:
+			held |= NI.HELD_JUMP
+		if InputManager.dodge_pressed and not AbilityWheel.is_open:
+			held |= NI.HELD_DODGE
+		if InputManager.primary_pressed and not masked.has(&"primary") and _wheel_slot == &"":
+			held |= NI.HELD_PRIMARY
+		if InputManager.secondary_pressed and not masked.has(&"secondary") and _wheel_slot == &"":
+			held |= NI.HELD_SECONDARY
+		if InputManager.special_pressed and not masked.has(&"special") and _wheel_slot == &"":
+			held |= NI.HELD_SPECIAL
+	var point := get_aim_point() if active else _chest() - camera_pivot.global_basis.z * 50.0
+	var dir := get_aim_direction() if active else -camera_pivot.global_basis.z
+	return [wish_dir if active else Vector3.ZERO, yaw, pitch, point, dir,
+			Net.nid_of(get_aim_target()) if active else 0, held]
+
+## Slots that open a wheel for this fighter right now: their presses are the
+## wheel's, sent as commands rather than as held keys.
+func net_masked_slots() -> Array:
+	var out := []
+	for slot in [&"primary", &"secondary", &"special"]:
+		if CombatKit.wheel_available(self, slot):
+			out.append(slot)
+	return out
+
+## Client: other players' puppets face where the host says they do. Your own
+## keeps your camera's facing.
+func _net_apply_facing(mesh_yaw: float, p: float) -> void:
+	if is_local_player:
+		return
+	yaw = mesh_yaw
+	pitch = p
+	if third_person_mesh:
+		third_person_mesh.global_rotation.y = mesh_yaw
+	if camera_pivot != null:
+		camera_pivot.rotation = Vector3(p, mesh_yaw, 0.0)
+
+func _net_prepare_replay(dir: Vector3, point: Vector3, target) -> void:
+	_replay_aim = [dir, point, target]
+
+func _net_end_replay() -> void:
+	_replay_aim = null
+
+func _net_after_respawn(yaw_at: float) -> void:
+	if not is_local_player:
+		return
+	yaw = yaw_at
+	pitch = 0.0
+	if camera_pivot != null:
+		camera_pivot.rotation = Vector3(pitch, yaw, 0.0)

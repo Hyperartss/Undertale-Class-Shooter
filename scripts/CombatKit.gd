@@ -153,6 +153,10 @@ static func _ability_sound(e, effect: StringName, offset_db: float = 0.0, pitch:
 static func _ui_message(e, text: String) -> void:
 	if e == null or not e.is_inside_tree():
 		return
+	# To your screen, or (online, on the host) to the remote player's.
+	if e.has_method(&"tell"):
+		e.tell(text)
+		return
 	var ui = e.get_tree().root.get_node_or_null("UIManager")
 	if ui != null and ui.has_method("show_item_message"):
 		ui.show_item_message(text)
@@ -223,7 +227,7 @@ static func wheel_choose(e, slot: StringName, idx: int) -> void:
 			idx = clampi(idx, 0, weapons.size() - 1)
 			e.kit_state["weapon_index"] = idx
 			AudioManager.play_if_present("res://assets/sounds/abilities/equip.wav", -8.0)
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* Equipped the %s." % String(weapons[idx].get("name", "weapon")))
 		&"secondary":
 			var armors: Array = e.kit_state.get("armors", [])
@@ -235,12 +239,12 @@ static func wheel_choose(e, slot: StringName, idx: int) -> void:
 			AudioManager.play_if_present("res://assets/sounds/abilities/equip.wav", -8.0)
 			if idx == 2 and old != 2:
 				e.apply_shield(25.0, 0.0)
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* Armor: %s." % String(armors[idx]))
 		&"special":
 			var chosen := clampi(idx, 0, FLOWEY_WHEEL.size() - 1)
 			e.kit_state["wheel_index"] = chosen
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* %s" % String(FLOWEY_WHEEL_NAMES[chosen]))
 
 # ------------------------------------------------------------------ passives
@@ -311,7 +315,7 @@ static func _tick_sans(e, delta: float) -> void:
 		e.kit_state["tired_timer"] = tired
 		if tired <= 0.0:
 			e.kit_state["dodge_stamina"] = 1.0
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* sans got his second wind.")
 	else:
 		# Stamina comes back once he has gone a moment without dodging.
@@ -336,7 +340,7 @@ static func _tick_undyne(e) -> void:
 		_start_form(e, &"undying", up_time)
 		e.kit_state["phase_ready"] = now + up_time + e.class_data.param("undying_cooldown", 18.0)
 		e.spawn_cast_ring(Color(1.0, 0.15, 0.2, 1.0), 3.5)
-		if e.is_local_player:
+		if e.is_human():
 			_ui_message(e, "* You won't give up. (UNDYING)")
 
 static func _tick_mettaton(e, delta: float) -> void:
@@ -352,7 +356,7 @@ static func _tick_mettaton(e, delta: float) -> void:
 		e.spawn_cast_ring(Color(1.0, 0.9, 0.2, 1.0), 2.0)
 		# Mettaton's own reaction to a new rating (KIT_SFX: mtt_ohyes.ogg).
 		_ability_sound(e, &"views_buff")
-		if e.is_local_player:
+		if e.is_human():
 			_ui_message(e, "* RATINGS UP! Damage x%.2f" % (1.0 + 0.06 * float(rating)))
 
 static func _tick_flowey(e) -> void:
@@ -384,13 +388,13 @@ static func _end_form(e) -> void:
 		&"omega":
 			e.omega_damage = 0.0
 			e.kit_state["wheel_index"] = 0
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* Your power fades...")
 		&"neo":
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* The cameras move on.")
 		&"undying":
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* Undyne's determination wavers.")
 		_:
 			pass
@@ -482,7 +486,7 @@ static func _make_tired(e) -> void:
 	e.kit_state["dodge_stamina"] = 0.0
 	e.kit_state["dodge_stance"] = false
 	SoulFX.ring(e, e.global_position + Vector3.UP * 0.1, Color(0.55, 0.55, 0.7, 1.0), 2.2)
-	if e.is_local_player:
+	if e.is_human():
 		_ui_message(e, "* sans is getting tired. (no dodging for %ds)" % int(seconds))
 	else:
 		GameManager.announce("* %s is getting tired." % String(e.get("display_name")), Color(0.6, 0.8, 1.0))
@@ -567,12 +571,12 @@ static func on_kill(killer, victim = null) -> void:
 			killer.max_hp += hp_gain
 			killer.current_hp = minf(killer.current_hp + hp_gain, killer.max_hp)
 			killer.emit_signal("health_changed", killer.current_hp, killer.max_hp)
-			if killer.is_local_player:
+			if killer.is_human():
 				_ui_message(killer, "* You feel your sins crawling on your back. (POWER %d)" % killer.snowball_lv)
 		&"flowey":
 			var need := int(killer.class_data.param("souls_needed", 7.0))
 			killer.souls = mini(killer.souls + 1, need)
-			if killer.is_local_player:
+			if killer.is_human():
 				var text := "* You absorbed a SOUL. (%d/%d)" % [killer.souls, need]
 				if killer.souls >= need:
 					text = "* SEVEN SOULS. Press Q."
@@ -587,6 +591,8 @@ static func cast(e, slot: StringName, dir: Vector3, point: Vector3, target) -> v
 	if e == null or not is_instance_valid(e) or e.is_dead or e.class_data == null:
 		return
 	dir = _safe_dir(e, dir)
+	# Online: everyone else plays this cast on their copy of the fighter.
+	Net.on_cast(e, slot, dir, point, target)
 
 	# Omega Flowey's ultimate slot becomes the wheel of SOUL attacks.
 	if slot == &"special" and e.form == &"omega" and _kit(e) == &"flowey":
@@ -720,7 +726,7 @@ static func _resolve(e, slot: StringName, effect: StringName, dir: Vector3, poin
 			_start_form(e, &"lv20", maxf(duration, 8.0))
 			e.apply_shield(30.0, maxf(duration, 8.0))
 			e.spawn_cast_ring(Color(1.0, 0.3, 0.5, 1.0), 3.0)
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* The REAL KNIFE and the Heart Locket.")
 
 		# ---- Toriel ----
@@ -762,7 +768,7 @@ static func _resolve(e, slot: StringName, effect: StringName, dir: Vector3, poin
 			e.heal_silent(e.max_hp)
 			_start_form(e, &"neo", maxf(duration, 12.0))
 			e.spawn_cast_ring(Color(1.0, 0.2, 0.6, 1.0), 4.0)
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* METTATON NEO! The ratings soar.")
 		&"neo_blaster":
 			# A beam out of the arm cannon that sweeps with his view while it
@@ -1158,14 +1164,14 @@ static func _chara_save_load(e) -> void:
 		e.has_save = false
 		_clear_save_star(e)
 		SoulFX.ring(e, e.global_position + Vector3.UP * 0.1, Color(1.0, 0.1, 0.15, 1.0), 1.8)
-		if e.is_local_player:
+		if e.is_human():
 			_ui_message(e, "* You returned to your SAVE.")
 	else:
 		e.save_position = e.global_position
 		e.has_save = true
 		_place_save_star(e, e.global_position)
 		SoulFX.ring(e, e.global_position + Vector3.UP * 0.1, Color(1.0, 0.9, 0.2, 1.0), 2.0)
-		if e.is_local_player:
+		if e.is_human():
 			_ui_message(e, "* You SAVED here. Press M2 again to LOAD.")
 
 ## The glowing SAVE star left where Chara saved, until she loads back to it.
@@ -1201,7 +1207,7 @@ static func _chara_judgement(e, point: Vector3, target) -> void:
 	var pass_dmg: float = victim.max_hp * clampf(0.15 + 0.015 * lv, 0.15, 0.45)
 	victim.start_skill_check(&"judgement", 1, width, e, pass_dmg, victim.max_hp * 0.99, 0.0)
 	SoulFX.ring(e, victim.global_position + Vector3.UP * 0.1, Color(1.0, 0.1, 0.15, 1.0), 3.0)
-	if e.is_local_player:
+	if e.is_human():
 		_ui_message(e, "* 9999!")
 
 ## Frisk: swings the equipped weapon (chosen from the weapon wheel with M1).
@@ -1211,7 +1217,7 @@ static func _frisk_weapons(e, dir: Vector3) -> void:
 		return
 	var idx: int = clampi(int(e.kit_state.get("weapon_index", 0)), 0, weapons.size() - 1)
 	# Bots pick the shortest weapon that reaches their target.
-	if not e.is_local_player and e.get("target") != null:
+	if not e.is_human() and e.get("target") != null:
 		idx = _frisk_weapon_for_distance(weapons, e.global_position.distance_to(e.target.global_position))
 		e.kit_state["weapon_index"] = idx
 	var w: Dictionary = weapons[idx]
@@ -1228,7 +1234,7 @@ static func _frisk_weapons(e, dir: Vector3) -> void:
 			"tough_glove": swing = &"punch"
 			"burnt_pan": swing = &"pan_hit"
 		_ability_sound(e, swing)
-	if e.is_local_player:
+	if e.is_human():
 		_ui_message(e, "* You used the %s." % String(w.get("name", "weapon")))
 		e.spawn_cast_ring(Color(0.75, 0.9, 1.0, 1.0), 1.6)
 
@@ -1250,19 +1256,19 @@ static func _frisk_armor(e) -> void:
 	if armors.is_empty():
 		return
 	var idx: int = clampi(int(e.kit_state.get("armor_index", 0)), 0, armors.size() - 1)
-	if not e.is_local_player:
+	if not e.is_human():
 		idx = randi() % armors.size()
 		e.kit_state["armor_index"] = idx
 	match idx:
 		0:
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* Armor: Bandage. (regeneration)")
 		1:
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* Armor: Stained Apron. (less damage taken)")
 		2:
 			e.apply_shield(25.0, 0.0)
-			if e.is_local_player:
+			if e.is_human():
 				_ui_message(e, "* Armor: Heart Locket. (+25 shield)")
 	e.spawn_cast_ring(Color(0.4, 1.0, 0.5, 1.0), 2.0)
 
@@ -1312,6 +1318,10 @@ static func _undyne_flurry(e, target) -> void:
 	var h: float = maxf(float(e.class_data.get("rigged_height")), 2.0)
 	var spears: Array = []
 	for i in hits:
+		# The caster can leave mid-flurry (died and was removed, or a player
+		# left an online match): stop raising spears.
+		if not is_instance_valid(e):
+			break
 		var t: float = 0.0 if hits == 1 else float(i) / float(hits - 1) - 0.5
 		var spot: Vector3 = e.global_position + right * t * e.class_data.param("flurry_width", 3.6) \
 				+ Vector3.UP * (h + 0.5 + (0.5 - absf(t)) * 0.7) - _flat_forward(e) * 0.4
@@ -1326,8 +1336,9 @@ static func _undyne_flurry(e, target) -> void:
 		SoulFX.ring(e, spot, Color(0.3, 0.85, 1.0, 1.0), 0.6)
 		await tree.create_timer(0.06).timeout
 	# Let them hang for a beat: the tell to get ready to block.
-	await tree.create_timer(e.class_data.param("flurry_hang", 0.5)).timeout
-	for i in hits:
+	if is_instance_valid(e):
+		await tree.create_timer(e.class_data.param("flurry_hang", 0.5)).timeout
+	for i in spears.size():
 		var spear = spears[i]
 		if spear == null or not is_instance_valid(spear):
 			continue
@@ -1374,14 +1385,14 @@ static func _asgore_break(e, point: Vector3, target) -> void:
 		return
 	victim.apply_break(e.class_data.param("break_time", 10.0))
 	SoulFX.ring(e, victim.global_position + Vector3.UP * 0.1, Color(1.0, 0.45, 0.15, 1.0), 2.4)
-	if e.is_local_player:
+	if e.is_human():
 		_ui_message(e, "* BREAK! Their ability is shattered.")
 
 ## Flowey: seven SOULs become Omega Flowey.
 static func _flowey_omega(e) -> void:
 	var need := int(e.class_data.param("souls_needed", 7.0))
 	if e.souls < need:
-		if e.is_local_player:
+		if e.is_human():
 			_ui_message(e, "* You need %d SOULs. (%d/%d)" % [need, e.souls, need])
 		return
 	e.souls = 0
@@ -1390,14 +1401,14 @@ static func _flowey_omega(e) -> void:
 	e.heal_silent(e.max_hp)
 	_start_form(e, &"omega", e.class_data.param("omega_time", 25.0))
 	e.spawn_cast_ring(Color(1.0, 0.95, 0.35, 1.0), 4.0)
-	if e.is_local_player:
+	if e.is_human():
 		_ui_message(e, "* OMEGA FLOWEY. The wheel turns.")
 
 ## Omega Flowey's ultimate: casts the SOUL attack picked from the wheel.
 static func _flowey_wheel(e, dir: Vector3, point: Vector3, target) -> void:
 	var idx: int = clampi(int(e.kit_state.get("wheel_index", 0)), 0, FLOWEY_WHEEL.size() - 1)
 	# Bots have no picker, so they keep cycling through the SOUL attacks.
-	if not e.is_local_player:
+	if not e.is_human():
 		idx = (idx + 1) % FLOWEY_WHEEL.size()
 		e.kit_state["wheel_index"] = idx
 	var effect: StringName = FLOWEY_WHEEL[idx]
@@ -1418,7 +1429,7 @@ static func _flowey_wheel(e, dir: Vector3, point: Vector3, target) -> void:
 			for ent in _entities_in_radius(e, at, 5.0):
 				ent.take_damage(40.0 * e.attack_multiplier(), e)
 			SoulFX.ring(e, at + Vector3.UP * 0.1, Color(1.0, 0.3, 0.3, 1.0), 5.0)
-	if e.is_local_player:
+	if e.is_human():
 		_ui_message(e, "* %s" % String(FLOWEY_WHEEL_NAMES[idx]))
 
 ## Asriel: the whole map gets bombarded with falling stars.

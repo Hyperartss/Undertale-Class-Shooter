@@ -35,6 +35,12 @@ var bot_difficulty: int = Difficulty.NORMAL
 var kill_limit: int = 15
 var time_limit_minutes: int = 10
 
+## --- online (scripts/net/Net.gd) ---
+var net_address: String = "127.0.0.1"
+var net_port: int = 24680
+## The fighter picked in the online lobby (display name; empty = random).
+var net_class: String = ""
+
 signal changed
 
 func _ready() -> void:
@@ -63,6 +69,9 @@ func load_settings() -> void:
 	bot_difficulty = int(cfg.get_value("match", "difficulty", bot_difficulty))
 	kill_limit = int(cfg.get_value("match", "kill_limit", kill_limit))
 	time_limit_minutes = int(cfg.get_value("match", "time_limit", time_limit_minutes))
+	net_address = String(cfg.get_value("online", "address", net_address))
+	net_port = int(cfg.get_value("online", "port", net_port))
+	net_class = String(cfg.get_value("online", "fighter", net_class))
 	_clamp_all()
 
 func save_settings() -> void:
@@ -86,6 +95,9 @@ func save_settings() -> void:
 	cfg.set_value("match", "difficulty", bot_difficulty)
 	cfg.set_value("match", "kill_limit", kill_limit)
 	cfg.set_value("match", "time_limit", time_limit_minutes)
+	cfg.set_value("online", "address", net_address)
+	cfg.set_value("online", "port", net_port)
+	cfg.set_value("online", "fighter", net_class)
 	cfg.save(PATH)
 
 func _clamp_all() -> void:
@@ -103,6 +115,8 @@ func _clamp_all() -> void:
 		game_mode = &"deathmatch"
 	kill_limit = clampi(kill_limit, 5, 50)
 	time_limit_minutes = clampi(time_limit_minutes, 3, 30)
+	net_port = clampi(net_port, 1024, 65535)
+	net_address = net_address.strip_edges()
 
 ## Pushes options into the engine and the other autoloads.
 func apply() -> void:

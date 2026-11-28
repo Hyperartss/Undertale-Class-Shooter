@@ -16,7 +16,8 @@ const TIPS: Array[String] = [
 	"* Grillby's in Snowdin has a pie behind the bar.",
 	"* The Judgement Hall balconies overlook the whole nave.",
 	"* Toriel's fire spreads out. Undyne's spears do not miss often.",
-	"* Press C to switch between first and third person.",
+	"* Press C to switch the camera to your other shoulder.",
+	"* ONLINE: host a match and your friends join with your IP address.",
 ]
 
 var _buttons: Array[Button] = []
@@ -28,6 +29,7 @@ var _soul: Control = null
 var _soul_tex: Texture2D = null
 var _time: float = 0.0
 var _stars: Array = []
+var _tip_override: String = ""
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -41,6 +43,13 @@ func _ready() -> void:
 		_stars.append([Vector2(rng.randf(), rng.randf()), rng.randf_range(0.2, 1.0), rng.randf() * TAU])
 	if not _buttons.is_empty():
 		_buttons[0].grab_focus()
+	# Back from an online match with the session still open: straight to the
+	# lobby. A session that ended says why on the tip line.
+	if Net.is_online():
+		call_deferred("_on_online_pressed")
+	elif Net.notice != "":
+		_tip_override = Net.notice
+		Net.notice = ""
 
 func _build() -> void:
 	var bg := ColorRect.new()
@@ -78,7 +87,7 @@ func _build() -> void:
 	menu.add_theme_constant_override("separation", 4)
 	center.add_child(menu)
 
-	for entry in [["FIGHT", _on_start_pressed], ["OPTIONS", _on_settings_pressed], ["MERCY", _on_quit_pressed]]:
+	for entry in [["FIGHT", _on_start_pressed], ["ONLINE", _on_online_pressed], ["OPTIONS", _on_settings_pressed], ["MERCY", _on_quit_pressed]]:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(320, 46)
 		UTStyle.soul_button(b, entry[0], UTStyle.TEXT_MENU)
@@ -115,7 +124,7 @@ func _process(delta: float) -> void:
 	# Typewriter tips.
 	if _tip_label == null:
 		return
-	var tip: String = TIPS[_tip_index]
+	var tip: String = _tip_override if _tip_override != "" else TIPS[_tip_index]
 	if _tip_chars < tip.length():
 		var before := int(_tip_chars)
 		_tip_chars += delta * 38.0
@@ -127,6 +136,7 @@ func _process(delta: float) -> void:
 		if _tip_hold > 4.0:
 			_tip_hold = 0.0
 			_tip_chars = 0.0
+			_tip_override = ""
 			_tip_index = (_tip_index + 1) % TIPS.size()
 
 ## Twinkling specks behind everything.
@@ -164,6 +174,11 @@ static func draw_heart(canvas: CanvasItem, centre: Vector2, size: float, color: 
 
 func _on_start_pressed() -> void:
 	UIManager.show_match_setup()
+	_leave()
+
+## Host or join a match with friends over the network.
+func _on_online_pressed() -> void:
+	UIManager.show_multiplayer()
 	_leave()
 
 func _on_settings_pressed() -> void:

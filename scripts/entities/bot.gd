@@ -120,6 +120,10 @@ func _on_damaged(src, _amount: float) -> void:
 		_attacked_at = Time.get_ticks_msec()
 
 func _physics_process(delta: float) -> void:
+	# Online, on a client: a puppet of the host's bot. No AI here.
+	if net_puppet:
+		super._physics_process(delta)
+		return
 	super._physics_process(delta)
 
 	if is_dead:
@@ -821,3 +825,19 @@ func _pick_wander_target() -> void:
 
 func lerp_angle(from: float, to: float, weight: float) -> float:
 	return from + wrapf(to - from, -PI, PI) * weight
+
+# ================================================================== online
+
+var _replay_saved: Array = []
+
+## Client: aim the replayed ability where the host's bot aimed it.
+func _net_prepare_replay(dir: Vector3, _point: Vector3, target_e) -> void:
+	_replay_saved = [aim_dir, target]
+	aim_dir = dir
+	target = target_e
+
+func _net_end_replay() -> void:
+	if _replay_saved.size() == 2:
+		aim_dir = _replay_saved[0]
+		target = _replay_saved[1]
+	_replay_saved = []

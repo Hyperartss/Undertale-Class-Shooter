@@ -25,11 +25,12 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 6)
 	box.add_child(col)
 	col.add_child(UTStyle.label("* PAUSED", UTStyle.TEXT_HEADING, UTStyle.WHITE))
-	col.add_child(UTStyle.label("* The fight can wait.", UTStyle.TEXT_BODY, UTStyle.DIM))
+	col.add_child(UTStyle.label("* The fight goes on without you." if Net.is_online() else "* The fight can wait.",
+		UTStyle.TEXT_BODY, UTStyle.DIM))
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
 	col.add_child(gap)
-	for entry in [["RESUME", _on_resume], ["OPTIONS", _on_settings], ["MAIN MENU", _on_main_menu], ["QUIT GAME", _on_quit]]:
+	for entry in [["RESUME", _on_resume], ["OPTIONS", _on_settings], ["END SESSION" if Net.is_host() else ("LEAVE" if Net.is_client() else "MAIN MENU"), _on_main_menu], ["QUIT GAME", _on_quit]]:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(0, 42)
 		UTStyle.soul_button(b, entry[0], UTStyle.TEXT_MENU)

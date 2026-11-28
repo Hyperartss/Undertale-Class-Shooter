@@ -296,6 +296,9 @@ func _on_body_entered(body: Node3D) -> void:
 func try_consume(body: Node) -> bool:
 	if not available or body == null or not body.has_method(&"heal"):
 		return false
+	# Online, only the host hands out items (a client hears about it).
+	if Net.is_client():
+		return false
 	if body.get("is_dead") == null or body.is_dead:
 		return false
 	if is_powerup():
@@ -303,6 +306,7 @@ func try_consume(body: Node) -> bool:
 	if float(body.current_hp) >= float(body.max_hp):
 		return false
 	body.heal(get_heal_amount(), body)
+	Net.on_pickup(self, body)
 	if body.get("is_local_player") == true:
 		UIManager.show_item_message("* You ate the %s." % get_display_name())
 		AudioManager.play_if_present("res://assets/sounds/abilities/eat.wav", -4.0)
@@ -331,11 +335,25 @@ func _grant_power(body: Node) -> bool:
 		body.spawn_cast_ring(info["color"], 3.0)
 	var who := String(body.get("display_name")) if body.get("display_name") else "Someone"
 	GameManager.announce(String(info["line"]) % who, info["color"])
+	Net.on_pickup(self, body)
 	if body.get("is_local_player") == true:
 		AudioManager.play_if_present("res://assets/sounds/abilities/item.wav", -6.0)
 		AudioManager.play_if_present("res://assets/sounds/powerup.wav", -2.0)
 	_set_available(false)
 	return true
+
+## Online, on a client: the host says [param body] took this.
+func net_taken(body) -> void:
+	if body != null and is_instance_valid(body) and body.get("is_local_player") == true:
+		if is_powerup():
+			AudioManager.play_if_present("res://assets/sounds/abilities/item.wav", -6.0)
+			AudioManager.play_if_present("res://assets/sounds/powerup.wav", -2.0)
+		else:
+			UIManager.show_item_message("* You ate the %s." % get_display_name())
+			AudioManager.play_if_present("res://assets/sounds/abilities/eat.wav", -4.0)
+			AudioManager.play_if_present("res://assets/sounds/heal.wav", -10.0)
+	if available:
+		_set_available(false)
 
 ## Seconds until this item is back (0 when it is lying there).
 func time_until_available() -> float:

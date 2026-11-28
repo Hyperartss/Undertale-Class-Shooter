@@ -223,6 +223,9 @@ func is_combat_live() -> bool:
 func _process(delta: float) -> void:
 	if current_state != MatchState.MATCH_RUNNING:
 		return
+	# Online client: the clock, the countdown and the objective are the host's.
+	if Net.is_client():
+		return
 	if prematch_left > 0.0:
 		_tick_prematch(delta)
 		return
@@ -306,6 +309,11 @@ func start_match(selected_class) -> void:
 
 	_setup_mode()
 	_spawn_local_player(selected_class)
+	# Online: every friend in the lobby gets a fighter too.
+	if Net.is_host():
+		for id in Net.players:
+			if id != 1:
+				spawn_remote_player(id)
 	_spawn_bots()
 	prematch_left = maxf(prematch_seconds, 0.0)
 	if prematch_left > 0.0:
@@ -393,6 +401,9 @@ func is_alone() -> bool:
 func choose_class_for_this_match(class_data) -> void:
 	if class_data == null or not can_change_class():
 		return
+	if Net.is_client():
+		Net.send_cmd("class", [String(class_data.class_display_name)])
+		return
 	var lp = local_player
 	if lp != null and is_instance_valid(lp) and not bool(lp.get("is_dead")):
 		pending_class = null
@@ -424,10 +435,14 @@ func _apply_class_to_local_player(class_data) -> void:
 	var hud = UIManager.current_hud
 	if hud != null and is_instance_valid(hud):
 		hud.call(&"refresh_class")
+	Net.on_reclass(lp, class_data)
 	announce("* You are now %s." % class_data.class_display_name, class_data.soul_color)
 
 func _spawn_local_player(class_data) -> void:
-	var spawn_point = pick_spawn_point(null, TEAM_BLUE if is_team_mode() else -1)
+	var start_team := TEAM_BLUE
+	if Net.is_host():
+		start_team = int(Net.team_plan().get(1, TEAM_BLUE))
+	var spawn_point = pick_spawn_point(null, start_team if is_team_mode() else -1)
 	if not spawn_point:
 		push_error("No spawn points available!")
 		return
@@ -442,8 +457,12 @@ func _spawn_local_player(class_data) -> void:
 	# The player body never rotates (the camera rig and model carry the yaw),
 	# so the spawn's facing becomes the starting look direction instead.
 	player.set(&"spawn_yaw", spawn_point.global_rotation.y)
-	# The human is always on BLUE (the attackers, in payload).
-	player.set(&"team", TEAM_BLUE if is_team_mode() else -1)
+	# The human is always on BLUE (the attackers, in payload) - offline. Online
+	# the lobby's team plan decides.
+	var my_team := TEAM_BLUE
+	if Net.is_host():
+		my_team = int(Net.team_plan().get(1, TEAM_BLUE))
+	player.set(&"team", my_team if is_team_mode() else -1)
 	var settings = get_node_or_null(^"/root/Settings")
 	player.display_name = settings.player_name if settings != null else "YOU"
 
@@ -453,6 +472,7 @@ func _spawn_local_player(class_data) -> void:
 	all_entities.append(player)
 	
 	_init_scoreboard_entry(player, class_data)
+	Net.register_entity(player, class_data, "human")
 	emit_signal("entity_spawned", player)
 
 func _spawn_bots() -> void:
@@ -464,8 +484,18 @@ func _spawn_bots() -> void:
 	# Alternate teams so the lobby is balanced: RED gets the odd bot, BLUE the
 	# even ones, which pairs with the human on BLUE.
 	var next_team := TEAM_RED
+	# Online the humans may already sit on both sides: deal each bot to the
+	# smaller team instead of strictly alternating.
+	var counts := [0, 0]
+	for e in all_entities:
+		var t := int(e.get("team")) if is_instance_valid(e) else -1
+		if t == TEAM_BLUE or t == TEAM_RED:
+			counts[t] += 1
 	
 	for i in range(bot_count):
+		if Net.is_online():
+			next_team = TEAM_RED if counts[TEAM_RED] <= counts[TEAM_BLUE] else TEAM_BLUE
+			counts[next_team] += 1
 		if deck.is_empty():
 			deck = available_classes.duplicate()
 			deck.shuffle()
@@ -489,6 +519,7 @@ func _spawn_bots() -> void:
 		bot.call_deferred("initialize", class_data, false)
 		all_entities.append(bot)
 		_init_scoreboard_entry(bot, class_data)
+		Net.register_entity(bot, class_data, "bot")
 		emit_signal("entity_spawned", bot)
 
 ## Picks a spawn point for [param for_entity], Quake-style: spawns far from
@@ -649,8 +680,11 @@ func on_entity_death(victim, killer = null) -> void:
 	if killer_id != -1:
 		emit_signal("score_updated", killer_id, scoreboard[killer_id].kills, scoreboard[killer_id].deaths)
 	
-	# Schedule respawn for non-local entities (bots)
-	if victim != local_player:
+	# Schedule respawn for non-local entities (bots). A remote human comes back
+	# from their own respawn screen; the late timer is only a safety net.
+	if victim != local_player and int(victim.get("net_peer")) != 0:
+		call_deferred("_respawn_entity", victim, respawn_time + 4.0)
+	elif victim != local_player:
 		call_deferred("_respawn_entity", victim)
 	else:
 		# Local player respawns via UI
@@ -703,9 +737,9 @@ func is_dominating(killer_id: int, victim_id: int) -> bool:
 		return false
 	return int(scoreboard[killer_id]["dom"].get(victim_id, 0)) >= 3
 
-func _respawn_entity(entity: CharacterBody3D) -> void:
-	await get_tree().create_timer(respawn_time).timeout
-	if not is_instance_valid(entity):
+func _respawn_entity(entity: CharacterBody3D, delay: float = -1.0) -> void:
+	await get_tree().create_timer(respawn_time if delay < 0.0 else delay).timeout
+	if not is_instance_valid(entity) or not bool(entity.get("is_dead")):
 		return
 	
 	if current_state != MatchState.MATCH_RUNNING:
@@ -741,6 +775,8 @@ func _start_match_timer() -> void:
 ## Seconds left in the match, or 0 when no match is running. During the
 ## countdown the full match length is reported so the clock reads right.
 func get_time_left() -> float:
+	if Net.is_client():
+		return _net_time_left
 	if prematch_left > 0.0 and current_state == MatchState.MATCH_RUNNING:
 		return float(match_time_seconds)
 	if _match_timer == null or not is_instance_valid(_match_timer):
@@ -836,6 +872,9 @@ func _winners_taunt(winner_id: int) -> void:
 			e.taunt()
 
 func return_to_main_menu() -> void:
+	# Leaving a match online leaves the session (the host's leaving ends it).
+	if Net.is_online():
+		Net.leave()
 	current_state = MatchState.MAIN_MENU
 	emit_signal("state_changed", current_state)
 	_clear_entities()
@@ -846,8 +885,13 @@ func return_to_main_menu() -> void:
 func rematch() -> void:
 	if local_player == null or not is_instance_valid(local_player):
 		return
+	if Net.is_client():
+		return
 	var previous_class = local_player.class_data
 	_clear_entities()
+	if Net.is_host():
+		Net.host_start_match(previous_class)
+		return
 	start_match(previous_class)
 
 ## Bots ask the mode where to go when they have no target. Null in deathmatch.
@@ -871,3 +915,203 @@ func get_local_player() -> CharacterBody3D:
 
 func is_match_running() -> bool:
 	return current_state == MatchState.MATCH_RUNNING
+# ================================================================== online
+# See scripts/net/Net.gd. The host runs the match as usual; these are the
+# extra pieces for remote players (host side) and for puppets (client side).
+
+var _net_time_left: float = 0.0
+
+## Host: a fighter for the remote player [param peer_id], with the fighter and
+## team they picked in the lobby.
+func spawn_remote_player(peer_id: int) -> void:
+	if not Net.is_host() or spawn_points.is_empty():
+		return
+	for e in all_entities:
+		if is_instance_valid(e) and int(e.get("net_peer")) == peer_id:
+			return
+	var class_data = Net.class_for_peer(peer_id)
+	if class_data == null:
+		return
+	var team := int(Net.team_plan().get(peer_id, TEAM_RED)) if is_team_mode() else -1
+	var spawn_point = pick_spawn_point(null, team)
+	if spawn_point == null:
+		return
+	var player = load("res://scenes/entities/player.tscn").instantiate()
+	player.name = "Remote_%d" % peer_id
+	player.net_peer = peer_id
+	player.net_input = load("res://scripts/net/net_input.gd").new()
+	get_tree().current_scene.add_child(player)
+	player.global_position = spawn_point.global_position
+	player.set(&"spawn_yaw", spawn_point.global_rotation.y)
+	player.set(&"yaw", spawn_point.global_rotation.y)
+	player.net_input.yaw = spawn_point.global_rotation.y
+	player.team = team
+	player.display_name = Net.player_name(peer_id)
+	player.call_deferred("initialize", class_data, false)
+	all_entities.append(player)
+	_init_scoreboard_entry(player, class_data)
+	Net.register_entity(player, class_data, "human")
+	emit_signal("entity_spawned", player)
+
+## Host: [param e] (a remote player's fighter) picked [param class_data] on
+## their picker. Same rules as the local picker: now if nobody is around,
+## otherwise on the next life.
+func choose_class_for(e, class_data) -> void:
+	if e == null or not is_instance_valid(e) or class_data == null:
+		return
+	if bool(e.get("is_dead")):
+		e.set(&"net_pending_class", class_data)
+		return
+	for other in all_entities:
+		if other != e and is_instance_valid(other) and not bool(other.get("is_dead")):
+			return
+	apply_class_to(e, class_data)
+
+## Host: re-builds any fighter as another class, keeping the scoreboard entry.
+func apply_class_to(e, class_data) -> void:
+	if e == local_player:
+		_apply_class_to_local_player(class_data)
+		return
+	e.call(&"initialize", class_data, bool(e.get("is_local_player")))
+	e.call(&"refresh_body_size")
+	var entry = scoreboard.get(e.get_instance_id())
+	if entry != null:
+		entry["class_name"] = class_data.class_display_name
+		entry["color"] = class_data.soul_color
+	Net.on_reclass(e, class_data)
+	announce("* %s is now %s." % [String(e.get("display_name")), class_data.class_display_name], class_data.soul_color)
+
+## Takes a fighter out of the match (a remote player left).
+func remove_entity(e) -> void:
+	if e == null or not is_instance_valid(e):
+		return
+	all_entities.erase(e)
+	scoreboard.erase(e.get_instance_id())
+	if e == local_player:
+		local_player = null
+	e.queue_free()
+
+## Client: loads the host's map and objective, without fighters (they arrive
+## as puppets from the host).
+func start_client_match() -> void:
+	_clear_entities()
+	_apply_match_settings()
+	current_state = MatchState.MATCH_RUNNING
+	team_scores = [0, 0]
+	winning_team = -2
+	emit_signal("state_changed", current_state)
+	emit_signal("team_score_updated", 0, 0)
+	await _ensure_arena()
+	overtime = false
+	_first_blood = false
+	_time_calls.clear()
+	respawn_time = 5.0 if is_team_mode() else 3.0
+	_setup_mode()
+	prematch_left = prematch_seconds
+	_net_time_left = float(match_time_seconds)
+	AudioManager.blip("loadbattle", -6.0)
+	AudioManager.play_music("res://assets/sounds/music/match.ogg", -8.0)
+	emit_signal("match_started")
+
+## Client: a puppet for one of the host's fighters.
+func spawn_puppet(spec: Dictionary, is_mine: bool):
+	var class_data = get_class_data(StringName(String(spec.get("class", ""))))
+	if class_data == null:
+		return null
+	var scene_path := "res://scenes/entities/player.tscn" if String(spec.get("kind", "")) == "human" \
+			else "res://scenes/entities/bot.tscn"
+	var e = load(scene_path).instantiate()
+	e.name = "Net_%d" % int(spec.get("nid", 0))
+	e.net_puppet = true
+	e.net_peer = int(spec.get("peer", 0))
+	get_tree().current_scene.add_child(e)
+	e.global_position = spec.get("pos", Vector3.ZERO)
+	var yaw_at := float(spec.get("yaw", 0.0))
+	if e.get("spawn_yaw") != null:
+		e.set(&"spawn_yaw", yaw_at)
+	else:
+		e.rotation.y = yaw_at
+	e.team = int(spec.get("team", -1))
+	e.display_name = String(spec.get("name", ""))
+	if is_mine:
+		local_player = e
+	e.call_deferred("initialize", class_data, is_mine)
+	all_entities.append(e)
+	_init_scoreboard_entry(e, class_data)
+	emit_signal("entity_spawned", e)
+	return e
+
+## Client: the host's clock and countdown.
+func apply_net_world(world: Array) -> void:
+	if world.size() < 3:
+		return
+	_net_time_left = float(world[0])
+	var was := prematch_left
+	prematch_left = float(world[1])
+	overtime = bool(world[2])
+	if was > 0.0 and prematch_left <= 0.0:
+		for e in all_entities:
+			if is_instance_valid(e):
+				e.invuln_timer = 0.0
+
+## Client: the host's scoreboard (keyed by network id) onto ours.
+func apply_net_scores(sb: Dictionary, teams) -> void:
+	for nid in sb:
+		var e = Net.entity(int(nid))
+		if e == null:
+			continue
+		var entry = scoreboard.get(e.get_instance_id())
+		if entry == null:
+			continue
+		var row: Dictionary = sb[nid]
+		entry["kills"] = int(row.get("kills", 0))
+		entry["deaths"] = int(row.get("deaths", 0))
+		entry["streak"] = int(row.get("streak", 0))
+		entry["best_streak"] = int(row.get("best_streak", 0))
+		var dom := {}
+		var row_dom: Dictionary = row.get("dom", {})
+		for vn in row_dom:
+			var v = Net.entity(int(vn))
+			if v != null:
+				dom[v.get_instance_id()] = row_dom[vn]
+		entry["dom"] = dom
+		emit_signal("score_updated", e.get_instance_id(), entry["kills"], entry["deaths"])
+	if teams is Array and teams.size() == 2:
+		team_scores = [int(teams[0]), int(teams[1])]
+		emit_signal("team_score_updated", team_scores[0], team_scores[1])
+
+## Client: the host changed a fighter's class.
+func apply_puppet_class(e, class_data) -> void:
+	e.call(&"initialize", class_data, bool(e.get("is_local_player")))
+	e.call(&"refresh_body_size")
+	var entry = scoreboard.get(e.get_instance_id())
+	if entry != null:
+		entry["class_name"] = class_data.class_display_name
+		entry["color"] = class_data.soul_color
+	if e == local_player:
+		var hud = UIManager.current_hud
+		if hud != null and is_instance_valid(hud):
+			hud.call(&"refresh_class")
+
+## Client: the host's match is over.
+func end_client_match(winner, team: int) -> void:
+	if current_state != MatchState.MATCH_RUNNING:
+		return
+	winning_team = team
+	var winner_id: int = winner.get_instance_id() if winner != null else -1
+	if team >= 0 and is_instance_valid(local_player) and int(local_player.get("team")) == team:
+		winner_id = local_player.get_instance_id()
+	current_state = MatchState.RESULTS
+	overtime = false
+	prematch_left = 0.0
+	emit_signal("state_changed", current_state)
+	emit_signal("match_ended", winner_id)
+	UIManager.show_results_screen(scoreboard, winner_id)
+
+## Online, after a match: everyone goes back to the lobby screen.
+func client_back_to_lobby() -> void:
+	current_state = MatchState.MAIN_MENU
+	emit_signal("state_changed", current_state)
+	_clear_entities()
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

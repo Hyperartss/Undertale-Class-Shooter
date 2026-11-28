@@ -63,8 +63,11 @@ func show_class_select_picker() -> void:
 	var ui = scene.instantiate()
 	ui.set(&"mid_match", true)
 	_add_overlay(ui)
+	_picker = ui
 	InputManager.set_mouse_capture(false)
-	get_tree().paused = true
+	# Online the match cannot stop for one player.
+	if not Net.is_online():
+		get_tree().paused = true
 
 ## Options open as their own screen from the title, or over the pause menu.
 func show_options(over_pause: bool = false) -> Node:
@@ -141,7 +144,8 @@ func show_pause_menu() -> void:
 		_pause_menu = scene.instantiate()
 		_add_overlay(_pause_menu)
 		InputManager.set_mouse_capture(false)
-		get_tree().paused = true
+		if not Net.is_online():
+			get_tree().paused = true
 
 func hide_pause_menu() -> void:
 	_pause_menu = null
@@ -157,6 +161,16 @@ func _close_pause() -> void:
 
 func is_paused() -> bool:
 	return _pause_menu != null and is_instance_valid(_pause_menu)
+
+var _picker: Node = null
+
+## A menu is open over the match (online the match keeps running under it,
+## so the player's controls switch off instead).
+func menu_open() -> bool:
+	return is_paused() or (_picker != null and is_instance_valid(_picker))
+
+func show_multiplayer() -> void:
+	_swap_menu("res://scenes/ui/multiplayer_menu.tscn")
 
 ## True when an open overlay has [param key] set to [param value]. The pause
 ## menu uses it to let Escape close the options before the pause itself.

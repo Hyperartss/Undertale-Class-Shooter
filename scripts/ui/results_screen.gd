@@ -42,8 +42,16 @@ func _apply_style() -> void:
 	var sc := get_node_or_null(^"CenterContainer/Panel/VBoxContainer/ScoreboardContainer") as ScrollContainer
 	if sc != null:
 		sc.custom_minimum_size = Vector2(0, 260)
+	# Online the host decides what happens next; a friend can only wait or go.
 	UTStyle.soul_button(rematch_button, "REMATCH", UTStyle.TEXT_SUBTITLE)
-	UTStyle.soul_button(menu_button, "MAIN MENU", UTStyle.TEXT_SUBTITLE)
+	UTStyle.soul_button(menu_button, "LOBBY" if Net.is_host() else ("LEAVE" if Net.is_client() else "MAIN MENU"),
+		UTStyle.TEXT_SUBTITLE)
+	if Net.is_client():
+		rematch_button.visible = false
+		var wait := UTStyle.label("* Waiting for the host...", UTStyle.TEXT_BODY, UTStyle.DIM)
+		rematch_button.get_parent().add_child(wait)
+		rematch_button.get_parent().move_child(wait, 0)
+		menu_button.call_deferred("grab_focus")
 	rematch_button.custom_minimum_size = Vector2(240, 44)
 	menu_button.custom_minimum_size = Vector2(240, 44)
 	rematch_button.call_deferred("grab_focus")
@@ -195,5 +203,11 @@ func _on_rematch() -> void:
 	queue_free()
 
 func _on_menu() -> void:
+	if Net.is_host():
+		# Everyone back to the lobby to change the map or the rules.
+		Net.host_back_to_lobby()
+		GameManager.client_back_to_lobby()
+		queue_free()
+		return
 	GameManager.return_to_main_menu()
 	queue_free()

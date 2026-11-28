@@ -144,6 +144,29 @@ var _flicker_time: float = 0.0
 var is_local_player: bool = false
 var camera_controller: Node3D = null
 
+## Online play (see scripts/net/Net.gd). On the host, net_peer is the peer id
+## of the remote human who controls this fighter (0 for the host's own fighter
+## and for bots). On a client every fighter is a puppet: it copies the host's
+## snapshots and simulates nothing; net_peer says whose it is.
+var net_puppet: bool = false
+var net_peer: int = 0
+var _net_buf: Array = []          # [host time, pos, vel, body yaw, mesh yaw, pitch, flags]
+var _net_flags: int = 0
+var _net_on_floor: bool = true
+
+## A human is behind this fighter: you, or a friend online.
+func is_human() -> bool:
+	return is_local_player or net_peer != 0
+
+## Kit lines ("* You SAVED here.") go to whoever plays this fighter.
+func tell(text: String) -> void:
+	if Net.replaying:
+		return
+	if is_local_player:
+		UIManager.show_item_message(text)
+	elif net_peer != 0 and Net.is_host():
+		Net.tell(self, text)
+
 ## Signals
 signal health_changed(current_hp: float, max_hp: float)
 signal soul_changed(current: float, max: float)
@@ -394,7 +417,7 @@ func _update_animator(_delta: float) -> void:
 		if right.length() > 0.001:
 			lateral = (planar / speed).dot(right.normalized())
 	animator.set_strafe(lateral)
-	animator.set_airborne(not is_on_floor())
+	animator.set_airborne(not (_net_on_floor if net_puppet else is_on_floor()))
 
 ## Maps an ability effect type to an animation clip.
 func _clip_for_effect(effect_type: StringName, is_primary: bool) -> StringName:
@@ -443,6 +466,7 @@ func taunt() -> void:
 	animator.play_once(clip, true)
 	if is_inside_tree():
 		SoulFX.ring(self, global_position + Vector3.UP * 0.1, class_data.soul_color, 1.8)
+	Net.on_taunt(self)
 
 ## Kept for scenes that still connect it; melee no longer uses area overlap.
 func _on_hitbox_area_entered(_area: Area3D) -> void:
@@ -453,6 +477,9 @@ func _on_melee_hit_confirm() -> void:
 	pass
 
 func _physics_process(delta: float) -> void:
+	if net_puppet:
+		_net_puppet_tick(delta)
+		return
 	_update_cooldowns(delta)
 	_update_soul(delta)
 	_update_footsteps(delta)
@@ -530,6 +557,8 @@ func _trim_dash_exit() -> void:
 ## Shoves the fighter away from a hit. Pops them slightly off the floor so the
 ## push is not eaten by ground friction on the same frame.
 func apply_knockback(from: Vector3, damage: float) -> void:
+	if Net.blocked():
+		return
 	if is_dead or root_timer > 0.0 or dash_timer > 0.0 or class_data == null:
 		return
 	var dir := global_position - from
@@ -573,6 +602,8 @@ func _grounded() -> bool:
 
 ## Jump pads call this.
 func launch(v: Vector3) -> void:
+	if Net.blocked():
+		return
 	velocity = v
 	launch_timer = 0.25
 	dash_timer = 0.0
@@ -693,7 +724,7 @@ var _was_on_floor: bool = true
 func _update_footsteps(delta: float) -> void:
 	if class_data == null:
 		return
-	var grounded := is_on_floor()
+	var grounded := _net_on_floor if net_puppet else is_on_floor()
 	if grounded and not _was_on_floor and not is_dead:
 		SoulFX.puff(global_position + Vector3.UP * 0.05, class_data.soul_color, 8, 0.42)
 		AudioManager.play_sfx_at("res://assets/sounds/land.wav", self, -12.0)
@@ -780,7 +811,7 @@ func is_invulnerable() -> bool:
 	return invuln_timer > 0.0
 
 func take_damage(amount: float, source, is_critical: bool = false) -> void:
-	if is_dead:
+	if is_dead or Net.blocked():
 		return
 
 	# A projectile, beam or zone can outlive the entity that spawned it. A
@@ -798,7 +829,7 @@ func take_damage(amount: float, source, is_critical: bool = false) -> void:
 	# Kit armour (Chara's snowball, Frisk's apron, transformations) applies here.
 	var final_damage: float = amount * damage_taken_multiplier()
 	# Bots hit the human player for less on the lower difficulties.
-	if is_local_player and src != null and src != self and not bool(src.get("is_local_player")):
+	if is_human() and src != null and src != self and src.has_method(&"is_human") and not src.is_human():
 		final_damage *= GameManager.get_bot_damage_scale()
 	# Kit damage hooks (Sans's dodge). A negative result cancels the hit.
 	if final_damage > 0.0:
@@ -836,6 +867,7 @@ func take_damage(amount: float, source, is_critical: bool = false) -> void:
 
 		emit_signal("health_changed", current_hp, max_hp)
 		emit_signal("damaged", src, final_damage)
+		Net.on_hit(self, src, final_damage)
 		if src != null and src != self:
 			src.emit_signal("dealt_damage", self, final_damage)
 			if src.get("is_local_player") == true:
@@ -852,7 +884,7 @@ func take_damage(amount: float, source, is_critical: bool = false) -> void:
 			die(src)
 
 func heal(amount: float, source = null) -> void:
-	if is_dead or current_hp >= max_hp:
+	if is_dead or current_hp >= max_hp or Net.blocked():
 		return
 
 	var before := current_hp
@@ -863,16 +895,22 @@ func heal(amount: float, source = null) -> void:
 		UIManager.show_heal_effect(current_hp - before)
 
 func apply_damage_boost(multiplier: float, duration: float) -> void:
+	if Net.blocked():
+		return
 	damage_boost_multiplier = multiplier
 	damage_boost_timer = duration
 	emit_signal("status_effect_applied", "damage_boost", multiplier, duration)
 
 func apply_speed_boost(multiplier: float, duration: float) -> void:
+	if Net.blocked():
+		return
 	speed_multiplier = multiplier
 	speed_boost_timer = duration
 	emit_signal("status_effect_applied", "speed_boost", multiplier, duration)
 
 func apply_shield(amount: float, duration: float = 0.0) -> void:
+	if Net.blocked():
+		return
 	shield_amount = amount
 	shield_max = amount
 	is_shielded = true
@@ -897,7 +935,7 @@ func _on_shield_expired() -> void:
 	emit_signal("status_effect_applied", "shield", 0.0, 0.0)
 
 func die(killer = null) -> void:
-	if is_dead:
+	if is_dead or Net.blocked():
 		return
 	if not is_instance_valid(killer):
 		killer = null
@@ -910,7 +948,7 @@ func die(killer = null) -> void:
 	karma_dps = 0.0
 	root_timer = 0.0
 	blue_timer = 0.0
-	if killer != null and killer != self:
+	if killer != null and killer != self and not Net.is_client():
 		CombatKit.on_kill(killer, self)
 	velocity = Vector3.ZERO
 	dash_timer = 0.0
@@ -935,6 +973,9 @@ func die(killer = null) -> void:
 		SoulFX.shatter(self, global_position + Vector3.UP * 1.1, class_data.soul_color)
 
 	emit_signal("died", killer)
+	if Net.is_client():
+		return
+	Net.on_died(self, killer)
 	GameManager.on_entity_death(self, killer)
 
 ## Safety net: anything that ends up outside the map (fell off, launched over
@@ -952,6 +993,8 @@ func recover_if_out_of_bounds() -> bool:
 	return false
 
 func respawn() -> void:
+	if Net.blocked():
+		return
 	is_dead = false
 	current_hp = max_hp
 	soul_charge = SOUL_MAX
@@ -1010,6 +1053,7 @@ func respawn() -> void:
 	emit_signal("cooldown_changed", "primary", 0.0, class_data.primary_cooldown)
 	emit_signal("cooldown_changed", "secondary", 0.0, class_data.secondary_cooldown)
 	emit_signal("cooldown_changed", "special", 0.0, class_data.special_cooldown)
+	Net.on_respawned(self)
 
 func start_primary_cooldown() -> void:
 	primary_ready = false
@@ -1270,7 +1314,7 @@ func cooldown_scale() -> float:
 
 ## Damage over time that ignores shields, armour and dodges (fire, karma).
 func apply_dot(amount: float, source = null) -> void:
-	if is_dead or amount <= 0.0:
+	if is_dead or amount <= 0.0 or Net.blocked():
 		return
 	var src = source if is_instance_valid(source) else null
 	current_hp = maxf(current_hp - amount, 0.0)
@@ -1281,14 +1325,14 @@ func apply_dot(amount: float, source = null) -> void:
 ## A heal that updates the bar without spawning a floating "+HP" label
 ## (regeneration ticks would otherwise spam the screen).
 func heal_silent(amount: float) -> void:
-	if is_dead or amount <= 0.0 or current_hp >= max_hp:
+	if is_dead or amount <= 0.0 or current_hp >= max_hp or Net.blocked():
 		return
 	current_hp = minf(max_hp, current_hp + amount)
 	emit_signal("health_changed", current_hp, max_hp)
 
 ## Status effects applied by projectiles and melee (burn, karma, root, blue).
 func apply_hit_effect(kind: StringName, value: float, source = null) -> void:
-	if is_dead or value <= 0.0:
+	if is_dead or value <= 0.0 or Net.blocked():
 		return
 	var src = source if is_instance_valid(source) else null
 	match kind:
@@ -1309,7 +1353,7 @@ func apply_hit_effect(kind: StringName, value: float, source = null) -> void:
 
 ## Asgore's Break: a random ability's cooldown doubles for [param duration].
 func apply_break(duration: float) -> void:
-	if is_dead:
+	if is_dead or Net.blocked():
 		return
 	var slots := [&"primary", &"secondary", &"special"]
 	var slot: StringName = slots[randi() % slots.size()]
@@ -1329,8 +1373,7 @@ func apply_break(duration: float) -> void:
 	broken_slot = slot
 	break_timer = duration
 	emit_signal("status_effect_applied", &"break", duration, duration)
-	if is_local_player:
-		UIManager.show_item_message("* Your %s is broken!" % String(slot).to_upper())
+	tell("* Your %s is broken!" % String(slot).to_upper())
 
 ## Asgore's trident spin reflects every projectile that touches it.
 func is_reflecting() -> bool:
@@ -1359,11 +1402,11 @@ func is_skill_check_active() -> bool:
 ## green zone; bots resolve it straight away by difficulty.
 func start_skill_check(kind: StringName, hits: int, window: float, source,
 		pass_damage: float = 0.0, fail_damage: float = 0.0, per_hit: float = 0.0) -> void:
-	if is_dead:
+	if is_dead or Net.blocked():
 		return
 	hits = maxi(hits, 1)
 	skill_log = []
-	if not is_local_player:
+	if not is_human():
 		var chance := 0.35 + 0.18 * float(GameManager.bot_difficulty)
 		var blocked := 0
 		for i in hits:
@@ -1410,8 +1453,12 @@ func _update_skill_check(delta: float) -> void:
 	skill_check["dir"] = dir
 	skill_check["timeout"] = float(skill_check.get("timeout", 1.2)) - delta
 	var timed_out := float(skill_check["timeout"]) <= 0.0
-	if InputManager.jump_just_pressed or timed_out:
+	if _skill_press() or timed_out:
 		_resolve_skill_hit(not timed_out)
+
+## The key that answers a skill check: jump, from whoever plays this fighter.
+func _skill_press() -> bool:
+	return InputManager.jump_just_pressed
 
 func _resolve_skill_hit(hit_in_time: bool) -> void:
 	var window: float = float(skill_check.get("width", 0.2))
@@ -1445,19 +1492,16 @@ func _resolve_skill_check(kind: StringName, blocked: int, total: int, source,
 		&"judgement":
 			if blocked > 0:
 				take_damage(pass_damage, src)
-				if is_local_player:
-					UIManager.show_item_message("* You survived the 9999!")
+				tell("* You survived the 9999!")
 			else:
 				take_damage(fail_damage, src)
-				if is_local_player:
-					UIManager.show_item_message("* You failed the skill check.")
+				tell("* You failed the skill check.")
 		&"spear_flurry":
 			var missed: int = maxi(total - blocked, 0)
 			# per_hit 0: the spears themselves deal the damage as they land.
 			if missed > 0 and per_hit > 0.0:
 				take_damage(per_hit * float(missed), src)
-			if is_local_player:
-				UIManager.show_item_message("* Blocked %d/%d spears." % [blocked, total])
+			tell("* Blocked %d/%d spears." % [blocked, total])
 		_:
 			pass
 
@@ -1527,3 +1571,141 @@ func get_kit_status() -> String:
 	if form == &"healspin":
 		parts.append("HEALING")
 	return "   ".join(parts)
+
+# ================================================================== online
+
+const NET_F_FLOOR := 2
+const NET_F_INVULN := 4
+
+## Client: one row of a host snapshot, see Net._send_snapshot():
+## [nid, pos, vel, body yaw, mesh yaw, pitch, hp, max hp, shield, flags, form, team]
+func net_snapshot(t: float, row: Array) -> void:
+	_net_buf.append([t, row[1], row[2], float(row[3]), float(row[4]), float(row[5]), int(row[9])])
+	while _net_buf.size() > 30:
+		_net_buf.pop_front()
+	var hp := float(row[6])
+	var mhp := float(row[7])
+	if absf(hp - current_hp) > 0.01 or absf(mhp - max_hp) > 0.01:
+		current_hp = hp
+		max_hp = mhp
+		emit_signal("health_changed", current_hp, max_hp)
+	shield_amount = float(row[8])
+	is_shielded = shield_amount > 0.0
+	_net_flags = int(row[9])
+	# Keeps the spawn-protection flicker going while the host says so.
+	invuln_timer = 0.3 if _net_flags & NET_F_INVULN else 0.0
+	var f := StringName(String(row[10]))
+	if f != form:
+		form = f
+		CombatKit._update_form_body(self)
+	var t2 := int(row[11])
+	if t2 != team:
+		team = t2
+		refresh_ring_color()
+
+## Client: where the host had this fighter at host time [param rt], blended
+## between the two snapshots around it. [pos, vel, body yaw, mesh yaw, pitch, flags]
+func _net_sample(rt: float):
+	if _net_buf.is_empty():
+		return null
+	# Drop what is too old to ever be drawn again (keep one before rt).
+	while _net_buf.size() > 2 and float(_net_buf[1][0]) < rt:
+		_net_buf.pop_front()
+	var a: Array = _net_buf[0]
+	if _net_buf.size() == 1 or rt <= float(a[0]):
+		return [a[1], a[2], a[3], a[4], a[5], a[6]]
+	var b: Array = _net_buf[1]
+	var ta := float(a[0])
+	var tb := float(b[0])
+	if rt >= tb:
+		# Past the newest snapshot: carry on along its velocity for a moment.
+		var ahead := minf(rt - tb, 0.12)
+		return [(b[1] as Vector3) + (b[2] as Vector3) * ahead, b[2], b[3], b[4], b[5], b[6]]
+	var w := clampf((rt - ta) / maxf(tb - ta, 0.0001), 0.0, 1.0)
+	var pa: Vector3 = a[1]
+	var pb: Vector3 = b[1]
+	var pos := pa.lerp(pb, w) if pa.distance_to(pb) < 6.0 else pb
+	return [pos, (a[2] as Vector3).lerp(b[2], w), lerp_angle(float(a[3]), float(b[3]), w),
+			lerp_angle(float(a[4]), float(b[4]), w), lerpf(float(a[5]), float(b[5]), w), b[6]]
+
+## Client: puppets draw, they do not simulate.
+func _net_puppet_tick(delta: float) -> void:
+	var delay := Net.OWN_INTERP_DELAY if is_local_player else Net.INTERP_DELAY
+	var st = _net_sample(Net.host_time() - delay)
+	if st != null:
+		global_position = st[0]
+		velocity = st[1]
+		rotation.y = float(st[2])
+		_net_apply_facing(float(st[3]), float(st[4]))
+		_net_on_floor = int(st[5]) & NET_F_FLOOR != 0
+	_update_animator(delta)
+	_update_footsteps(delta)
+	_sync_held_items()
+	_update_flicker(delta)
+
+## Overridden by the player, whose model (not body) carries the facing.
+func _net_apply_facing(_mesh_yaw: float, _pitch: float) -> void:
+	pass
+
+## Client: the host's cooldowns, DETERMINATION and kit state for your fighter.
+func net_owner_state(d: Dictionary) -> void:
+	for k in d:
+		if k == &"kit_state" and d[k] is Dictionary:
+			# Merged, so the lists the host leaves out (Frisk's weapons) stay.
+			for kk in d[k]:
+				kit_state[kk] = d[k][kk]
+			continue
+		set(k, d[k])
+	emit_signal("soul_changed", soul_charge, SOUL_MAX)
+	if class_data != null:
+		emit_signal("cooldown_changed", "primary", primary_cooldown_timer, class_data.primary_cooldown)
+		emit_signal("cooldown_changed", "secondary", secondary_cooldown_timer, class_data.secondary_cooldown)
+		emit_signal("cooldown_changed", "special", special_cooldown_timer, class_data.special_cooldown)
+
+## Client: the host's fighter used an ability; play it here for show.
+func net_replay_cast(slot: StringName, dir: Vector3, point: Vector3, target) -> void:
+	if class_data == null:
+		return
+	_net_prepare_replay(dir, point, target)
+	CombatKit.cast(self, slot, dir, point, target)
+	if animator != null:
+		animator.play_once(_clip_for_effect(CombatKit._effect_of(self, slot), slot == &"primary"))
+	var snd = class_data.get(String(slot) + "_sound")
+	if snd:
+		AudioManager.play_sound_on_entity(snd, self)
+	_net_end_replay()
+
+## Hooks for subclasses that aim from their own state (camera, bot aim).
+func _net_prepare_replay(_dir: Vector3, _point: Vector3, _target) -> void:
+	pass
+
+func _net_end_replay() -> void:
+	pass
+
+## Client: someone was hit on the host. Numbers, hurt flinch and feedback.
+func net_hit_fx(src, amount: float) -> void:
+	if class_data == null or amount <= 0.0:
+		return
+	SoulFX.impact(global_position + Vector3.UP * 1.15, class_data.soul_color)
+	if animator != null and not is_dead:
+		animator.play_once(&"hurt")
+	if src != null and is_instance_valid(src):
+		last_damage_source = src
+		if src != self and bool(src.get("is_local_player")):
+			UIManager.show_damage_number(global_position + Vector3.UP * 2.1, amount)
+	if is_local_player:
+		var from: Vector3 = (global_position - src.global_position).normalized() if src != null and is_instance_valid(src) else Vector3.DOWN
+		UIManager.show_damage_indicator(from)
+		UIManager.on_local_player_hurt(amount, max_hp)
+
+## Client: the host respawned this fighter at [param at].
+func net_respawn(at: Vector3, yaw_at: float) -> void:
+	_net_buf.clear()
+	global_position = at
+	velocity = Vector3.ZERO
+	if is_dead:
+		respawn()
+	_net_after_respawn(yaw_at)
+
+func _net_after_respawn(_yaw_at: float) -> void:
+	pass

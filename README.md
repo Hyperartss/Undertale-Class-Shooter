@@ -3,8 +3,9 @@
 Undertale-style class-based arena shooter: 10 fighters, 12 maps built for
 their modes (5 Quake/Half-Life deathmatch arenas, 5 TF2-style five-point
 Capture Points maps, 2 TF2-style Payload routes), bots with three difficulty
-levels, an in-editor map editor (Map Tools) and animation editor, and an
-Undertale-flavoured menu and HUD. Built and tested on Godot 4.7.
+levels, online play with friends over direct IP (up to 8 players, with or
+without bots), an in-editor map editor (Map Tools) and animation editor, and
+an Undertale-flavoured menu and HUD. Built and tested on Godot 4.7.
 
 ## Quake meets TF2 (the revamp)
 
@@ -258,6 +259,59 @@ same way - and the scoreboard's TEAM column uses the same cyan/orange-red.
 Fighters' team names are listed in the HUD and scoreboard. Gold marks what is
 worth walking to: a ring under every pickup, a wider one under the payload cart
 (`UTStyle.ALLY` / `ENEMY` / `IMPORTANT`).
+
+## Online Play
+
+**ONLINE** on the title screen. One player hosts, the rest join with the
+host's address. Up to 8 players.
+
+1. Everyone types a name. The host presses **HOST A MATCH** (port 24680 by
+   default); the lobby shows the address friends should use.
+2. Friends type that address and port and press **JOIN THE HOST ABOVE**.
+3. In the lobby everyone picks a **FIGHTER** (and a **TEAM** in the team modes,
+   or AUTO to be dealt to the smaller side). The host sets the rules - mode,
+   area, bots, difficulty, limits - and presses **START**.
+4. **1V1 SETUP** in the host's rules is deathmatch with no bots. Any number of
+   bots can fill the rest of the lobby instead.
+
+Connecting:
+
+- **Same network** (LAN, same Wi-Fi): use the host's local address, printed in
+  the host's lobby (`192.168.x.x`).
+- **Over the internet**: the host forwards **UDP** port 24680 on their router
+  to their PC and gives friends their public IP; or everyone installs
+  Tailscale / ZeroTier (no port forwarding) and uses the host's address on that
+  network.
+- Friends can join a match that is already running; they drop straight in.
+
+How it works (`scripts/net/Net.gd`, autoload `Net`):
+
+- **The host runs the real game.** Every fighter, bot, projectile, objective
+  and score lives on the host exactly as in single player. A friend's fighter
+  on the host is an ordinary `player.gd` driven by a `NetInput`
+  (`scripts/net/net_input.gd`) instead of the keyboard.
+- **Clients show puppets.** A client loads the same map and draws every
+  fighter from the host's snapshots (20 a second, blended 0.1 s behind so they
+  move smoothly; your own fighter only 0.04 s behind). Snapshots are packed by
+  hand to about 60 bytes per fighter.
+- **Your keys go to the host** every physics tick: where you are moving, where
+  your camera aims, the buttons held, and press counters (so a lost packet
+  never eats a jump or a shot). Your camera, looking around and the ability
+  wheel stay on your machine, so aiming has no delay; movement waits one
+  round trip to the host. Wheel picks, respawns and fighter changes go as
+  reliable commands.
+- **Abilities are replayed.** When any fighter casts on the host
+  (`CombatKit.cast`), every client plays the same cast on its puppet, so
+  projectiles, beams, blasters and sounds all show. On a client nothing deals
+  damage, heals, kills, scores or picks up items (`Net.blocked()` gates those
+  `CombatEntity` methods), so the replays are only pictures; hits, deaths,
+  respawns, pickups, kill feed, banners, scores and the objective all come from
+  the host.
+- **Pausing** online opens the menu without stopping the match (it cannot
+  stop for one player); your fighter just stops taking input.
+- After a match the host picks **REMATCH** (same lobby, same rules) or **LOBBY**
+  (back to change the rules); friends wait or **LEAVE**. If the host leaves,
+  the session ends for everyone.
 
 ## Controls
 
@@ -818,11 +872,13 @@ body - a null `ClassData.model` is handled without error.
 - **UIManager**: UI scene transitions
 - **HUD**: Display only, no logic
 
-### Multiplayer Ready
-- All gameplay state changes go through `CombatEntity` methods
-- Input → Simulation → Visuals separation
-- `GameManager` handles entity spawning (replace with network spawner)
-- Signals for all state changes (health, cooldowns, death, score)
+### Online
+- All gameplay state changes go through `CombatEntity` methods, which is what
+  lets `Net.blocked()` switch them off on clients (see Online Play)
+- `player.gd` reads its controls through `_in()`: `InputManager` for you,
+  a `NetInput` for a remote friend on the host
+- `GameManager` spawns remote players (host) and puppets (client); every
+  fighter gets a network id (`nid` meta) when it is created on the host
 
 ## Adding New Classes
 
@@ -916,12 +972,14 @@ Assets (see `assets/PLACEHOLDERS.md`) - the game runs without these:
 
 Gameplay:
 - [x] Team modes (capture points, payload)
-- [ ] Online multiplayer
+- [x] Online multiplayer (direct IP; host-run with replayed abilities)
+- [ ] Client-side movement prediction (online movement currently waits one
+      round trip to the host; aiming does not)
 - [ ] Deltarune and AU fighters (drop `.tres` files in `resources/classes/`)
 
 ## Tests
 
-Thirteen headless harnesses, all runnable from the command line (exit non-zero
+Fifteen headless harnesses, all runnable from the command line (exit non-zero
 on failure):
 
 ```sh
@@ -942,6 +1000,12 @@ godot --headless --path . res://tests/editor_test.tscn   # the animation editor:
 godot --headless --path . res://tests/map_tools_test.tscn # Map Tools: checker on every map, blocked
                                                           # route / buried spawn caught, new map, registry
 godot --headless --path . res://tests/lighting_test.tscn # biome sky/sun/fog/SSAO on every map, item slots
+godot --headless --path . res://tests/net_test.tscn      # online, two real processes over ENet: join,
+                                                          # pick, move, attack, hit, die, respawn, leave
+godot --headless --path . res://tests/net_test.tscn -- --scenario=payload
+                                                          # join mid-match, team assignment, cart sync
+godot --headless --path . res://tests/net_replay_test.tscn # every ability replayed on a client: no
+                                                          # crashes, no damage, no deaths
 godot --headless --path . res://tests/soak_test.tscn -- --seconds=60 --difficulty=1
                                                           # live match on every map in its own mode;
                                                           # reports kills, bot travel, stuck bots,

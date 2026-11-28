@@ -365,6 +365,7 @@ func _tick_capture_points(delta: float) -> void:
 		var contested := blue > 0 and red > 0
 		if contested:
 			_points_contested = true
+		p["contested"] = contested
 		if not contested:
 			if blue > 0:
 				progress += CAPTURE_RATE * delta * clampf(0.6 + 0.2 * float(blue - 1), 0.6, 1.6)
@@ -838,6 +839,9 @@ func _finish(team: int) -> void:
 	manager.end_match_for_team(team)
 
 func _announce(text: String, color: Color) -> void:
+	# Online, a client hears the host's announcements instead of its own.
+	if Net.is_client():
+		return
 	if is_instance_valid(manager) and manager.has_method("announce"):
 		manager.announce(text, color)
 
@@ -937,3 +941,74 @@ func get_bot_objective(entity) -> Vector3:
 		if not _points.is_empty():
 			return _points[_points.size() / 2]["pos"]
 	return Vector3.ZERO
+
+# ------------------------------------------------------------------- online
+# The host sends the objective's state with every snapshot; a client's mode
+# only builds the geometry and paints what the host says.
+
+func net_state() -> Variant:
+	if kind == &"capture_points":
+		var pts := []
+		for p in _points:
+			pts.append([int(p["owner"]), float(p["progress"]), bool(p.get("contested", false))])
+		return {"p": pts}
+	if kind == &"payload":
+		return {"c": [_cart_distance, _cart_next_checkpoint, _last_contested, _cart_floor, _cart_idle]}
+	return null
+
+func apply_net_state(st: Variant) -> void:
+	if not (st is Dictionary) or not _built:
+		return
+	if st.has("p"):
+		var pts: Array = st["p"]
+		_points_contested = false
+		for i in mini(pts.size(), _points.size()):
+			var p: Dictionary = _points[i]
+			p["owner"] = int(pts[i][0])
+			p["progress"] = float(pts[i][1])
+			p["contested"] = bool(pts[i][2])
+			if p["contested"]:
+				_points_contested = true
+			_paint_point(p, int(p["owner"]), bool(p["contested"]))
+	if st.has("c") and is_instance_valid(_cart) and _cart_total > 0.0:
+		var c: Array = st["c"]
+		_cart_distance = float(c[0])
+		_cart_next_checkpoint = int(c[1])
+		_last_contested = bool(c[2])
+		_cart_floor = float(c[3])
+		_cart_idle = float(c[4])
+		_place_cart_at(_cart_distance)
+		var pct := int(round(_cart_distance / _cart_total * 100.0))
+		if _cart_progress_label != null:
+			_cart_progress_label.text = "PAYLOAD %d%%" % pct
+			_cart_progress_label.modulate = RED_COLOR if _last_contested else BLUE_COLOR
+		for mat in _cart_mats:
+			if mat is StandardMaterial3D:
+				var tint := RED_COLOR if _last_contested else BLUE_COLOR
+				(mat as StandardMaterial3D).albedo_color = tint
+				(mat as StandardMaterial3D).emission = tint
+
+## The host's cart route, so a client's cart runs on exactly the same line.
+func net_route() -> Variant:
+	if kind != &"payload" or _cart_path.size() < 2:
+		return null
+	return {"path": _cart_path, "cps": _checkpoints, "zones": _rollback_zones}
+
+func apply_net_route(r: Variant) -> void:
+	if not (r is Dictionary):
+		return
+	var path: PackedVector3Array = r.get("path", PackedVector3Array())
+	if path.size() < 2:
+		return
+	_cart_path = path
+	_checkpoints.assign(r.get("cps", []))
+	_rollback_zones = r.get("zones", [])
+	_cart_seg_lengths.clear()
+	_cart_total = 0.0
+	for i in range(_cart_path.size() - 1):
+		var seg := _cart_path[i].distance_to(_cart_path[i + 1])
+		_cart_seg_lengths.append(seg)
+		_cart_total += seg
+	if not is_instance_valid(_cart):
+		_make_cart(_cart_path[0])
+	_place_cart_at(_cart_distance)

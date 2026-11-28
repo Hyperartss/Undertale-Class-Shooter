@@ -24,6 +24,7 @@ AudioManager="*res://scripts/AudioManager.gd"
 UIManager="*res://scripts/UIManager.gd"
 AbilityWheel="*res://scripts/ui/ability_wheel.gd"
 Settings="*res://scripts/Settings.gd"
+Net="*res://scripts/net/Net.gd"
 
 [debug]
 
