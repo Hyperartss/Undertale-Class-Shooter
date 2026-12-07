@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1795896281
+::res://::1795999140
 export_presets.cfg::TextFile::-1::1795817228::0::1::::<><><>0<>0<><>::
 icon.svg::CompressedTexture2D::2275832317636843868::1791788559::1792463647::1::::<><><>0<>0<>2e21ea199abe80982c06a8d996b205ba<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
 README.md::TextFile::-1::1795842521::0::1::::<><><>0<>0<><>::
@@ -3723,9 +3723,6 @@ yellow_3.png::CompressedTexture2D::4392292805347186835::1795075086::1795117560::
 yellow_4.png::CompressedTexture2D::247474797239445053::1795075086::1795117560::1::::<><><>0<>0<>c1b9f05d5f178eb090f112874f1ea67a<>res://.godot/imported/yellow_4.png-6174793208eae77ffde6ccb86b6d25f9.ctex::
 ::res://Claude outputs/::1795644224
 fighter_select_showcase.png::CompressedTexture2D::7950127754515136096::1795644068::1795644224::1::::<><><>0<>0<>32d0a7d186b7fa6e645c335d092950f7<>res://.godot/imported/fighter_select_showcase.png-56018a92b58d5c936227b195be312b4c.ctex::
-::res://Releases/::1795817225
-::res://Releases/Linux/::1795817216
-::res://Releases/Windows/::1795817292
 ::res://resources/::1795074488
 ::res://resources/anim/::1795677687
 clips.json::JSON::-1::1795677687::0::1::::<><><>0<>0<><>::
@@ -3850,10 +3847,10 @@ jump_pad.gd::GDScript::5735424315385236037::1793565481::0::1::::<>Area3D<><>0<>0
 pickup.gd::GDScript::1642779686491803654::1795842521::0::1::::<>Area3D<><>0<>0<><>::
 point_marker.gd::GDScript::5079601924642275572::1795067513::0::1::::<>Marker3D<><>0<>1<><>::
 route_corner.gd::GDScript::2608567109527267013::1795067513::0::1::::<>Marker3D<><>0<>1<><>::
-::res://scripts/net/::1795842523
+::res://scripts/net/::1795896283
 Net.gd::GDScript::6773995601062464398::1795842523::0::1::::<>Node<><>0<>0<><>::
 net_input.gd::GDScript::4422981085144244087::1795842523::0::1::::<>RefCounted<><>0<>0<><>::
-::res://scripts/ui/::1795842523
+::res://scripts/ui/::1795896283
 ability_wheel.gd::GDScript::8622706432766572682::1793869743::0::1::::<>CanvasLayer<><>0<>0<><>::
 class_select.gd::GDScript::7090478965296657864::1795644052::0::1::::<>Control<><>0<>0<><>::
 hud.gd::GDScript::6669679406096825032::1795154145::0::1::::<>CanvasLayer<><>0<>0<><>::
@@ -3865,7 +3862,7 @@ pause_menu.gd::GDScript::691376510532315569::1795842520::0::1::::<>Control<><>0<
 respawn_screen.gd::GDScript::7579674810401147476::1795133695::0::1::::<>Control<><>0<>0<><>::
 results_screen.gd::GDScript::1680906738861240900::1795842521::0::1::::<>Control<><>0<>0<><>::
 ut_style.gd::GDScript::6769597941199729794::1795156523::0::1::::<>RefCounted<><>0<>0<><>::
-::res://tests/::1795842523
+::res://tests/::1795896283
 anim_test.gd::GDScript::5547865430899232446::1794684600::0::1::::<>Node<><>0<>0<><>::
 anim_test.tscn::PackedScene::-1::1791924454::0::1::::<><><>0<>0<><>::res://tests/anim_test.gd
 editor_test.gd::GDScript::5917611228331139865::1794897965::0::1::::<>Node<><>0<>0<><>::
