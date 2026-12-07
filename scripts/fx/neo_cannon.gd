@@ -1,18 +1,16 @@
 class_name NeoCannon
 extends Node3D
 
-## Mettaton NEO's arm cannon: a Gaster Blaster skull worn on his right arm.
-## It sits on the hand and always points where he is looking (the player's
-## crosshair, or a bot's aim), so its beam sweeps with his view. Made by
+## Mettaton NEO's arm cannon. His NEO model's right forearm already is a
+## cannon; this raises that arm to point where he is looking (the player's
+## crosshair, or a bot's aim) and fires the beam from its end, so the beam
+## sweeps with his view. Made by
 ## CombatKit when NEO starts and freed when the form ends.
 
-## Skull length in metres on a 2.35 m NEO.
-const SIZE := 0.8
-## How far ahead of the palm the cannon's back sits, in skull lengths.
-const FORWARD := 0.75
+## How far past the end of the cannon arm the beam starts, metres.
+const MUZZLE_AHEAD := 0.12
 
 var entity: Node3D = null
-var skull: GasterBlasterModel = null
 ## The beam leaves from here; ChargedBeam rides it while it fires.
 var muzzle: Node3D = null
 var _fire_left := 0.0
@@ -39,16 +37,9 @@ func _ready() -> void:
 	var anim = entity.get("animator") if entity != null else null
 	if anim != null and is_instance_valid(anim):
 		grow = maxf((anim as Node3D).global_basis.get_scale().x, 0.01)
-	skull = GasterBlasterModel.create(SIZE)
-	if skull != null:
-		skull.glow_color = Color(1.0, 0.45, 0.75)
-		add_child(skull)
-		# The model's origin is its mouth; push it forward so the back of the
-		# skull is what sits on the arm.
-		skull.position = Vector3(0, 0, -SIZE * FORWARD)
 	muzzle = Node3D.new()
 	muzzle.name = "Muzzle"
-	muzzle.position = Vector3(0, 0, -SIZE * (FORWARD + 0.05))
+	muzzle.position = Vector3(0, 0, -MUZZLE_AHEAD)
 	add_child(muzzle)
 	_mount_arm()
 	scale = Vector3.ONE * 0.05
@@ -98,14 +89,10 @@ func _process(delta: float) -> void:
 	_follow()
 	if _fire_left > 0.0:
 		_fire_left -= delta
-		if _fire_left <= 0.0 and skull != null:
-			create_tween().tween_method(skull.set_open, 1.0, 0.0, 0.15)
 
 
 ## Opens the jaw for [param seconds]; the beam itself is made by CombatKit.
 func fire(seconds: float) -> void:
-	if skull != null and _fire_left <= 0.0:
-		create_tween().tween_method(skull.set_open, 0.0, 1.0, 0.08)
 	_fire_left = maxf(_fire_left, seconds)
 
 
