@@ -64,3 +64,6 @@ res://tests/soak_test.tscn::5772f8c89a101777a0593cf367b6f990::1791921482::res://
 res://tools/anim_editor.tscn::816b66adc39dbbf9ce86dadbea7438aa::1793910190::res://.godot/exported/133200997/export-39367837a35daa74e31549372676d075-anim_editor.scn
 res://tools/capture_shots.tscn::8baa6de4625d8dd75d5fb6dcfb64f0ab::1793565484::res://.godot/exported/133200997/export-760cae47fc6e97fe1ba5a4113bdd01e3-capture_shots.scn
 res://tools/quick_play.tscn::d7276a4120cf69b0c8b066414b5fc238::1795067514::res://.godot/exported/133200997/export-982f77f291a0bf0360b09f4522c4781c-quick_play.scn
+res://scenes/ui/multiplayer_menu.tscn::5978f79ac179b1ececf0d58a99e54db3::1795842523::res://.godot/exported/133200997/export-15a074fa678e7b2044c0ac6d0203e4dd-multiplayer_menu.scn
+res://tests/net_replay_test.tscn::ecc9e91f60efe12f8cbe0f19fc8d8701::1795842523::res://.godot/exported/133200997/export-9d927cd313dbe16d5f43db0b55d3ae3f-net_replay_test.scn
+res://tests/net_test.tscn::711832704c13c9347a150c2880747286::1795842522::res://.godot/exported/133200997/export-d42322738abf9443f288c3e39f165ff5-net_test.scn
